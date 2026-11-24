@@ -136,6 +136,10 @@ export interface ErpCoverageLine {
   costUsd: string
   status: string
   message: string
+  shadeCode: string
+  shadeName: string
+  itemName: string
+  gradeCodes: string[]
 }
 
 export function normalizeErpCoverageLine(r: Loose): ErpCoverageLine {
@@ -148,6 +152,10 @@ export function normalizeErpCoverageLine(r: Loose): ErpCoverageLine {
     costUsd: str(pick(r, "costUsd", "cost_usd")),
     status: normalizeErpEnum(r.status, erpCoverageStatusToJSON, "ERP_COVERAGE_STATUS_"),
     message: str(r.message),
+    shadeCode: str(pick(r, "shadeCode", "shade_code")),
+    shadeName: str(pick(r, "shadeName", "shade_name")),
+    itemName: str(pick(r, "itemName", "item_name")),
+    gradeCodes: strList(pick(r, "gradeCodes", "grade_codes")),
   }
 }
 
