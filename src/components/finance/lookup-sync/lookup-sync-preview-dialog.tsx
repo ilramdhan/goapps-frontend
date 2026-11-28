@@ -31,6 +31,8 @@ const SKIP_LABELS: Record<string, string> = {
   KEY_EMPTY: "Key kosong",
   KEY_NOT_FOUND: "Key tidak ditemukan",
   MB_SPIN_AMBIGUOUS: "MB Spin ambigu",
+  MB_HEAD_AMBIGUOUS: "Nama MB Head ambigu",
+  MB_SPIN_NAME_AMBIGUOUS: "Nama MB Spin ambigu",
 }
 
 export function LookupSyncPreviewDialog({ open, onOpenChange, scope, title }: LookupSyncPreviewDialogProps) {

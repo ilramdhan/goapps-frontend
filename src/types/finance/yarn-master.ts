@@ -20,6 +20,6 @@ export const LOOKUP_MASTER_CONFIG: Record<
     labelField: "interminglingName",
   },
   PRODUCT_GRADE: { apiPath: "/api/v1/finance/product-grades", codeField: "pgCode", labelField: "pgName" },
-  MB_HEAD: { apiPath: "/api/v1/finance/mb-heads", codeField: "mbhMbCosting", labelField: "mbhMgtName" },
+  MB_HEAD: { apiPath: "/api/v1/finance/mb-heads", codeField: "mbhId", labelField: "mbhMgtName" },
   BOX_BOBBIN_COST: { apiPath: "/api/v1/finance/box-bobbin-costs", codeField: "bbcCode", labelField: "bbcName" },
 }

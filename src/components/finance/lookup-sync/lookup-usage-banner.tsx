@@ -12,6 +12,8 @@ const HIDDEN_SKIPS = new Set(["LOCKED", "KEY_EMPTY", "CHILD_NOT_APPLICABLE"])
 const SKIP_HINTS: Record<string, string> = {
   MB_SPIN_AMBIGUOUS: "MB Spin ambigu (ORION code dipakai >1 spin) — pilih ulang MB Spin di tab Parameters product",
   KEY_NOT_FOUND: "master tidak ditemukan",
+  MB_HEAD_AMBIGUOUS: "Nama MB Head ambigu — key pakai nama, bukan ID head",
+  MB_SPIN_NAME_AMBIGUOUS: "Nama MB Spin ambigu",
 }
 
 interface LookupUsageBannerProps {

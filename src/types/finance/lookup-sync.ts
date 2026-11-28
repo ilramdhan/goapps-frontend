@@ -7,7 +7,7 @@ export type LookupSyncScope =
   | { productIds: { productSysIds: number[] } }
   | { filter: { search?: string; productTypeIds?: number[]; shadeCode?: string; activeFilter?: string } }
 
-export type LookupSyncSkipReason = "" | "LOCKED" | "KEY_EMPTY" | "KEY_NOT_FOUND" | "MB_SPIN_AMBIGUOUS"
+export type LookupSyncSkipReason = "" | "LOCKED" | "KEY_EMPTY" | "KEY_NOT_FOUND" | "MB_SPIN_AMBIGUOUS" | "MB_HEAD_AMBIGUOUS" | "MB_SPIN_NAME_AMBIGUOUS"
 
 export interface LookupSyncValueChange {
   paramId: string

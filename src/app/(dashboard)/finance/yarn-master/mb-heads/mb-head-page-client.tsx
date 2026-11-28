@@ -164,7 +164,7 @@ function MBHeadPageContent() {
         onOpenChange={setDialogOpen}
         mbHead={selectedItem}
         onSuccess={() => {
-          if (selectedItem) onLookupSaved(selectedItem.mbhMbCosting)
+          if (selectedItem) onLookupSaved(selectedItem.mbhId)
         }}
       />
 
