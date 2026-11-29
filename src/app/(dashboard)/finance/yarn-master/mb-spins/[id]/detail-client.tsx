@@ -177,15 +177,10 @@ export default function MbSpinDetailClient({ id }: Props) {
           <Field label="Denier" value={mbSpin.mbsDenier != null ? String(mbSpin.mbsDenier) : "—"} mono />
           <Field label="Filament" value={mbSpin.mbsFilament != null ? String(mbSpin.mbsFilament) : "—"} mono />
           {/*
-            "Dozing" (mbsDozing) intentionally removed from this detail view per
-            user decision on 2026-08-31 — it is a duplicate concept of LDR
-            (see the LDR block below: mbsLdrType/mbsLdrCalculatedPct/
-            mbsLdrAdjustmentPct). The mbsDozing field itself, the DB column
-            `mbs_dozing`, the MBSpinFormDialog form field, and the whole
-            mb-dozing/LDR calculator mechanism are all intentionally KEPT —
-            only this render line was deleted. Do not re-add a "Dozing" Field
-            here; if LDR display changes are needed, change the LDR block.
-          */}
+              Dozing is shown read-only in the Calculation card (below) per
+              mb-spin-export-ux decision 4 (2026-11-29), which supersedes the
+              2026-08-31 removal of the Dozing field from this section.
+            */}
           <Field label="VS Number" value={mbSpin.mbsVsNumber || "—"} />
           <Field label="Final Product" value={mbSpin.mbsFinalProduct || "—"} />
           <Field
@@ -236,12 +231,14 @@ export default function MbSpinDetailClient({ id }: Props) {
           />
         </CardContent>
         <CardContent className="border-t pt-4">
-          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">LDR</div>
+          <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">Calculation</div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
             <Field
               label="LDR Type"
               value={<StatusBadge status={mbSpin.mbsLdrType} type="generic" size="sm" />}
             />
+            <Field label="LDR Prsn" value={mbSpin.mbsLdrPrsn ?? "—"} mono />
+            <Field label="Run LDR" value={mbSpin.mbsRunLdrPct != null ? `${mbSpin.mbsRunLdrPct}%` : "—"} mono />
             <Field
               label="Calculated"
               value={mbSpin.mbsLdrCalculatedPct != null ? `${mbSpin.mbsLdrCalculatedPct}%` : "—"}
@@ -257,6 +254,9 @@ export default function MbSpinDetailClient({ id }: Props) {
               value={effectiveLdr != null ? `${effectiveLdr}%` : "—"}
               mono
             />
+            <Field label="LDR Fixed/Actual" value={`${fixedLabel(mbSpin.mbsLdrIsFixed)} / ${mbSpin.mbsLdrIsActual ? "Actual" : "Not actual"}`} />
+            <Field label="Dozing" value={mbSpin.mbsDozing ?? "—"} mono />
+            <Field label="Dozing Fixed" value={fixedLabel(mbSpin.mbsDozingIsFixed)} />
           </div>
         </CardContent>
       </Card>
@@ -405,6 +405,11 @@ export default function MbSpinDetailClient({ id }: Props) {
       </AlertDialog>
     </div>
   )
+}
+
+// Absent flag = treated as FIXED by the domain (proto comment).
+function fixedLabel(v?: boolean) {
+  return v === undefined ? "Fixed (default)" : v ? "Fixed" : "Computed"
 }
 
 function Field({ label, value, mono }: { label: string; value: ReactNode; mono?: boolean }) {

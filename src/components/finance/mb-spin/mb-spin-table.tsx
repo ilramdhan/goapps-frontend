@@ -62,12 +62,6 @@ export function MBSpinTable({ data, isLoading, onEdit, onDelete, onDuplicate }: 
         ),
     },
     {
-      id: "mbsMbCosting",
-      header: "MB Costing",
-      hideOnMobile: true,
-      cell: (row) => row.mbsMbCosting || "-",
-    },
-    {
       id: "mbsOrionItemCode",
       header: "Orion Item Code",
       hideOnMobile: true,

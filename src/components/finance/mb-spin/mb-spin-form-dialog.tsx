@@ -711,7 +711,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
 
             {dozingFieldsTouched && mbSpin && (
               <div className="border-t pt-4">
-                <MBDozingImpactPanel mbsId={mbSpin.mbsId} />
+                <MBDozingImpactPanel mbsId={mbSpin.mbsId} spinLabel={mbSpin.mbsMgtName || mbSpin.mbsMbCosting || undefined} />
               </div>
             )}
 

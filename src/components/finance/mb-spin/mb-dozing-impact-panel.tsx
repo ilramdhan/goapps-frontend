@@ -32,9 +32,11 @@ interface MBDozingImpactPanelProps {
   limit?: number
   /** Fetch as soon as the panel mounts. */
   autoLoad?: boolean
+  /** Optional spin name shown as a header line. */
+  spinLabel?: string
 }
 
-export function MBDozingImpactPanel({ mbsId, limit, autoLoad = true }: MBDozingImpactPanelProps) {
+export function MBDozingImpactPanel({ mbsId, limit, autoLoad = true, spinLabel }: MBDozingImpactPanelProps) {
   const preview = usePreviewDozingImpact()
   const { mutate, data, isPending, isError, error } = preview
 
@@ -48,6 +50,7 @@ export function MBDozingImpactPanel({ mbsId, limit, autoLoad = true }: MBDozingI
 
   return (
     <div className="space-y-3" data-testid="dozing-impact-panel">
+      {spinLabel ? <p className="text-xs font-medium">MB Spin: {spinLabel}</p> : null}
       <div className="flex items-center justify-between">
         <div>
           <h4 className="text-sm font-medium">Affected Products</h4>

@@ -157,11 +157,25 @@ describe("MbSpinDetailClient", () => {
     expect(screen.queryByText(/lusture/i)).not.toBeInTheDocument()
   })
 
-  it("omits Dozing — mbsDozing is retired from display (duplicate of LDR), per 2026-08-31 decision", () => {
+  it("shows Dozing in the read-only Calculation card (re-added per mb-spin-export-ux decision 4, supersedes 2026-08-31)", () => {
     mbSpinState.value = BASE_SPIN
     render(<MbSpinDetailClient id={SPIN_ID} />)
 
-    expect(screen.queryByText(/dozing/i)).not.toBeInTheDocument()
+    expect(screen.getByText("Dozing", { exact: true })).toBeInTheDocument()
+    expect(screen.getByText("1.2")).toBeInTheDocument()
+  })
+
+  it("renders fixedLabel states: absent, true, false", () => {
+    mbSpinState.value = { ...BASE_SPIN, mbsDozingIsFixed: undefined, mbsLdrIsFixed: true }
+    const { unmount } = render(<MbSpinDetailClient id={SPIN_ID} />)
+    expect(screen.getByText("Fixed (default)")).toBeInTheDocument()
+    expect(screen.getByText(/^Fixed \//)).toBeInTheDocument()
+    unmount()
+
+    mbSpinState.value = { ...BASE_SPIN, mbsDozingIsFixed: true, mbsLdrIsFixed: false }
+    render(<MbSpinDetailClient id={SPIN_ID} />)
+    expect(screen.getByText("Fixed")).toBeInTheDocument()
+    expect(screen.getByText(/^Computed \//)).toBeInTheDocument()
   })
 
   describe("Lineage section (P5-T2)", () => {
