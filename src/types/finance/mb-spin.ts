@@ -92,7 +92,7 @@ export interface ListMBSpinsParams {
 }
 
 export interface ExportMBSpinsParams {
-  mbhId?: number
+  mbhId?: string | number
   activeFilter?: ActiveFilter
 }
 
