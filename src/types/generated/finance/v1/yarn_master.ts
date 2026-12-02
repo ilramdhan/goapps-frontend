@@ -2855,7 +2855,18 @@ export interface DuplicateMBSpinRequest {
    * locked as actual (immune to the parent's LDR cascade). Absent means the
    * source LDR values are copied as before.
    */
-  mbsRunLdrPct?: number | undefined;
+  mbsRunLdrPct?:
+    | number
+    | undefined;
+  /**
+   * Optional target cross section code for the clone (master cross-section
+   * code, e.g. "TBL"); an unknown/inactive code is rejected. Absent means the
+   * source cross section is copied. The cross section never changes the LDR
+   * (conversion is display-only): without mbs_run_ldr_pct the clone's
+   * ldr_calculated is the source's calculated LDR scaled by denier/filament,
+   * with adjustment and run_ldr left NULL.
+   */
+  mbsCrossSection?: string | undefined;
 }
 
 /**
@@ -24719,6 +24730,7 @@ function createBaseDuplicateMBSpinRequest(): DuplicateMBSpinRequest {
     mbsFilament: undefined,
     fgProductId: 0,
     mbsRunLdrPct: undefined,
+    mbsCrossSection: undefined,
   };
 }
 
@@ -24744,6 +24756,9 @@ export const DuplicateMBSpinRequest: MessageFns<DuplicateMBSpinRequest> = {
     }
     if (message.mbsRunLdrPct !== undefined) {
       writer.uint32(57).double(message.mbsRunLdrPct);
+    }
+    if (message.mbsCrossSection !== undefined) {
+      writer.uint32(66).string(message.mbsCrossSection);
     }
     return writer;
   },
@@ -24811,6 +24826,14 @@ export const DuplicateMBSpinRequest: MessageFns<DuplicateMBSpinRequest> = {
           message.mbsRunLdrPct = reader.double();
           continue;
         }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.mbsCrossSection = reader.string();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -24857,6 +24880,11 @@ export const DuplicateMBSpinRequest: MessageFns<DuplicateMBSpinRequest> = {
         : isSet(object.mbs_run_ldr_pct)
         ? globalThis.Number(object.mbs_run_ldr_pct)
         : undefined,
+      mbsCrossSection: isSet(object.mbsCrossSection)
+        ? globalThis.String(object.mbsCrossSection)
+        : isSet(object.mbs_cross_section)
+        ? globalThis.String(object.mbs_cross_section)
+        : undefined,
     };
   },
 
@@ -24883,6 +24911,9 @@ export const DuplicateMBSpinRequest: MessageFns<DuplicateMBSpinRequest> = {
     if (message.mbsRunLdrPct !== undefined) {
       obj.mbsRunLdrPct = message.mbsRunLdrPct;
     }
+    if (message.mbsCrossSection !== undefined) {
+      obj.mbsCrossSection = message.mbsCrossSection;
+    }
     return obj;
   },
 
@@ -24898,6 +24929,7 @@ export const DuplicateMBSpinRequest: MessageFns<DuplicateMBSpinRequest> = {
     message.mbsFilament = object.mbsFilament ?? undefined;
     message.fgProductId = object.fgProductId ?? 0;
     message.mbsRunLdrPct = object.mbsRunLdrPct ?? undefined;
+    message.mbsCrossSection = object.mbsCrossSection ?? undefined;
     return message;
   },
 };

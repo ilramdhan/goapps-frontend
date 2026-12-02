@@ -64,6 +64,12 @@ vi.mock("@/components/finance/comboboxes/fg-poy-combobox", () => ({
   ),
 }))
 
+vi.mock("@/components/finance/mb-recipe/fields/mb-cross-section-select", () => ({
+  MBCrossSectionSelect: ({ value, onChange }: { value?: string; onChange: (v: string) => void }) => (
+    <input data-testid="cs-input" aria-label="Cross Section" value={value ?? ""} onChange={(e) => onChange(e.target.value)} />
+  ),
+}))
+
 import { MBSpinDuplicateDialog } from "@/components/finance/mb-spin/mb-spin-duplicate-dialog"
 import type { MBSpin } from "@/types/finance/mb-spin"
 
@@ -343,6 +349,19 @@ describe("MBSpinDuplicateDialog — P7-T3 live LDR preview", () => {
     expect(calculatePreviewMutate).not.toHaveBeenCalled()
     expect(screen.queryByTestId("duplicate-ldr-preview")).not.toBeInTheDocument()
   })
+
+  it("does not preview from run LDR / LDR Rencana when calculated is empty (backend scales calc only)", async () => {
+    const user = userEvent.setup()
+    render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={{ ...spin, mbsRunLdrPct: 2, mbsLdrPrsn: 2 }} />)
+
+    const denier = screen.getByLabelText(/denier/i)
+    await user.clear(denier)
+    await user.type(denier, "300")
+
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    expect(calculatePreviewMutate).not.toHaveBeenCalled()
+    expect(screen.queryByTestId("duplicate-ldr-preview")).not.toBeInTheDocument()
+  })
 })
 
 describe("MBSpinDuplicateDialog — P7 FG (POY) required, shade locked", () => {
@@ -365,5 +384,42 @@ describe("MBSpinDuplicateDialog — FG is not pre-filled from the source (P7-R1)
     await user.click(screen.getByRole("button", { name: /^duplicate$/i }))
     expect(await screen.findByText(/FG Product \(POY\) is required/i)).toBeInTheDocument()
     expect(duplicateMutateAsync).not.toHaveBeenCalled()
+  })
+})
+
+describe("MBSpinDuplicateDialog — cross section", () => {
+  const csSpin = { ...spin, mbsCrossSection: "RND", mbsLdrCalculatedPct: 10 } as MBSpin
+
+  async function submit(user: ReturnType<typeof userEvent.setup>) {
+    await user.clear(screen.getByTestId("fg-input"))
+    await user.type(screen.getByTestId("fg-input"), "42")
+    await user.click(screen.getByRole("button", { name: /^duplicate$/i }))
+    await waitFor(() => expect(duplicateMutateAsync).toHaveBeenCalledTimes(1))
+    return duplicateMutateAsync.mock.calls[0][0]
+  }
+
+  it("defaults to the source cross section and omits it when unchanged", async () => {
+    const user = userEvent.setup()
+    render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={csSpin} />)
+    expect(screen.getByTestId("cs-input")).toHaveValue("RND")
+    expect((await submit(user)).mbsCrossSection).toBeUndefined()
+  })
+
+  it("sends mbsCrossSection when changed and shows the reference line", async () => {
+    calculatePreviewMutate.mockImplementation((payload: unknown, opts?: { onSuccess?: (r: unknown) => void }) => {
+      const p = payload as { mode: string }
+      opts?.onSuccess?.(p.mode === "XSECTION" ? { ...(calculatePreviewResult as object), resultLdr: 12 } : calculatePreviewResult)
+    })
+    const user = userEvent.setup()
+    render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={csSpin} />)
+    const cs = screen.getByTestId("cs-input")
+    await user.clear(cs)
+    await user.type(cs, "TBL")
+
+    const ref = await screen.findByTestId("duplicate-ldr-xsection-ref", undefined, { timeout: 2000 })
+    expect(ref).toHaveTextContent(/TBL: 12%.*referensi, tidak disimpan/)
+    expect(screen.getByTestId("duplicate-ldr-final")).toBeInTheDocument()
+    expect(calculatePreviewMutate.mock.calls.some(([p]) => (p as { mode: string }).mode === "XSECTION")).toBe(true)
+    expect((await submit(user)).mbsCrossSection).toBe("TBL")
   })
 })

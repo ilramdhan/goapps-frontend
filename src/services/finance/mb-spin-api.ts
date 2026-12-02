@@ -40,6 +40,8 @@ export interface DuplicateMBSpinInput {
   fgProductId?: number
   // Optional own LDR for the clone (> 0); sent as mbsRunLdrPct.
   mbsRunLdrPct?: number
+  // Target cross section code (master); backend rejects unknown codes (400). Absent = keep source.
+  mbsCrossSection?: string
 }
 
 // Clones mbsId into a fresh "R and D" draft child under mbhId. mbsMgtName/
@@ -54,12 +56,13 @@ export async function duplicateMBSpin({
   mbsFilament,
   fgProductId,
   mbsRunLdrPct,
+  mbsCrossSection,
 }: DuplicateMBSpinInput): Promise<DuplicateMBSpinResult> {
   const res = await fetch(`/api/v1/finance/mb-spins/${mbsId}/duplicate`, {
     method: "POST",
     credentials: "include",
     headers: { "Content-Type": "application/json" },
-    body: JSON.stringify({ mbhId, mbsMgtName, mbsDenier, mbsFilament, fgProductId, mbsRunLdrPct }),
+    body: JSON.stringify({ mbhId, mbsMgtName, mbsDenier, mbsFilament, fgProductId, mbsRunLdrPct, mbsCrossSection }),
   })
   const json = (await res.json()) as BFFEnvelope<MBSpin> & RawMBSpinDuplicateImpact
   if (json.base?.isSuccess === false) {

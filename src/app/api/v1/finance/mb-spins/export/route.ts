@@ -10,6 +10,7 @@ import ExcelJS from "exceljs"
 import { NextRequest, NextResponse } from "next/server"
 import { getMBSpinClient, createMetadataFromRequest, isGrpcError, handleGrpcError } from "@/lib/grpc"
 import type { MBSpin } from "@/types/generated/finance/v1/yarn_master"
+import { ldrFinal } from "@/types/finance/mb-spin"
 
 const PAGE_SIZE = 100
 const MAX_PAGES = 200
@@ -23,9 +24,12 @@ const COLUMNS: { header: string; width: number; value: (s: MBSpin) => unknown }[
     { header: "Cross Section", width: 15, value: (s) => s.mbsCrossSection },
     { header: "Denier", width: 10, value: (s) => s.mbsDenier },
     { header: "Filament", width: 10, value: (s) => s.mbsFilament },
-    { header: "Dozing", width: 10, value: (s) => s.mbsDozing },
-    { header: "LDR Type", width: 12, value: (s) => s.mbsLdrType },
+    { header: "LDR Rencana", width: 12, value: (s) => s.mbsLdrPrsn },
+    { header: "LDR Calculated", width: 14, value: (s) => s.mbsLdrCalculatedPct },
+    { header: "LDR Adjustment", width: 14, value: (s) => s.mbsLdrAdjustmentPct },
     { header: "Run LDR %", width: 12, value: (s) => s.mbsRunLdrPct },
+    { header: "LDR Final", width: 12, value: (s) => ldrFinal(s) },
+    { header: "LDR Type", width: 12, value: (s) => s.mbsLdrType },
     { header: "VS Number", width: 15, value: (s) => s.mbsVsNumber },
     { header: "FG Product Code", width: 20, value: (s) => s.fgProductCode },
     { header: "FG Product Name", width: 30, value: (s) => s.fgProductName },

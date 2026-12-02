@@ -25,6 +25,7 @@ import {
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { FgPoyCombobox } from "@/components/finance/comboboxes/fg-poy-combobox"
+import { MBCrossSectionSelect } from "@/components/finance/mb-recipe/fields/mb-cross-section-select"
 import { Badge } from "@/components/ui/badge"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
 import type { MBSpin } from "@/types/finance/mb-spin"
@@ -46,6 +47,8 @@ const formSchema = z.object({
   fgProductId: z.number().int().min(1, "FG Product (POY) is required"),
   // Optional own LDR for the clone: empty = copy the source LDR; > 0 (max 4dp)
   // = clone gets this LDR, locked as actual.
+  // Target cross section (master code). Blank = omit; sent only when it differs from the source.
+  mbsCrossSection: z.string().optional(),
   mbsRunLdrPct: z.string().optional().superRefine((v, ctx) => {
     const t = (v ?? "").trim()
     if (t === "") return
@@ -79,7 +82,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
 
   const form = useForm<FormValues>({
     resolver: zodResolver(formSchema) as never,
-    defaultValues: { mbsMgtName: "", mbsDenier: 0, mbsFilament: 0, fgProductId: 0, mbsRunLdrPct: "" },
+    defaultValues: { mbsMgtName: "", mbsDenier: 0, mbsFilament: 0, fgProductId: 0, mbsRunLdrPct: "", mbsCrossSection: "" },
   })
 
   // ⭐ DIPERBARUI 2026-08-31 (P7-T3) — live LDR preview while the user edits
@@ -93,8 +96,14 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
   const [ldrPreview, setLdrPreview] = useState<NormalizedDozingCalculation | null>(null)
   const watchedDenier = form.watch("mbsDenier")
   const watchedFilament = form.watch("mbsFilament")
+  const watchedCross = (form.watch("mbsCrossSection") ?? "").trim()
+  const sourceCross = (mbSpin?.mbsCrossSection ?? "").trim()
+  const crossDiffer = watchedCross !== "" && watchedCross !== sourceCross
+  // Reference only (never stored): source LDR converted to the target cross section.
+  const [xsectionRef, setXsectionRef] = useState<NormalizedDozingCalculation | null>(null)
 
-  const sourceLdr = mbSpin?.mbsLdrCalculatedPct ?? mbSpin?.mbsRunLdrPct ?? mbSpin?.mbsLdrPrsn
+  // Backend scales only the source's calculated LDR (no run/plan fallback), so the preview must too.
+  const sourceLdr = mbSpin?.mbsLdrCalculatedPct
   const sourceDenier = mbSpin?.mbsDenier
   const sourceFilament = mbSpin?.mbsFilament
 
@@ -103,15 +112,17 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
     Number.isFinite(Number(watchedDenier)) &&
     Number.isFinite(Number(watchedFilament)) &&
     (Number(watchedDenier) !== Number(sourceDenier) || Number(watchedFilament) !== Number(sourceFilament))
+  const showPreview = paramsDiffer || (!!mbSpin && crossDiffer)
 
   // Debounced live preview: only fires when denier/filament diverge from the
   // source AND the source actually carries a known LDR to scale from.
   useEffect(() => {
     setLdrPreview(null)
+    setXsectionRef(null)
     if (
       !open ||
       impactSummary || // impact summary showing ⇒ form is gone, no preview needed
-      !paramsDiffer ||
+      !showPreview ||
       sourceLdr === undefined ||
       sourceLdr === null ||
       !sourceDenier ||
@@ -132,13 +143,23 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
           denierTarget: Number(watchedDenier),
           filamentTarget: Number(watchedFilament),
         },
-        { onSuccess: (out) => setLdrPreview(out) }
+        {
+          onSuccess: (out) => {
+            setLdrPreview(out)
+            if (crossDiffer && sourceCross !== "" && out.factorAvailable && out.resultLdr !== undefined) {
+              calculatePreview.mutate(
+                { mode: "XSECTION", ldrSource: out.resultLdr, fromCrossSection: sourceCross, toCrossSection: watchedCross },
+                { onSuccess: (x) => setXsectionRef(x) }
+              )
+            }
+          },
+        }
       )
     }, 400)
 
     return () => clearTimeout(timer)
     // eslint-disable-next-line react-hooks/exhaustive-deps -- calculatePreview.mutate is stable (react-query); including the mutation object would re-trigger on every render
-  }, [open, impactSummary, paramsDiffer, sourceLdr, sourceDenier, sourceFilament, watchedDenier, watchedFilament])
+  }, [open, impactSummary, showPreview, crossDiffer, sourceCross, watchedCross, sourceLdr, sourceDenier, sourceFilament, watchedDenier, watchedFilament])
 
   const previewHasNumber =
     ldrPreview !== null && ldrPreview.factorAvailable && ldrPreview.resultLdr !== undefined
@@ -156,6 +177,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
         mbsDenier: mbSpin.mbsDenier ?? 0,
         mbsFilament: mbSpin.mbsFilament ?? 0,
         mbsRunLdrPct: "",
+        mbsCrossSection: mbSpin.mbsCrossSection ?? "",
         fgProductId: 0, // must be picked on purpose: same shade + source FG is a guaranteed 409
       })
       setImpactSummary(null)
@@ -173,6 +195,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
         mbsFilament: values.mbsFilament,
         fgProductId: values.fgProductId,
         mbsRunLdrPct: values.mbsRunLdrPct?.trim() ? Number(values.mbsRunLdrPct) : undefined,
+        mbsCrossSection: crossDiffer ? watchedCross : undefined,
       })
       onSuccess?.()
 
@@ -249,6 +272,20 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
 
               <FormField
                 control={form.control}
+                name="mbsCrossSection"
+                render={({ field }) => (
+                  <FormItem>
+                    <FormLabel>Cross Section</FormLabel>
+                    <FormControl>
+                      <MBCrossSectionSelect value={field.value} onChange={field.onChange} />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+
+              <FormField
+                control={form.control}
                 name="mbsRunLdrPct"
                 render={({ field }) => (
                   <FormItem>
@@ -298,10 +335,10 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                   values; never written into the form, never saved. Mirrors the
                   "Preview" labeling and no-factor handling used in
                   mb-dozing-calculator-dialog.tsx (D13). */}
-              {paramsDiffer && sourceLdr !== undefined && sourceLdr !== null && !!sourceDenier && !!sourceFilament && (
+              {showPreview && sourceLdr !== undefined && sourceLdr !== null && !!sourceDenier && !!sourceFilament && (
                 <div className="space-y-1 rounded-md border p-3" data-testid="duplicate-ldr-preview">
                   <div className="flex items-baseline justify-between">
-                    <span className="text-muted-foreground text-xs">Preview LDR (%)</span>
+                    <span className="text-muted-foreground text-xs">LDR Calculated (%)</span>
                     {calculatePreview.isPending && (
                       <Loader2 className="text-muted-foreground h-3.5 w-3.5 animate-spin" />
                     )}
@@ -309,6 +346,16 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                   {previewHasNumber && (
                     <p className="text-sm font-semibold" data-testid="duplicate-ldr-preview-value">
                       {ldrPreview!.resultLdr}%
+                    </p>
+                  )}
+                  {previewHasNumber && (
+                    <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-final">
+                      LDR Final = Calculated (adjustment 0)
+                    </p>
+                  )}
+                  {crossDiffer && xsectionRef?.factorAvailable && xsectionRef.resultLdr !== undefined && (
+                    <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-xsection-ref">
+                      Ref cross section {watchedCross}: {xsectionRef.resultLdr}% (referensi, tidak disimpan)
                     </p>
                   )}
                   {previewNoFactor && (

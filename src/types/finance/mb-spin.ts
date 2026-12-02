@@ -279,3 +279,17 @@ export function normalizeFgFollowsRecipe(raw: unknown): boolean {
   const r = (raw ?? {}) as RawRecord
   return (r.fgFollowsRecipe ?? r.fg_follows_recipe) === true
 }
+
+/**
+ * LDR Final = run LDR when present, else calculated + adjustment (adjustment null = 0).
+ * Null when there is neither. Mirrors the backend cost reader `mbs_ldr_final`.
+ */
+export function ldrFinal(s: {
+  mbsRunLdrPct?: number | null
+  mbsLdrCalculatedPct?: number | null
+  mbsLdrAdjustmentPct?: number | null
+}): number | null {
+  if (s.mbsRunLdrPct != null) return s.mbsRunLdrPct
+  if (s.mbsLdrCalculatedPct == null) return null
+  return s.mbsLdrCalculatedPct + (s.mbsLdrAdjustmentPct ?? 0)
+}
