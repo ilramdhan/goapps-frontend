@@ -8,7 +8,7 @@ import { StatusBadge } from "@/components/common"
 import { Badge } from "@/components/ui/badge"
 import { usePermissionContext } from "@/providers/permission-provider"
 
-import type { MBSpin } from "@/types/finance/mb-spin"
+import { ldrFinal, type MBSpin } from "@/types/finance/mb-spin"
 
 interface MBSpinTableProps {
   data: MBSpin[]
@@ -19,6 +19,8 @@ interface MBSpinTableProps {
   onDelete?: (mbSpin: MBSpin) => void
   onDuplicate?: (mbSpin: MBSpin) => void
 }
+
+const fmtPct = (v: number | null | undefined) => (v != null ? `${v}%` : "-")
 
 export function MBSpinTable({ data, isLoading, onEdit, onDelete, onDuplicate }: MBSpinTableProps) {
   const router = useRouter()
@@ -108,6 +110,34 @@ export function MBSpinTable({ data, isLoading, onEdit, onDelete, onDuplicate }: 
       width: "w-[90px]",
       hideOnMobile: true,
       cell: (row) => row.mbsFilament ?? "-",
+    },
+    {
+      id: "mbsLdrCalculatedPct",
+      header: "LDR Calc",
+      width: "w-[90px]",
+      hideOnMobile: true,
+      cell: (row) => fmtPct(row.mbsLdrCalculatedPct),
+    },
+    {
+      id: "mbsLdrAdjustmentPct",
+      header: "Adjustment",
+      width: "w-[100px]",
+      hideOnMobile: true,
+      cell: (row) => fmtPct(row.mbsLdrAdjustmentPct),
+    },
+    {
+      id: "ldrFinal",
+      header: "LDR Final",
+      width: "w-[90px]",
+      hideOnMobile: true,
+      cell: (row) => fmtPct(ldrFinal(row)),
+    },
+    {
+      id: "mbsLdrType",
+      header: "Tipe",
+      width: "w-[110px]",
+      hideOnMobile: true,
+      cell: (row) => <StatusBadge status={row.mbsLdrType} type="generic" size="sm" />,
     },
     {
       id: "mbsIsActive",

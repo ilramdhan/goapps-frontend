@@ -144,7 +144,7 @@ describe("MbSpinDetailClient", () => {
     // Status badge (generic type — free-text mbsStatus)
     expect(screen.getByText("Spinning")).toBeInTheDocument()
 
-    // LDR block: calculated 3.5 + adjustment 0.5 = effective 4
+    // LDR block: calculated 3.5 + adjustment 0.5 = LDR Final 4
     expect(screen.getByText("3.5%")).toBeInTheDocument()
     expect(screen.getByText("0.5%")).toBeInTheDocument()
     expect(screen.getByText("4%")).toBeInTheDocument()
@@ -157,24 +157,26 @@ describe("MbSpinDetailClient", () => {
     expect(screen.queryByText(/lusture/i)).not.toBeInTheDocument()
   })
 
-  it("shows Dozing in the read-only Calculation card (re-added per mb-spin-export-ux decision 4, supersedes 2026-08-31)", () => {
-    mbSpinState.value = BASE_SPIN
+  it("shows LDR Final and no Dozing fields; run LDR wins over calc+adj", () => {
+    mbSpinState.value = { ...BASE_SPIN, mbsRunLdrPct: 7 }
     render(<MbSpinDetailClient id={SPIN_ID} />)
 
-    expect(screen.getByText("Dozing", { exact: true })).toBeInTheDocument()
-    expect(screen.getByText("1.2")).toBeInTheDocument()
+    expect(screen.getByText("LDR Final")).toBeInTheDocument()
+    expect(screen.getByText("LDR Rencana")).toBeInTheDocument()
+    expect(screen.queryByText("Dozing", { exact: true })).not.toBeInTheDocument()
+    expect(screen.queryByText("Dozing Fixed")).not.toBeInTheDocument()
+    expect(screen.queryByText("Effective (result)")).not.toBeInTheDocument()
+    expect(screen.getAllByText("7%").length).toBe(2) // Run LDR + LDR Final
   })
 
-  it("renders fixedLabel states: absent, true, false", () => {
-    mbSpinState.value = { ...BASE_SPIN, mbsDozingIsFixed: undefined, mbsLdrIsFixed: true }
+  it("renders LDR fixed/actual states", () => {
+    mbSpinState.value = { ...BASE_SPIN, mbsLdrIsFixed: true }
     const { unmount } = render(<MbSpinDetailClient id={SPIN_ID} />)
-    expect(screen.getByText("Fixed (default)")).toBeInTheDocument()
     expect(screen.getByText(/^Fixed \//)).toBeInTheDocument()
     unmount()
 
-    mbSpinState.value = { ...BASE_SPIN, mbsDozingIsFixed: true, mbsLdrIsFixed: false }
+    mbSpinState.value = { ...BASE_SPIN, mbsLdrIsFixed: false }
     render(<MbSpinDetailClient id={SPIN_ID} />)
-    expect(screen.getByText("Fixed")).toBeInTheDocument()
     expect(screen.getByText(/^Computed \//)).toBeInTheDocument()
   })
 

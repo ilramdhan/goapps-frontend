@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { normalizeFgFollowsRecipe, type NormalizedUnsupersedeResult } from "@/types/finance/mb-spin"
+import { ldrFinal, normalizeFgFollowsRecipe, type NormalizedUnsupersedeResult } from "@/types/finance/mb-spin"
 import { useMBSpinDetail, useMBSpinSiblings, useUnsupersedeMBSpin } from "@/hooks/finance/use-mb-spin"
 import { MBSpinDeleteDialog, MBSpinDuplicateDialog, MBSpinFormDialog, MBSpinFgEditDialog } from "@/components/finance/mb-spin"
 
@@ -77,13 +77,8 @@ export default function MbSpinDetailClient({ id }: Props) {
     )
   }
 
-  // Mirrors the "effective LDR" formula used in mb-spin-form-dialog.tsx (LDR
-  // Efektif = mbsLdrCalculatedPct + mbsLdrAdjustmentPct) so this page and the
-  // edit form never disagree on what the resulting value is.
-  const hasLdrValue = mbSpin.mbsLdrCalculatedPct != null || mbSpin.mbsLdrAdjustmentPct != null
-  const effectiveLdr = hasLdrValue
-    ? (mbSpin.mbsLdrCalculatedPct ?? 0) + (mbSpin.mbsLdrAdjustmentPct ?? 0)
-    : null
+  // LDR Final (run LDR, else calculated + adjustment) — same number the backend cost reader uses.
+  const effectiveLdr = ldrFinal(mbSpin)
 
   const isLive = mbSpin.mbsIsActive !== false && !mbSpin.supersededBySpinId
   // Backend rejects a manual FG edit (ErrFgFollowsRecipe) for link source RECIPE
@@ -176,11 +171,6 @@ export default function MbSpinDetailClient({ id }: Props) {
           */}
           <Field label="Denier" value={mbSpin.mbsDenier != null ? String(mbSpin.mbsDenier) : "—"} mono />
           <Field label="Filament" value={mbSpin.mbsFilament != null ? String(mbSpin.mbsFilament) : "—"} mono />
-          {/*
-              Dozing is shown read-only in the Calculation card (below) per
-              mb-spin-export-ux decision 4 (2026-11-29), which supersedes the
-              2026-08-31 removal of the Dozing field from this section.
-            */}
           <Field label="VS Number" value={mbSpin.mbsVsNumber || "—"} />
           <Field label="Final Product" value={mbSpin.mbsFinalProduct || "—"} />
           <Field
@@ -233,12 +223,7 @@ export default function MbSpinDetailClient({ id }: Props) {
         <CardContent className="border-t pt-4">
           <div className="text-xs uppercase tracking-wide text-muted-foreground mb-3">Calculation</div>
           <div className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
-            <Field
-              label="LDR Type"
-              value={<StatusBadge status={mbSpin.mbsLdrType} type="generic" size="sm" />}
-            />
-            <Field label="LDR Prsn" value={mbSpin.mbsLdrPrsn ?? "—"} mono />
-            <Field label="Run LDR" value={mbSpin.mbsRunLdrPct != null ? `${mbSpin.mbsRunLdrPct}%` : "—"} mono />
+            <Field label="LDR Rencana" value={mbSpin.mbsLdrPrsn ?? "—"} mono />
             <Field
               label="Calculated"
               value={mbSpin.mbsLdrCalculatedPct != null ? `${mbSpin.mbsLdrCalculatedPct}%` : "—"}
@@ -249,14 +234,13 @@ export default function MbSpinDetailClient({ id }: Props) {
               value={mbSpin.mbsLdrAdjustmentPct != null ? `${mbSpin.mbsLdrAdjustmentPct}%` : "—"}
               mono
             />
+            <Field label="LDR Final" value={effectiveLdr != null ? `${effectiveLdr}%` : "—"} mono />
             <Field
-              label="Effective (result)"
-              value={effectiveLdr != null ? `${effectiveLdr}%` : "—"}
-              mono
+              label="Tipe"
+              value={<StatusBadge status={mbSpin.mbsLdrType} type="generic" size="sm" />}
             />
+            <Field label="Run LDR" value={mbSpin.mbsRunLdrPct != null ? `${mbSpin.mbsRunLdrPct}%` : "—"} mono />
             <Field label="LDR Fixed/Actual" value={`${fixedLabel(mbSpin.mbsLdrIsFixed)} / ${mbSpin.mbsLdrIsActual ? "Actual" : "Not actual"}`} />
-            <Field label="Dozing" value={mbSpin.mbsDozing ?? "—"} mono />
-            <Field label="Dozing Fixed" value={fixedLabel(mbSpin.mbsDozingIsFixed)} />
           </div>
         </CardContent>
       </Card>
@@ -293,11 +277,7 @@ export default function MbSpinDetailClient({ id }: Props) {
             <div className="space-y-2">
               {siblings
                 .map((sibling) => {
-                  const siblingHasLdr =
-                    sibling.mbsLdrCalculatedPct != null || sibling.mbsLdrAdjustmentPct != null
-                  const siblingEffectiveLdr = siblingHasLdr
-                    ? (sibling.mbsLdrCalculatedPct ?? 0) + (sibling.mbsLdrAdjustmentPct ?? 0)
-                    : null
+                  const siblingEffectiveLdr = ldrFinal(sibling)
                   return (
                     <div
                       key={sibling.mbsId}
