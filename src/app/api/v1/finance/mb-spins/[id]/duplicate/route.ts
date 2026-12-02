@@ -14,7 +14,8 @@ type RouteContext = { params: Promise<{ id: string }> }
 
 // POST /api/v1/finance/mb-spins/[id]/duplicate
 //
-// Body: { mbhId: string, mbsMgtName?: string, mbsDenier?: number, mbsFilament?: number }
+// Body: { mbhId: string, mbsMgtName?: string, mbsDenier?: number, mbsFilament?: number, fgProductId?: number,
+// mbsRunLdrPct?: number, mbsCrossSection?: string }
 // `mbhId` is REQUIRED — DuplicateMBSpinRequest carries it so the backend can verify
 // the source spin actually belongs to the head the caller believes it does.
 export async function POST(request: NextRequest, context: RouteContext) {
@@ -38,6 +39,11 @@ export async function POST(request: NextRequest, context: RouteContext) {
                     body.mbsRunLdrPct == null || body.mbsRunLdrPct === "" || !Number.isFinite(Number(body.mbsRunLdrPct))
                         ? undefined
                         : Number(body.mbsRunLdrPct),
+                // Target cross section code; blank/absent => undefined (keep source).
+                mbsCrossSection:
+                    typeof body.mbsCrossSection === "string" && body.mbsCrossSection.trim() !== ""
+                        ? body.mbsCrossSection.trim()
+                        : undefined,
             },
             metadata
         )
