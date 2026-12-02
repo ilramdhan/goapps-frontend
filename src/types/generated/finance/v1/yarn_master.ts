@@ -2860,10 +2860,11 @@ export interface DuplicateMBSpinRequest {
     | undefined;
   /**
    * Optional target cross section code for the clone (master cross-section
-   * code, e.g. "TBL"). When set and different from the source, the clone's
-   * ldr_calculated is rescaled from the parent's calculated LDR by the
-   * cross-section factor; adjustment and run_ldr are left NULL. Absent means
-   * the source cross section is copied.
+   * code, e.g. "TBL"); an unknown/inactive code is rejected. Absent means the
+   * source cross section is copied. The cross section never changes the LDR
+   * (conversion is display-only): without mbs_run_ldr_pct the clone's
+   * ldr_calculated is the source's calculated LDR scaled by denier/filament,
+   * with adjustment and run_ldr left NULL.
    */
   mbsCrossSection?: string | undefined;
 }
