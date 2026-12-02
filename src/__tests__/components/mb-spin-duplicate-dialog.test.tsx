@@ -349,6 +349,19 @@ describe("MBSpinDuplicateDialog — P7-T3 live LDR preview", () => {
     expect(calculatePreviewMutate).not.toHaveBeenCalled()
     expect(screen.queryByTestId("duplicate-ldr-preview")).not.toBeInTheDocument()
   })
+
+  it("does not preview from run LDR / LDR Rencana when calculated is empty (backend scales calc only)", async () => {
+    const user = userEvent.setup()
+    render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={{ ...spin, mbsRunLdrPct: 2, mbsLdrPrsn: 2 }} />)
+
+    const denier = screen.getByLabelText(/denier/i)
+    await user.clear(denier)
+    await user.type(denier, "300")
+
+    await new Promise((resolve) => setTimeout(resolve, 600))
+    expect(calculatePreviewMutate).not.toHaveBeenCalled()
+    expect(screen.queryByTestId("duplicate-ldr-preview")).not.toBeInTheDocument()
+  })
 })
 
 describe("MBSpinDuplicateDialog — P7 FG (POY) required, shade locked", () => {

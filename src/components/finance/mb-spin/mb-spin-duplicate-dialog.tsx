@@ -102,7 +102,8 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
   // Reference only (never stored): source LDR converted to the target cross section.
   const [xsectionRef, setXsectionRef] = useState<NormalizedDozingCalculation | null>(null)
 
-  const sourceLdr = mbSpin?.mbsLdrCalculatedPct ?? mbSpin?.mbsRunLdrPct ?? mbSpin?.mbsLdrPrsn
+  // Backend scales only the source's calculated LDR (no run/plan fallback), so the preview must too.
+  const sourceLdr = mbSpin?.mbsLdrCalculatedPct
   const sourceDenier = mbSpin?.mbsDenier
   const sourceFilament = mbSpin?.mbsFilament
 
