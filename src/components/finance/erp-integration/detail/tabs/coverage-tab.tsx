@@ -60,6 +60,8 @@ export function CoverageTab({ batchId, period }: CoverageTabProps) {
           <TableHeader>
             <TableRow>
               <TableHead>ERP item</TableHead>
+              <TableHead>Shade</TableHead>
+              <TableHead>Grades</TableHead>
               <TableHead>Product</TableHead>
               <TableHead className="text-right">Qty</TableHead>
               <TableHead>Status</TableHead>
@@ -70,7 +72,15 @@ export function CoverageTab({ batchId, period }: CoverageTabProps) {
           <TableBody>
             {rows.map((r) => (
               <TableRow key={r.cecId}>
-                <TableCell className="font-mono text-xs">{r.erpItemCode}</TableCell>
+                <TableCell className="font-mono text-xs">
+                  {r.erpItemCode}
+                  {r.itemName && <div className="font-sans text-muted-foreground">{r.itemName}</div>}
+                </TableCell>
+                <TableCell className="text-xs">
+                  {r.shadeCode || "—"}
+                  {r.shadeName && <div className="text-muted-foreground">{r.shadeName}</div>}
+                </TableCell>
+                <TableCell className="text-xs">{r.gradeCodes.join(", ") || "—"}</TableCell>
                 <TableCell className="text-xs">{r.productCode || "—"}</TableCell>
                 <TableCell className="text-right font-mono text-xs">{r.qty}</TableCell>
                 <TableCell className="text-xs">{r.status}</TableCell>

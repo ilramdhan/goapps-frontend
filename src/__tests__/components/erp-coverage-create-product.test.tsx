@@ -16,6 +16,7 @@ vi.mock("@/hooks/finance/use-erp-integration", () => ({
 
 const line = (erpItemCode: string, status = "NO_MAPPING") => ({
   cecId: 1, erpItemCode, productId: "", productCode: "", qty: "1", costUsd: "", status, message: "",
+  shadeCode: "", shadeName: "", itemName: "", gradeCodes: [],
 })
 
 describe("CoverageTab create product", () => {

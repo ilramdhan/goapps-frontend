@@ -567,6 +567,14 @@ export interface ErpCoverageLine {
   costUsd: string;
   status: ErpCoverageStatus;
   message: string;
+  /** ERP shade code of the demand combo. */
+  shadeCode: string;
+  /** Shade display name (from the ADJ demand snapshot). */
+  shadeName: string;
+  /** ERP item display name (from the ADJ demand snapshot). */
+  itemName: string;
+  /** Grade codes of the combo. */
+  gradeCodes: string[];
 }
 
 /** ErpStdCostRow is one derived standard cost row. */
@@ -1373,7 +1381,20 @@ export const ErpBatch: MessageFns<ErpBatch> = {
 };
 
 function createBaseErpCoverageLine(): ErpCoverageLine {
-  return { cecId: 0, erpItemCode: "", productId: "", productCode: "", qty: "", costUsd: "", status: 0, message: "" };
+  return {
+    cecId: 0,
+    erpItemCode: "",
+    productId: "",
+    productCode: "",
+    qty: "",
+    costUsd: "",
+    status: 0,
+    message: "",
+    shadeCode: "",
+    shadeName: "",
+    itemName: "",
+    gradeCodes: [],
+  };
 }
 
 export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
@@ -1401,6 +1422,18 @@ export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
     }
     if (message.message !== "") {
       writer.uint32(66).string(message.message);
+    }
+    if (message.shadeCode !== "") {
+      writer.uint32(74).string(message.shadeCode);
+    }
+    if (message.shadeName !== "") {
+      writer.uint32(82).string(message.shadeName);
+    }
+    if (message.itemName !== "") {
+      writer.uint32(90).string(message.itemName);
+    }
+    for (const v of message.gradeCodes) {
+      writer.uint32(98).string(v!);
     }
     return writer;
   },
@@ -1476,6 +1509,38 @@ export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
           message.message = reader.string();
           continue;
         }
+        case 9: {
+          if (tag !== 74) {
+            break;
+          }
+
+          message.shadeCode = reader.string();
+          continue;
+        }
+        case 10: {
+          if (tag !== 82) {
+            break;
+          }
+
+          message.shadeName = reader.string();
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.itemName = reader.string();
+          continue;
+        }
+        case 12: {
+          if (tag !== 98) {
+            break;
+          }
+
+          message.gradeCodes.push(reader.string());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1515,6 +1580,26 @@ export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
         : "",
       status: isSet(object.status) ? erpCoverageStatusFromJSON(object.status) : 0,
       message: isSet(object.message) ? globalThis.String(object.message) : "",
+      shadeCode: isSet(object.shadeCode)
+        ? globalThis.String(object.shadeCode)
+        : isSet(object.shade_code)
+        ? globalThis.String(object.shade_code)
+        : "",
+      shadeName: isSet(object.shadeName)
+        ? globalThis.String(object.shadeName)
+        : isSet(object.shade_name)
+        ? globalThis.String(object.shade_name)
+        : "",
+      itemName: isSet(object.itemName)
+        ? globalThis.String(object.itemName)
+        : isSet(object.item_name)
+        ? globalThis.String(object.item_name)
+        : "",
+      gradeCodes: globalThis.Array.isArray(object?.gradeCodes)
+        ? object.gradeCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.grade_codes)
+        ? object.grade_codes.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -1544,6 +1629,18 @@ export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
     if (message.message !== "") {
       obj.message = message.message;
     }
+    if (message.shadeCode !== "") {
+      obj.shadeCode = message.shadeCode;
+    }
+    if (message.shadeName !== "") {
+      obj.shadeName = message.shadeName;
+    }
+    if (message.itemName !== "") {
+      obj.itemName = message.itemName;
+    }
+    if (message.gradeCodes?.length) {
+      obj.gradeCodes = message.gradeCodes;
+    }
     return obj;
   },
 
@@ -1560,6 +1657,10 @@ export const ErpCoverageLine: MessageFns<ErpCoverageLine> = {
     message.costUsd = object.costUsd ?? "";
     message.status = object.status ?? 0;
     message.message = object.message ?? "";
+    message.shadeCode = object.shadeCode ?? "";
+    message.shadeName = object.shadeName ?? "";
+    message.itemName = object.itemName ?? "";
+    message.gradeCodes = object.gradeCodes?.map((e) => e) || [];
     return message;
   },
 };
