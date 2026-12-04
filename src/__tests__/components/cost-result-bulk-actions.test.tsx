@@ -64,6 +64,18 @@ describe("CostResultBulkActions", () => {
     await waitFor(() => expect(approveMutate).toHaveBeenCalledWith(filter))
   })
 
+  it("shows the server summary with the MB skip count", async () => {
+    verifyMutate.mockResolvedValue({
+      okCount: 57000, failedCount: 0, failures: [],
+      message: "57000 cost results verified, 0 failed, 2001 MB rows skipped (approved by MB Push to Head)",
+    })
+    render(<CostResultBulkActions selectedIds={[]} filter={filter} totalMatching={59001} onClearSelection={vi.fn()} />)
+    fireEvent.click(screen.getByRole("button", { name: /Verify all matching/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Verify$/ }))
+    expect(await screen.findByText(/2001 MB rows skipped/)).toBeInTheDocument()
+    expect(screen.queryByRole("table")).not.toBeInTheDocument()
+  })
+
   it("says only the first failures are listed when the server truncated them", async () => {
     approveMutate.mockResolvedValue({
       okCount: 59000, failedCount: 3, failures: [{ costId: 7, productCode: "MB1", reason: "mb" }],

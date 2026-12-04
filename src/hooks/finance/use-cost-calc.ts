@@ -928,6 +928,8 @@ export interface CostResultBulkOutcome {
   okCount: number
   failedCount: number
   failures: CostResultBulkFailure[]
+  /** Server summary, e.g. "... , 2001 MB rows skipped (approved by MB Push to Head)". */
+  message?: string
 }
 
 export function normalizeBulkOutcome(raw: Record<string, unknown> | undefined): CostResultBulkOutcome {
@@ -954,7 +956,7 @@ function useBulkCostTransition(action: "verify" | "approve") {
         body: JSON.stringify(selection),
       })
       const json = (await res.json()) as BFFResponse<Record<string, unknown>>
-      return normalizeBulkOutcome(ensureOK(json))
+      return { ...normalizeBulkOutcome(ensureOK(json)), message: json.base?.message || undefined }
     },
     // Partial success still changed rows, so always refresh.
     onSettled: () => qc.invalidateQueries({ queryKey: KEYS.all }),
