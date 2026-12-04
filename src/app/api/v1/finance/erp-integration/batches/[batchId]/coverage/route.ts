@@ -14,7 +14,7 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         const { batchId } = await params
         const metadata = createMetadataFromRequest(request)
         const client = getErpIntegrationClient()
-        return client.listErpCoverage({ batchId: Number(batchId), status: erpEnum(erpCoverageStatusFromJSON, erpQ(request, "status")), search: erpQ(request, "search"), pagination: erpPagination(request) }, metadata)
+        return client.listErpCoverage({ batchId: Number(batchId), status: erpEnum(erpCoverageStatusFromJSON, erpQ(request, "status"), "ERP_COVERAGE_STATUS_"), search: erpQ(request, "search"), pagination: erpPagination(request) }, metadata)
     })
 }
 

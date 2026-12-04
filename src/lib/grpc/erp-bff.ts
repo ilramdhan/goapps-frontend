@@ -60,12 +60,16 @@ export function erpPagination(request: NextRequest) {
     return { page: Number(sp.get("page")) || 1, pageSize: Number(sp.get("pageSize")) || 10 }
 }
 
-/** Enum from query/body: empty -> 0 (UNSPECIFIED), numeric passthrough, otherwise the generated fromJSON. */
-export function erpEnum<T extends number>(fromJSON: (v: unknown) => T, v: unknown): T {
+/** Enum from query/body: empty -> 0 (UNSPECIFIED), numeric passthrough, otherwise the generated fromJSON.
+ * With prefix, a short name ("NO_MAPPING") is also accepted as prefix + name. An unknown name
+ * maps to 0 (no filter) instead of UNRECOGNIZED (-1), which the server would treat as a real value. */
+export function erpEnum<T extends number>(fromJSON: (v: unknown) => T, v: unknown, prefix = ""): T {
     if (v === undefined || v === null || v === "") return 0 as T
     if (typeof v === "number") return v as T
     if (/^\d+$/.test(String(v))) return Number(v) as T
-    return fromJSON(v)
+    let out = fromJSON(v)
+    if (out === -1 && prefix) out = fromJSON(prefix + String(v))
+    return (out === -1 ? 0 : out) as T
 }
 
 /** Query-string value ("" when absent). */

@@ -14,6 +14,6 @@ export async function GET(request: NextRequest, { params }: RouteParams) {
         const { batchId } = await params
         const metadata = createMetadataFromRequest(request)
         const client = getErpIntegrationClient()
-        return client.listErpStdCost({ batchId: Number(batchId), source: erpEnum(erpStdSourceFromJSON, erpQ(request, "source")), reconStatus: erpEnum(erpReconStatusFromJSON, erpQ(request, "reconStatus")), basis: erpQ(request, "basis"), status: erpQ(request, "status"), pagination: erpPagination(request) }, metadata)
+        return client.listErpStdCost({ batchId: Number(batchId), source: erpEnum(erpStdSourceFromJSON, erpQ(request, "source"), "ERP_STD_SOURCE_"), reconStatus: erpEnum(erpReconStatusFromJSON, erpQ(request, "reconStatus"), "ERP_RECON_STATUS_"), basis: erpQ(request, "basis"), status: erpQ(request, "status"), pagination: erpPagination(request) }, metadata)
     })
 }
