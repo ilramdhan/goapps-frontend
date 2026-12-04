@@ -64,6 +64,16 @@ describe("CostResultBulkActions", () => {
     await waitFor(() => expect(approveMutate).toHaveBeenCalledWith(filter))
   })
 
+  it("says only the first failures are listed when the server truncated them", async () => {
+    approveMutate.mockResolvedValue({
+      okCount: 59000, failedCount: 3, failures: [{ costId: 7, productCode: "MB1", reason: "mb" }],
+    })
+    render(<CostResultBulkActions selectedIds={[]} filter={filter} totalMatching={59003} onClearSelection={vi.fn()} />)
+    fireEvent.click(screen.getByRole("button", { name: /Approve all matching/ }))
+    fireEvent.click(screen.getByRole("button", { name: /^Approve$/ }))
+    expect(await screen.findByText(/59000 approved · 3 failed \(first 1 listed\)/)).toBeInTheDocument()
+  })
+
   it("disables filter mode without a period", () => {
     render(<CostResultBulkActions selectedIds={[]} filter={{ period: "" }} totalMatching={3} onClearSelection={vi.fn()} />)
     expect(screen.getByRole("button", { name: /Verify all matching/ })).toBeDisabled()
