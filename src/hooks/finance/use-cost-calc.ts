@@ -907,7 +907,7 @@ export function useApproveCost() {
 // ---------- bulk verify / approve ----------
 
 /** Rows by explicit ids, or (ids empty) every row matching the filter in the
- * transition's source status. Server cap: 2000 rows. */
+ * transition's source status. Server cap: 2000 explicit ids; filter mode is uncapped. */
 export interface CostResultBulkSelectionInput {
   costIds?: number[]
   period?: string

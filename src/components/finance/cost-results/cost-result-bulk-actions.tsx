@@ -16,9 +16,6 @@ import {
 } from "@/hooks/finance/use-cost-calc"
 import { usePermissionContext } from "@/providers/permission-provider"
 
-/** Mirrors the server cap (BulkTransitionMaxRows). */
-export const BULK_MAX_ROWS = 2000
-
 type Action = "verify" | "approve"
 
 const ACTION_LABEL: Record<Action, { verb: string; past: string; source: string }> = {
@@ -85,7 +82,7 @@ export function CostResultBulkActions({ selectedIds, filter, totalMatching, onCl
     const what =
       pending.mode === "ids"
         ? `${selectedIds.length} selected row(s)`
-        : `every ${l.source} row matching the current filter (period ${filter.period}, max ${BULK_MAX_ROWS})`
+        : `every ${l.source} row matching the current filter (period ${filter.period})`
     return `${l.verb} ${what}. Rows in another status, MB rows and rows of a locked period are skipped and listed in the summary.`
   }
 
@@ -139,6 +136,8 @@ export function CostResultBulkActions({ selectedIds, filter, totalMatching, onCl
             <DialogTitle>Bulk {result ? ACTION_LABEL[result.action].verb.toLowerCase() : ""} result</DialogTitle>
             <DialogDescription>
               {result?.outcome.okCount ?? 0} {result ? ACTION_LABEL[result.action].past : ""} · {result?.outcome.failedCount ?? 0} failed
+              {result && result.outcome.failedCount > result.outcome.failures.length &&
+                ` (first ${result.outcome.failures.length} listed)`}
             </DialogDescription>
           </DialogHeader>
           {result && result.outcome.failures.length > 0 && (
