@@ -83,7 +83,7 @@ export function CostResultBulkActions({ selectedIds, filter, totalMatching, onCl
       pending.mode === "ids"
         ? `${selectedIds.length} selected row(s)`
         : `every ${l.source} row matching the current filter (period ${filter.period})`
-    return `${l.verb} ${what}. Rows in another status, MB rows and rows of a locked period are skipped and listed in the summary.`
+    return `${l.verb} ${what}. MB rows are left out (MB Push to Head approves them). Rows of a locked period are skipped and listed in the summary.`
   }
 
   const buttons = (["verify", "approve"] as const).filter((a) => (a === "verify" ? canVerify : canApprove))
@@ -135,7 +135,8 @@ export function CostResultBulkActions({ selectedIds, filter, totalMatching, onCl
           <DialogHeader>
             <DialogTitle>Bulk {result ? ACTION_LABEL[result.action].verb.toLowerCase() : ""} result</DialogTitle>
             <DialogDescription>
-              {result?.outcome.okCount ?? 0} {result ? ACTION_LABEL[result.action].past : ""} · {result?.outcome.failedCount ?? 0} failed
+              {result?.outcome.message ||
+                `${result?.outcome.okCount ?? 0} ${result ? ACTION_LABEL[result.action].past : ""} · ${result?.outcome.failedCount ?? 0} failed`}
               {result && result.outcome.failedCount > result.outcome.failures.length &&
                 ` (first ${result.outcome.failures.length} listed)`}
             </DialogDescription>
