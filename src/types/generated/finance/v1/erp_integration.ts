@@ -591,6 +591,33 @@ export interface ErpStdCostRow {
   message: string;
   gradeCode: string;
   shadeCode: string;
+  /** Detail components from cst_erp_std_cost (decimals as 5 dp strings). */
+  itemName: string;
+  shadeName: string;
+  gradeGroup: string;
+  prodType: string;
+  fgType: string;
+  chpItemCode: string;
+  chpCost: string;
+  chpConKg: string;
+  axConvCost: string;
+  axCost: string;
+  convCost: string;
+  sellingPrice: string;
+  valueLoss: string;
+  prodValueLoss: string;
+  axCostSysId: number;
+  axCostVersion: number;
+  productSysId: number;
+  /** Legacy backtest comparison (cst_erp_backtest_line), empty when no line. */
+  legacyRate: string;
+  legacyDelta: string;
+  legacyDeltaPct: string;
+  backtestClass: string;
+  /** Adjusted demand quantity (kg) summed over transaction codes. */
+  qtyKg: string;
+  /** Validation issue messages (cesc_validation). */
+  issues: string[];
 }
 
 /** ErpOracleCall is one audited Oracle call. */
@@ -862,7 +889,13 @@ export interface ListErpStdCostRequest {
   reconStatus: ErpReconStatus;
   basis: string;
   status: string;
-  pagination: PaginationRequest | undefined;
+  pagination:
+    | PaginationRequest
+    | undefined;
+  /** Case-insensitive contains match on item code or item name. */
+  search: string;
+  /** Backtest class filter; empty = all. */
+  backtestClass: string;
 }
 
 export interface ListErpStdCostResponse {
@@ -1679,6 +1712,29 @@ function createBaseErpStdCostRow(): ErpStdCostRow {
     message: "",
     gradeCode: "",
     shadeCode: "",
+    itemName: "",
+    shadeName: "",
+    gradeGroup: "",
+    prodType: "",
+    fgType: "",
+    chpItemCode: "",
+    chpCost: "",
+    chpConKg: "",
+    axConvCost: "",
+    axCost: "",
+    convCost: "",
+    sellingPrice: "",
+    valueLoss: "",
+    prodValueLoss: "",
+    axCostSysId: 0,
+    axCostVersion: 0,
+    productSysId: 0,
+    legacyRate: "",
+    legacyDelta: "",
+    legacyDeltaPct: "",
+    backtestClass: "",
+    qtyKg: "",
+    issues: [],
   };
 }
 
@@ -1719,6 +1775,75 @@ export const ErpStdCostRow: MessageFns<ErpStdCostRow> = {
     }
     if (message.shadeCode !== "") {
       writer.uint32(98).string(message.shadeCode);
+    }
+    if (message.itemName !== "") {
+      writer.uint32(106).string(message.itemName);
+    }
+    if (message.shadeName !== "") {
+      writer.uint32(114).string(message.shadeName);
+    }
+    if (message.gradeGroup !== "") {
+      writer.uint32(122).string(message.gradeGroup);
+    }
+    if (message.prodType !== "") {
+      writer.uint32(130).string(message.prodType);
+    }
+    if (message.fgType !== "") {
+      writer.uint32(138).string(message.fgType);
+    }
+    if (message.chpItemCode !== "") {
+      writer.uint32(146).string(message.chpItemCode);
+    }
+    if (message.chpCost !== "") {
+      writer.uint32(154).string(message.chpCost);
+    }
+    if (message.chpConKg !== "") {
+      writer.uint32(162).string(message.chpConKg);
+    }
+    if (message.axConvCost !== "") {
+      writer.uint32(170).string(message.axConvCost);
+    }
+    if (message.axCost !== "") {
+      writer.uint32(178).string(message.axCost);
+    }
+    if (message.convCost !== "") {
+      writer.uint32(186).string(message.convCost);
+    }
+    if (message.sellingPrice !== "") {
+      writer.uint32(194).string(message.sellingPrice);
+    }
+    if (message.valueLoss !== "") {
+      writer.uint32(202).string(message.valueLoss);
+    }
+    if (message.prodValueLoss !== "") {
+      writer.uint32(210).string(message.prodValueLoss);
+    }
+    if (message.axCostSysId !== 0) {
+      writer.uint32(216).int64(message.axCostSysId);
+    }
+    if (message.axCostVersion !== 0) {
+      writer.uint32(224).int32(message.axCostVersion);
+    }
+    if (message.productSysId !== 0) {
+      writer.uint32(232).int64(message.productSysId);
+    }
+    if (message.legacyRate !== "") {
+      writer.uint32(242).string(message.legacyRate);
+    }
+    if (message.legacyDelta !== "") {
+      writer.uint32(250).string(message.legacyDelta);
+    }
+    if (message.legacyDeltaPct !== "") {
+      writer.uint32(258).string(message.legacyDeltaPct);
+    }
+    if (message.backtestClass !== "") {
+      writer.uint32(266).string(message.backtestClass);
+    }
+    if (message.qtyKg !== "") {
+      writer.uint32(274).string(message.qtyKg);
+    }
+    for (const v of message.issues) {
+      writer.uint32(282).string(v!);
     }
     return writer;
   },
@@ -1826,6 +1951,190 @@ export const ErpStdCostRow: MessageFns<ErpStdCostRow> = {
           message.shadeCode = reader.string();
           continue;
         }
+        case 13: {
+          if (tag !== 106) {
+            break;
+          }
+
+          message.itemName = reader.string();
+          continue;
+        }
+        case 14: {
+          if (tag !== 114) {
+            break;
+          }
+
+          message.shadeName = reader.string();
+          continue;
+        }
+        case 15: {
+          if (tag !== 122) {
+            break;
+          }
+
+          message.gradeGroup = reader.string();
+          continue;
+        }
+        case 16: {
+          if (tag !== 130) {
+            break;
+          }
+
+          message.prodType = reader.string();
+          continue;
+        }
+        case 17: {
+          if (tag !== 138) {
+            break;
+          }
+
+          message.fgType = reader.string();
+          continue;
+        }
+        case 18: {
+          if (tag !== 146) {
+            break;
+          }
+
+          message.chpItemCode = reader.string();
+          continue;
+        }
+        case 19: {
+          if (tag !== 154) {
+            break;
+          }
+
+          message.chpCost = reader.string();
+          continue;
+        }
+        case 20: {
+          if (tag !== 162) {
+            break;
+          }
+
+          message.chpConKg = reader.string();
+          continue;
+        }
+        case 21: {
+          if (tag !== 170) {
+            break;
+          }
+
+          message.axConvCost = reader.string();
+          continue;
+        }
+        case 22: {
+          if (tag !== 178) {
+            break;
+          }
+
+          message.axCost = reader.string();
+          continue;
+        }
+        case 23: {
+          if (tag !== 186) {
+            break;
+          }
+
+          message.convCost = reader.string();
+          continue;
+        }
+        case 24: {
+          if (tag !== 194) {
+            break;
+          }
+
+          message.sellingPrice = reader.string();
+          continue;
+        }
+        case 25: {
+          if (tag !== 202) {
+            break;
+          }
+
+          message.valueLoss = reader.string();
+          continue;
+        }
+        case 26: {
+          if (tag !== 210) {
+            break;
+          }
+
+          message.prodValueLoss = reader.string();
+          continue;
+        }
+        case 27: {
+          if (tag !== 216) {
+            break;
+          }
+
+          message.axCostSysId = longToNumber(reader.int64());
+          continue;
+        }
+        case 28: {
+          if (tag !== 224) {
+            break;
+          }
+
+          message.axCostVersion = reader.int32();
+          continue;
+        }
+        case 29: {
+          if (tag !== 232) {
+            break;
+          }
+
+          message.productSysId = longToNumber(reader.int64());
+          continue;
+        }
+        case 30: {
+          if (tag !== 242) {
+            break;
+          }
+
+          message.legacyRate = reader.string();
+          continue;
+        }
+        case 31: {
+          if (tag !== 250) {
+            break;
+          }
+
+          message.legacyDelta = reader.string();
+          continue;
+        }
+        case 32: {
+          if (tag !== 258) {
+            break;
+          }
+
+          message.legacyDeltaPct = reader.string();
+          continue;
+        }
+        case 33: {
+          if (tag !== 266) {
+            break;
+          }
+
+          message.backtestClass = reader.string();
+          continue;
+        }
+        case 34: {
+          if (tag !== 274) {
+            break;
+          }
+
+          message.qtyKg = reader.string();
+          continue;
+        }
+        case 35: {
+          if (tag !== 282) {
+            break;
+          }
+
+          message.issues.push(reader.string());
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -1877,6 +2186,119 @@ export const ErpStdCostRow: MessageFns<ErpStdCostRow> = {
         : isSet(object.shade_code)
         ? globalThis.String(object.shade_code)
         : "",
+      itemName: isSet(object.itemName)
+        ? globalThis.String(object.itemName)
+        : isSet(object.item_name)
+        ? globalThis.String(object.item_name)
+        : "",
+      shadeName: isSet(object.shadeName)
+        ? globalThis.String(object.shadeName)
+        : isSet(object.shade_name)
+        ? globalThis.String(object.shade_name)
+        : "",
+      gradeGroup: isSet(object.gradeGroup)
+        ? globalThis.String(object.gradeGroup)
+        : isSet(object.grade_group)
+        ? globalThis.String(object.grade_group)
+        : "",
+      prodType: isSet(object.prodType)
+        ? globalThis.String(object.prodType)
+        : isSet(object.prod_type)
+        ? globalThis.String(object.prod_type)
+        : "",
+      fgType: isSet(object.fgType)
+        ? globalThis.String(object.fgType)
+        : isSet(object.fg_type)
+        ? globalThis.String(object.fg_type)
+        : "",
+      chpItemCode: isSet(object.chpItemCode)
+        ? globalThis.String(object.chpItemCode)
+        : isSet(object.chp_item_code)
+        ? globalThis.String(object.chp_item_code)
+        : "",
+      chpCost: isSet(object.chpCost)
+        ? globalThis.String(object.chpCost)
+        : isSet(object.chp_cost)
+        ? globalThis.String(object.chp_cost)
+        : "",
+      chpConKg: isSet(object.chpConKg)
+        ? globalThis.String(object.chpConKg)
+        : isSet(object.chp_con_kg)
+        ? globalThis.String(object.chp_con_kg)
+        : "",
+      axConvCost: isSet(object.axConvCost)
+        ? globalThis.String(object.axConvCost)
+        : isSet(object.ax_conv_cost)
+        ? globalThis.String(object.ax_conv_cost)
+        : "",
+      axCost: isSet(object.axCost)
+        ? globalThis.String(object.axCost)
+        : isSet(object.ax_cost)
+        ? globalThis.String(object.ax_cost)
+        : "",
+      convCost: isSet(object.convCost)
+        ? globalThis.String(object.convCost)
+        : isSet(object.conv_cost)
+        ? globalThis.String(object.conv_cost)
+        : "",
+      sellingPrice: isSet(object.sellingPrice)
+        ? globalThis.String(object.sellingPrice)
+        : isSet(object.selling_price)
+        ? globalThis.String(object.selling_price)
+        : "",
+      valueLoss: isSet(object.valueLoss)
+        ? globalThis.String(object.valueLoss)
+        : isSet(object.value_loss)
+        ? globalThis.String(object.value_loss)
+        : "",
+      prodValueLoss: isSet(object.prodValueLoss)
+        ? globalThis.String(object.prodValueLoss)
+        : isSet(object.prod_value_loss)
+        ? globalThis.String(object.prod_value_loss)
+        : "",
+      axCostSysId: isSet(object.axCostSysId)
+        ? globalThis.Number(object.axCostSysId)
+        : isSet(object.ax_cost_sys_id)
+        ? globalThis.Number(object.ax_cost_sys_id)
+        : 0,
+      axCostVersion: isSet(object.axCostVersion)
+        ? globalThis.Number(object.axCostVersion)
+        : isSet(object.ax_cost_version)
+        ? globalThis.Number(object.ax_cost_version)
+        : 0,
+      productSysId: isSet(object.productSysId)
+        ? globalThis.Number(object.productSysId)
+        : isSet(object.product_sys_id)
+        ? globalThis.Number(object.product_sys_id)
+        : 0,
+      legacyRate: isSet(object.legacyRate)
+        ? globalThis.String(object.legacyRate)
+        : isSet(object.legacy_rate)
+        ? globalThis.String(object.legacy_rate)
+        : "",
+      legacyDelta: isSet(object.legacyDelta)
+        ? globalThis.String(object.legacyDelta)
+        : isSet(object.legacy_delta)
+        ? globalThis.String(object.legacy_delta)
+        : "",
+      legacyDeltaPct: isSet(object.legacyDeltaPct)
+        ? globalThis.String(object.legacyDeltaPct)
+        : isSet(object.legacy_delta_pct)
+        ? globalThis.String(object.legacy_delta_pct)
+        : "",
+      backtestClass: isSet(object.backtestClass)
+        ? globalThis.String(object.backtestClass)
+        : isSet(object.backtest_class)
+        ? globalThis.String(object.backtest_class)
+        : "",
+      qtyKg: isSet(object.qtyKg)
+        ? globalThis.String(object.qtyKg)
+        : isSet(object.qty_kg)
+        ? globalThis.String(object.qty_kg)
+        : "",
+      issues: globalThis.Array.isArray(object?.issues)
+        ? object.issues.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -1918,6 +2340,75 @@ export const ErpStdCostRow: MessageFns<ErpStdCostRow> = {
     if (message.shadeCode !== "") {
       obj.shadeCode = message.shadeCode;
     }
+    if (message.itemName !== "") {
+      obj.itemName = message.itemName;
+    }
+    if (message.shadeName !== "") {
+      obj.shadeName = message.shadeName;
+    }
+    if (message.gradeGroup !== "") {
+      obj.gradeGroup = message.gradeGroup;
+    }
+    if (message.prodType !== "") {
+      obj.prodType = message.prodType;
+    }
+    if (message.fgType !== "") {
+      obj.fgType = message.fgType;
+    }
+    if (message.chpItemCode !== "") {
+      obj.chpItemCode = message.chpItemCode;
+    }
+    if (message.chpCost !== "") {
+      obj.chpCost = message.chpCost;
+    }
+    if (message.chpConKg !== "") {
+      obj.chpConKg = message.chpConKg;
+    }
+    if (message.axConvCost !== "") {
+      obj.axConvCost = message.axConvCost;
+    }
+    if (message.axCost !== "") {
+      obj.axCost = message.axCost;
+    }
+    if (message.convCost !== "") {
+      obj.convCost = message.convCost;
+    }
+    if (message.sellingPrice !== "") {
+      obj.sellingPrice = message.sellingPrice;
+    }
+    if (message.valueLoss !== "") {
+      obj.valueLoss = message.valueLoss;
+    }
+    if (message.prodValueLoss !== "") {
+      obj.prodValueLoss = message.prodValueLoss;
+    }
+    if (message.axCostSysId !== 0) {
+      obj.axCostSysId = Math.round(message.axCostSysId);
+    }
+    if (message.axCostVersion !== 0) {
+      obj.axCostVersion = Math.round(message.axCostVersion);
+    }
+    if (message.productSysId !== 0) {
+      obj.productSysId = Math.round(message.productSysId);
+    }
+    if (message.legacyRate !== "") {
+      obj.legacyRate = message.legacyRate;
+    }
+    if (message.legacyDelta !== "") {
+      obj.legacyDelta = message.legacyDelta;
+    }
+    if (message.legacyDeltaPct !== "") {
+      obj.legacyDeltaPct = message.legacyDeltaPct;
+    }
+    if (message.backtestClass !== "") {
+      obj.backtestClass = message.backtestClass;
+    }
+    if (message.qtyKg !== "") {
+      obj.qtyKg = message.qtyKg;
+    }
+    if (message.issues?.length) {
+      obj.issues = message.issues;
+    }
     return obj;
   },
 
@@ -1938,6 +2429,29 @@ export const ErpStdCostRow: MessageFns<ErpStdCostRow> = {
     message.message = object.message ?? "";
     message.gradeCode = object.gradeCode ?? "";
     message.shadeCode = object.shadeCode ?? "";
+    message.itemName = object.itemName ?? "";
+    message.shadeName = object.shadeName ?? "";
+    message.gradeGroup = object.gradeGroup ?? "";
+    message.prodType = object.prodType ?? "";
+    message.fgType = object.fgType ?? "";
+    message.chpItemCode = object.chpItemCode ?? "";
+    message.chpCost = object.chpCost ?? "";
+    message.chpConKg = object.chpConKg ?? "";
+    message.axConvCost = object.axConvCost ?? "";
+    message.axCost = object.axCost ?? "";
+    message.convCost = object.convCost ?? "";
+    message.sellingPrice = object.sellingPrice ?? "";
+    message.valueLoss = object.valueLoss ?? "";
+    message.prodValueLoss = object.prodValueLoss ?? "";
+    message.axCostSysId = object.axCostSysId ?? 0;
+    message.axCostVersion = object.axCostVersion ?? 0;
+    message.productSysId = object.productSysId ?? 0;
+    message.legacyRate = object.legacyRate ?? "";
+    message.legacyDelta = object.legacyDelta ?? "";
+    message.legacyDeltaPct = object.legacyDeltaPct ?? "";
+    message.backtestClass = object.backtestClass ?? "";
+    message.qtyKg = object.qtyKg ?? "";
+    message.issues = object.issues?.map((e) => e) || [];
     return message;
   },
 };
@@ -6085,7 +6599,16 @@ export const AckErpWarningsResponse: MessageFns<AckErpWarningsResponse> = {
 };
 
 function createBaseListErpStdCostRequest(): ListErpStdCostRequest {
-  return { batchId: 0, source: 0, reconStatus: 0, basis: "", status: "", pagination: undefined };
+  return {
+    batchId: 0,
+    source: 0,
+    reconStatus: 0,
+    basis: "",
+    status: "",
+    pagination: undefined,
+    search: "",
+    backtestClass: "",
+  };
 }
 
 export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
@@ -6107,6 +6630,12 @@ export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
     }
     if (message.pagination !== undefined) {
       PaginationRequest.encode(message.pagination, writer.uint32(50).fork()).join();
+    }
+    if (message.search !== "") {
+      writer.uint32(58).string(message.search);
+    }
+    if (message.backtestClass !== "") {
+      writer.uint32(66).string(message.backtestClass);
     }
     return writer;
   },
@@ -6166,6 +6695,22 @@ export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
           message.pagination = PaginationRequest.decode(reader, reader.uint32());
           continue;
         }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.search = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 66) {
+            break;
+          }
+
+          message.backtestClass = reader.string();
+          continue;
+        }
       }
       if ((tag & 7) === 4 || tag === 0) {
         break;
@@ -6191,6 +6736,12 @@ export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
       basis: isSet(object.basis) ? globalThis.String(object.basis) : "",
       status: isSet(object.status) ? globalThis.String(object.status) : "",
       pagination: isSet(object.pagination) ? PaginationRequest.fromJSON(object.pagination) : undefined,
+      search: isSet(object.search) ? globalThis.String(object.search) : "",
+      backtestClass: isSet(object.backtestClass)
+        ? globalThis.String(object.backtestClass)
+        : isSet(object.backtest_class)
+        ? globalThis.String(object.backtest_class)
+        : "",
     };
   },
 
@@ -6214,6 +6765,12 @@ export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
     if (message.pagination !== undefined) {
       obj.pagination = PaginationRequest.toJSON(message.pagination);
     }
+    if (message.search !== "") {
+      obj.search = message.search;
+    }
+    if (message.backtestClass !== "") {
+      obj.backtestClass = message.backtestClass;
+    }
     return obj;
   },
 
@@ -6230,6 +6787,8 @@ export const ListErpStdCostRequest: MessageFns<ListErpStdCostRequest> = {
     message.pagination = (object.pagination !== undefined && object.pagination !== null)
       ? PaginationRequest.fromPartial(object.pagination)
       : undefined;
+    message.search = object.search ?? "";
+    message.backtestClass = object.backtestClass ?? "";
     return message;
   },
 };
@@ -10049,7 +10608,59 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: CreateErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              44,
+              58,
+              1,
+              42,
+              34,
+              39,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ListErpBatches lists batches filtered by period/status.
@@ -10061,7 +10672,56 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ListErpBatchesResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              41,
+              18,
+              39,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpBatch returns a batch with summary, progress and allowed actions.
@@ -10073,7 +10733,67 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              52,
+              18,
+              50,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * AbandonErpBatch moves a batch to FAILED (PG only).
@@ -10085,7 +10805,78 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: AbandonErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              63,
+              58,
+              1,
+              42,
+              34,
+              58,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              97,
+              98,
+              97,
+              110,
+              100,
+              111,
+              110,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * LoadErpDemand loads ERP demand rows (read-only Oracle).
@@ -10097,7 +10888,82 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: LoadErpDemandResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              67,
+              58,
+              1,
+              42,
+              34,
+              62,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              108,
+              111,
+              97,
+              100,
+              45,
+              100,
+              101,
+              109,
+              97,
+              110,
+              100,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * RunErpCoverage computes mapping/cost coverage.
@@ -10109,7 +10975,79 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: RunErpCoverageResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              64,
+              58,
+              1,
+              42,
+              34,
+              59,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              99,
+              111,
+              118,
+              101,
+              114,
+              97,
+              103,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * RunErpDerive derives standard costs (G10).
@@ -10121,7 +11059,77 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: RunErpDeriveResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              62,
+              58,
+              1,
+              42,
+              34,
+              57,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              100,
+              101,
+              114,
+              105,
+              118,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ValidateErpBatch runs pre-push validations.
@@ -10133,7 +11141,79 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ValidateErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              64,
+              58,
+              1,
+              42,
+              34,
+              59,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              118,
+              97,
+              108,
+              105,
+              100,
+              97,
+              116,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ReconErpBatch reconciles against the Oracle adjustment set (read-only).
@@ -10145,7 +11225,76 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ReconErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              61,
+              58,
+              1,
+              42,
+              34,
+              56,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              114,
+              101,
+              99,
+              111,
+              110,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ListErpCoverage lists coverage lines.
@@ -10157,7 +11306,76 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ListErpCoverageResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              61,
+              18,
+              59,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              99,
+              111,
+              118,
+              101,
+              114,
+              97,
+              103,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ExportErpCoverage exports coverage as xlsx.
@@ -10169,7 +11387,83 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ExportErpCoverageResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              68,
+              18,
+              66,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              99,
+              111,
+              118,
+              101,
+              114,
+              97,
+              103,
+              101,
+              47,
+              101,
+              120,
+              112,
+              111,
+              114,
+              116,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ExportErpRecon exports the recon outcome of a batch as xlsx.
@@ -10181,7 +11475,80 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ExportErpReconResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              65,
+              18,
+              63,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              114,
+              101,
+              99,
+              111,
+              110,
+              47,
+              101,
+              120,
+              112,
+              111,
+              114,
+              116,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * AckErpWarnings acknowledges validation warnings (audit ERP_WARN_ACK).
@@ -10193,7 +11560,83 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: AckErpWarningsResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              68,
+              58,
+              1,
+              42,
+              34,
+              63,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              97,
+              99,
+              107,
+              45,
+              119,
+              97,
+              114,
+              110,
+              105,
+              110,
+              103,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ListErpStdCost lists derived standard cost rows.
@@ -10205,7 +11648,76 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ListErpStdCostResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              61,
+              18,
+              59,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              115,
+              116,
+              100,
+              45,
+              99,
+              111,
+              115,
+              116,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * PreviewErpPush returns control totals, row count and hash (no Oracle I/O).
@@ -10217,7 +11729,80 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: PreviewErpPushResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              65,
+              18,
+              63,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              112,
+              117,
+              115,
+              104,
+              47,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * PushErpBatch pushes the batch to Oracle (flag push_enabled).
@@ -10229,7 +11814,75 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: PushErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              60,
+              58,
+              1,
+              42,
+              34,
+              55,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              112,
+              117,
+              115,
+              104,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * PreviewErpAdjOperation snapshots and previews an ADJ operation (read-only Oracle).
@@ -10241,7 +11894,82 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: PreviewErpAdjOperationResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              67,
+              58,
+              1,
+              42,
+              34,
+              62,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              97,
+              100,
+              106,
+              45,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpAdjPreview returns totals, excluded count, the V-07 result and a paged head list.
@@ -10253,7 +11981,74 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpAdjPreviewResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              59,
+              18,
+              57,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              97,
+              100,
+              106,
+              45,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+              115,
+              47,
+              123,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+              95,
+              105,
+              100,
+              125,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ExecuteErpAdjOperation executes a previewed ADJ operation (gates G1-G11).
@@ -10265,7 +12060,85 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ExecuteErpAdjOperationResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              70,
+              58,
+              1,
+              42,
+              34,
+              65,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              97,
+              100,
+              106,
+              45,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+              115,
+              47,
+              123,
+              112,
+              114,
+              101,
+              118,
+              105,
+              101,
+              119,
+              95,
+              105,
+              100,
+              125,
+              47,
+              101,
+              120,
+              101,
+              99,
+              117,
+              116,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * LockErpBatch locks the batch (LOCK_BATCH single call).
@@ -10277,7 +12150,75 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: LockErpBatchResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              60,
+              58,
+              1,
+              42,
+              34,
+              55,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              108,
+              111,
+              99,
+              107,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ListErpOracleCalls returns the Oracle call audit log.
@@ -10289,7 +12230,80 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ListErpOracleCallsResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              65,
+              18,
+              63,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              111,
+              114,
+              97,
+              99,
+              108,
+              101,
+              45,
+              99,
+              97,
+              108,
+              108,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * LockErpPeriod locks a period.
@@ -10301,7 +12315,73 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: LockErpPeriodResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              58,
+              58,
+              1,
+              42,
+              34,
+              53,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              115,
+              47,
+              123,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              125,
+              47,
+              108,
+              111,
+              99,
+              107,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * UnlockErpPeriod unlocks a period.
@@ -10313,7 +12393,75 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: UnlockErpPeriodResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              60,
+              58,
+              1,
+              42,
+              34,
+              55,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              115,
+              47,
+              123,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              125,
+              47,
+              117,
+              110,
+              108,
+              111,
+              99,
+              107,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpPeriodLock returns the period lock state (used by the orchestrator cron).
@@ -10325,7 +12473,70 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpPeriodLockResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              55,
+              18,
+              53,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              115,
+              47,
+              123,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              125,
+              47,
+              108,
+              111,
+              99,
+              107,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * LinkErpToProduct links an ERP item to a product (V-04/V-06/V-11/V-12; never writes grade codes).
@@ -10337,7 +12548,57 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: LinkErpToProductResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              42,
+              58,
+              1,
+              42,
+              34,
+              37,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              108,
+              105,
+              110,
+              107,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * CreateCostProductFromDemand creates a Yarn product from a demand line (MB is FailedPrecondition).
@@ -10349,7 +12610,103 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: CreateCostProductFromDemandResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              88,
+              58,
+              1,
+              42,
+              34,
+              83,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              99,
+              111,
+              118,
+              101,
+              114,
+              97,
+              103,
+              101,
+              47,
+              123,
+              99,
+              101,
+              99,
+              95,
+              105,
+              100,
+              125,
+              47,
+              99,
+              114,
+              101,
+              97,
+              116,
+              101,
+              45,
+              112,
+              114,
+              111,
+              100,
+              117,
+              99,
+              116,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpItemLinkReport reports duplicate, unlinked and no-fg_type items.
@@ -10361,7 +12718,60 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpItemLinkReportResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              45,
+              18,
+              43,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              108,
+              105,
+              110,
+              107,
+              45,
+              114,
+              101,
+              112,
+              111,
+              114,
+              116,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * RunErpAttributeBackfill backfills empty attributes on linked products (dry_run default true).
@@ -10373,7 +12783,65 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: RunErpAttributeBackfillResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              50,
+              58,
+              1,
+              42,
+              34,
+              45,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              97,
+              116,
+              116,
+              114,
+              45,
+              98,
+              97,
+              99,
+              107,
+              102,
+              105,
+              108,
+              108,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * RunErpMasterSync syncs OM_ITEM / OM_GRADE_CODE_1 into replicas (read-only Oracle).
@@ -10385,7 +12853,60 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: RunErpMasterSyncResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              45,
+              34,
+              43,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              109,
+              97,
+              115,
+              116,
+              101,
+              114,
+              45,
+              115,
+              121,
+              110,
+              99,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * ExportErpManualSample exports a stratified manual check sample (>=30 combos).
@@ -10397,7 +12918,81 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: ExportErpManualSampleResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              66,
+              18,
+              64,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              116,
+              99,
+              104,
+              101,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              109,
+              97,
+              110,
+              117,
+              97,
+              108,
+              45,
+              115,
+              97,
+              109,
+              112,
+              108,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpCurrencySanity returns currency rate sanity checks for a period.
@@ -10409,7 +13004,81 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpCurrencySanityResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              66,
+              18,
+              64,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              115,
+              47,
+              123,
+              112,
+              101,
+              114,
+              105,
+              111,
+              100,
+              125,
+              47,
+              99,
+              117,
+              114,
+              114,
+              101,
+              110,
+              99,
+              121,
+              45,
+              115,
+              97,
+              110,
+              105,
+              116,
+              121,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpIntegrationConfig returns flags, writer mode and Oracle IF configured (never secrets).
@@ -10421,7 +13090,55 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpIntegrationConfigResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              40,
+              18,
+              38,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              99,
+              111,
+              110,
+              102,
+              105,
+              103,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpIntegrationSchedule returns the effective schedule and next run.
@@ -10433,7 +13150,57 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpIntegrationScheduleResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              42,
+              18,
+              40,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              115,
+              99,
+              104,
+              101,
+              100,
+              117,
+              108,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * UpdateErpIntegrationSchedule edits the settings-row schedule (cron validated server-side).
@@ -10445,7 +13212,60 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: UpdateErpIntegrationScheduleResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              45,
+              58,
+              1,
+              42,
+              26,
+              40,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              115,
+              99,
+              104,
+              101,
+              100,
+              117,
+              108,
+              101,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * RunErpBacktest runs a SHADOW batch for a closed period.
@@ -10457,7 +13277,61 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: RunErpBacktestResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              46,
+              58,
+              1,
+              42,
+              34,
+              41,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              99,
+              107,
+              116,
+              101,
+              115,
+              116,
+              115,
+            ]),
+          ],
+        },
+      },
     },
     /**
      * GetErpBacktestReport returns the per-period diff report.
@@ -10469,7 +13343,76 @@ export const ErpIntegrationServiceDefinition = {
       requestStream: false,
       responseType: GetErpBacktestReportResponse,
       responseStream: false,
-      options: {},
+      options: {
+        _unknownFields: {
+          578365826: [
+            new Uint8Array([
+              61,
+              18,
+              59,
+              47,
+              97,
+              112,
+              105,
+              47,
+              118,
+              49,
+              47,
+              102,
+              105,
+              110,
+              97,
+              110,
+              99,
+              101,
+              47,
+              101,
+              114,
+              112,
+              45,
+              105,
+              110,
+              116,
+              101,
+              103,
+              114,
+              97,
+              116,
+              105,
+              111,
+              110,
+              47,
+              98,
+              97,
+              99,
+              107,
+              116,
+              101,
+              115,
+              116,
+              115,
+              47,
+              123,
+              98,
+              97,
+              116,
+              99,
+              104,
+              95,
+              105,
+              100,
+              125,
+              47,
+              114,
+              101,
+              112,
+              111,
+              114,
+              116,
+            ]),
+          ],
+        },
+      },
     },
   },
 } as const;

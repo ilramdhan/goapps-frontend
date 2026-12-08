@@ -8,13 +8,14 @@ const createErpBatch = vi.fn()
 const pushErpBatch = vi.fn()
 const executeErpAdjOperation = vi.fn()
 const exportErpCoverage = vi.fn()
+const listErpStdCost = vi.fn()
 
 vi.mock("@/lib/grpc", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/grpc")>()
   return {
     ...actual,
     createMetadataFromRequest: () => ({ metadata: true }),
-    getErpIntegrationClient: () => ({ listErpBatches, createErpBatch, pushErpBatch, executeErpAdjOperation, exportErpCoverage }),
+    getErpIntegrationClient: () => ({ listErpBatches, createErpBatch, pushErpBatch, executeErpAdjOperation, exportErpCoverage, listErpStdCost }),
   }
 })
 
@@ -22,6 +23,8 @@ import { GET as listRoute, POST as createRoute } from "@/app/api/v1/finance/erp-
 import { POST as pushRoute } from "@/app/api/v1/finance/erp-integration/batches/[batchId]/push/route"
 import { POST as adjExecRoute } from "@/app/api/v1/finance/erp-integration/adj-previews/[previewId]/execute/route"
 import { GET as exportRoute } from "@/app/api/v1/finance/erp-integration/batches/[batchId]/coverage/export/route"
+
+import { GET as stdRoute } from "@/app/api/v1/finance/erp-integration/batches/[batchId]/std-cost/route"
 
 const BASE = "http://localhost:3000/api/v1/finance/erp-integration"
 const OK = { isSuccess: true, statusCode: "200", message: "OK", validationErrors: [] }
@@ -88,5 +91,20 @@ describe("erp-integration push / adj / export", () => {
     exportErpCoverage.mockRejectedValue(grpcError(grpc.status.NOT_FOUND, "no batch"))
     const res = await exportRoute(new NextRequest(`${BASE}/batches/9/coverage/export`), { params: Promise.resolve({ batchId: "9" }) })
     expect(res.status).toBe(404)
+  })
+})
+
+describe("erp-integration std-cost", () => {
+  const ctx = { params: Promise.resolve({ batchId: "3" }) }
+  it("forwards search and backtestClass", async () => {
+    listErpStdCost.mockResolvedValue({ base: OK, data: [] })
+    const res = await stdRoute(new NextRequest(`${BASE}/batches/3/std-cost?search=%20abc%20&backtestClass=MATCH&basis=COST`), ctx)
+    expect(res.status).toBe(200)
+    expect(listErpStdCost.mock.calls[0][0]).toMatchObject({ batchId: 3, search: "abc", backtestClass: "MATCH", basis: "COST" })
+  })
+  it("rejects bad backtestClass and long search", async () => {
+    expect((await stdRoute(new NextRequest(`${BASE}/batches/3/std-cost?backtestClass=X`), ctx)).status).toBe(400)
+    expect((await stdRoute(new NextRequest(`${BASE}/batches/3/std-cost?search=${"a".repeat(65)}`), ctx)).status).toBe(400)
+    expect(listErpStdCost).not.toHaveBeenCalled()
   })
 })

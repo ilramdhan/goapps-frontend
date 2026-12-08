@@ -172,6 +172,29 @@ export interface ErpStdCostRow {
   oracleStdCost: string
   diff: string
   message: string
+  itemName: string
+  shadeName: string
+  gradeGroup: string
+  prodType: string
+  fgType: string
+  chpItemCode: string
+  chpCost: string
+  chpConKg: string
+  axConvCost: string
+  axCost: string
+  convCost: string
+  sellingPrice: string
+  valueLoss: string
+  prodValueLoss: string
+  axCostSysId: number
+  axCostVersion: number
+  productSysId: number
+  legacyRate: string
+  legacyDelta: string
+  legacyDeltaPct: string
+  backtestClass: string
+  qtyKg: string
+  issues: string[]
 }
 
 export function normalizeErpStdCostRow(r: Loose): ErpStdCostRow {
@@ -188,6 +211,29 @@ export function normalizeErpStdCostRow(r: Loose): ErpStdCostRow {
     oracleStdCost: str(pick(r, "oracleStdCost", "oracle_std_cost")),
     diff: str(r.diff),
     message: str(r.message),
+    itemName: str(pick(r, "itemName", "item_name")),
+    shadeName: str(pick(r, "shadeName", "shade_name")),
+    gradeGroup: str(pick(r, "gradeGroup", "grade_group")),
+    prodType: str(pick(r, "prodType", "prod_type")),
+    fgType: str(pick(r, "fgType", "fg_type")),
+    chpItemCode: str(pick(r, "chpItemCode", "chp_item_code")),
+    chpCost: str(pick(r, "chpCost", "chp_cost")),
+    chpConKg: str(pick(r, "chpConKg", "chp_con_kg")),
+    axConvCost: str(pick(r, "axConvCost", "ax_conv_cost")),
+    axCost: str(pick(r, "axCost", "ax_cost")),
+    convCost: str(pick(r, "convCost", "conv_cost")),
+    sellingPrice: str(pick(r, "sellingPrice", "selling_price")),
+    valueLoss: str(pick(r, "valueLoss", "value_loss")),
+    prodValueLoss: str(pick(r, "prodValueLoss", "prod_value_loss")),
+    axCostSysId: num(pick(r, "axCostSysId", "ax_cost_sys_id")),
+    axCostVersion: num(pick(r, "axCostVersion", "ax_cost_version")),
+    productSysId: num(pick(r, "productSysId", "product_sys_id")),
+    legacyRate: str(pick(r, "legacyRate", "legacy_rate")),
+    legacyDelta: str(pick(r, "legacyDelta", "legacy_delta")),
+    legacyDeltaPct: str(pick(r, "legacyDeltaPct", "legacy_delta_pct")),
+    backtestClass: str(pick(r, "backtestClass", "backtest_class")),
+    qtyKg: str(pick(r, "qtyKg", "qty_kg")),
+    issues: strList(pick(r, "issues", "issues")),
   }
 }
 

@@ -1,4 +1,4 @@
-import { render, screen, fireEvent } from "@testing-library/react"
+import { render, screen, fireEvent, waitFor } from "@testing-library/react"
 import { describe, it, expect, vi, beforeEach } from "vitest"
 
 const { std, cov } = vi.hoisted(() => ({ std: vi.fn(), cov: vi.fn() }))
@@ -44,6 +44,36 @@ describe("StdCostTab", () => {
     std.mockReturnValue({ data: { items: [stdRow({ oracleStdCost: "2", diff: "1" })], pagination } })
     render(<StdCostTab batchId={3} />)
     expect(screen.getByText("Oracle")).toBeInTheDocument()
+  })
+})
+
+describe("StdCostTab calculation detail", () => {
+  const base = { itemName: "Item A", chpCost: "1.17619", chpConKg: "1", axConvCost: "0.36425", valueLoss: "0.1", sellingPrice: "2", axCost: "1.5", prodValueLoss: "0.04044", issues: ["bad thing"], productSysId: 9, legacyRate: "1.5", legacyDelta: "0.04", legacyDeltaPct: "2.67", qtyKg: "1000", backtestClass: "DIFF" }
+  const open = (o: object) => {
+    std.mockReturnValue({ data: { items: [stdRow({ ...base, ...o })], pagination } })
+    render(<StdCostTab batchId={3} period="202601" />)
+    fireEvent.keyDown(screen.getByText("A").closest("tr")!, { key: "Enter" })
+    return screen.getByTestId("std-formula").textContent
+  }
+  it("AX formula", () => {
+    expect(open({ stdCost: "1.54044" })).toContain("R5(1.17619 × 1 + 0.36425) = 1.54044")
+    expect(screen.getByText("GoApps cost result").getAttribute("href")).toBe("/finance/cost-results/9/202601/ACTUAL")
+    expect(screen.getByText("bad thing")).toBeInTheDocument()
+  })
+  it("derived COST formula", () => {
+    expect(open({ source: "GOAPPS_DERIVED", stdCost: "1.44044" })).toContain("R5(axConvCost − valueLoss) = R5(0.36425 − 0.10000) = 0.26425")
+  })
+  it("derived SP formula", () => {
+    expect(open({ source: "GOAPPS_DERIVED", basis: "SPPTY", stdCost: "1.90000" })).toContain("R5(2.00000 − 0.10000) = 1.90000")
+  })
+  it("MB formula", () => {
+    expect(open({ source: "GOAPPS_MB", stdCost: "1.5" })).toContain("MB costing (axCost) = 1.50000")
+  })
+  it("sends search and backtest params", async () => {
+    std.mockReturnValue({ data: { items: [], pagination } })
+    render(<StdCostTab batchId={3} />)
+    fireEvent.change(screen.getByLabelText("Search item"), { target: { value: "abc" } })
+    await waitFor(() => expect(std).toHaveBeenLastCalledWith(3, { page: 1, pageSize: 10, search: "abc" }))
   })
 })
 
