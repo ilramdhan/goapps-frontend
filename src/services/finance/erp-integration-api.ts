@@ -122,7 +122,8 @@ export async function previewAdjOperation(batchId: number, operation: string): P
   return normalizeErpJobRef(await call(`/batches/${batchId}/adj-preview`, "POST", { operation }))
 }
 export async function getAdjPreview(previewId: string, params?: Params): Promise<ErpAdjPreview> {
-  return normalizeErpAdjPreview(data(await call(`/adj-previews/${encodeURIComponent(previewId)}${qs(params)}`)))
+  const json = await call(`/adj-previews/${encodeURIComponent(previewId)}${qs(params)}`)
+  return { ...normalizeErpAdjPreview(data(json)), headsPagination: normalizeErpList(json, () => null).pagination }
 }
 export async function executeAdjOperation(
   previewId: string,

@@ -9,6 +9,8 @@ import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@
 import { useCreateErpProductFromDemand, useErpCoverage, useErpLinkReport, useExportErpCoverage } from "@/hooks/finance/use-erp-integration"
 import { usePermission } from "@/lib/hooks/use-permission"
 
+import { ErpPager, useErpPaging } from "../erp-pager"
+
 // Values mirror ErpCoverageStatus (enum name without prefix).
 const FILTERS = ["", "OK", "NO_MAPPING", "DUP_MAPPING", "NO_COST", "NOT_APPROVED", "NOT_USD", "INVALID"]
 
@@ -20,8 +22,9 @@ interface CoverageTabProps {
 export function CoverageTab({ batchId, period }: CoverageTabProps) {
   const { hasPermission } = usePermission()
   const [status, setStatus] = useState("")
-  const params = status ? { status } : undefined
-  const { data } = useErpCoverage(batchId, params)
+  const paging = useErpPaging()
+  const params = status ? { status } : undefined // export keeps the filter, not the page
+  const { data } = useErpCoverage(batchId, { ...params, ...paging.params })
   const link = useErpLinkReport()
   const exp = useExportErpCoverage()
   const createProduct = useCreateErpProductFromDemand()
@@ -37,7 +40,10 @@ export function CoverageTab({ batchId, period }: CoverageTabProps) {
     <div className="space-y-4">
       <div className="flex flex-wrap items-center gap-2">
         {FILTERS.map((f) => (
-          <Button key={f || "all"} size="sm" variant={status === f ? "default" : "outline"} onClick={() => setStatus(f)}>
+          <Button key={f || "all"} size="sm" variant={status === f ? "default" : "outline"} onClick={() => {
+              setStatus(f)
+              paging.reset()
+            }}>
             {f || "All"}
           </Button>
         ))}
@@ -116,6 +122,7 @@ export function CoverageTab({ batchId, period }: CoverageTabProps) {
           </TableBody>
         </Table>
       </Card>
+      <ErpPager paging={paging} pagination={data?.pagination} />
       <Card className="space-y-2 p-4">
         <h3 className="text-sm font-medium">Link readiness</h3>
         <p className="text-xs text-muted-foreground">

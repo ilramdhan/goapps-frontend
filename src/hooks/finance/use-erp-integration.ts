@@ -3,7 +3,7 @@
 // ERP Integration Hooks - TanStack Query hooks for the ERP cost integration workflow
 
 import { useEffect, useRef } from "react"
-import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useQuery, useMutation, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
 import * as api from "@/services/finance/erp-integration-api"
@@ -61,6 +61,7 @@ export function useErpCoverage(batchId: number, params?: Params) {
   return useQuery({
     queryKey: erpIntegrationKeys.coverage(batchId, params),
     queryFn: () => api.listCoverage(batchId, params),
+    placeholderData: keepPreviousData,
     enabled: !!batchId,
     staleTime: 30_000,
   })
@@ -70,6 +71,7 @@ export function useErpStdCost(batchId: number, params?: Params) {
   return useQuery({
     queryKey: erpIntegrationKeys.stdCost(batchId, params),
     queryFn: () => api.listStdCost(batchId, params),
+    placeholderData: keepPreviousData,
     enabled: !!batchId,
     staleTime: 30_000,
   })
@@ -79,6 +81,7 @@ export function useErpOracleCalls(batchId: number, params?: Params) {
   return useQuery({
     queryKey: [...erpIntegrationKeys.oracleCalls(batchId), params ?? {}] as const,
     queryFn: () => api.listOracleCalls(batchId, params),
+    placeholderData: keepPreviousData,
     enabled: !!batchId,
     staleTime: 30_000,
   })

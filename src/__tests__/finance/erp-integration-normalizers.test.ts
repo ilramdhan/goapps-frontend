@@ -1,3 +1,4 @@
+import { normalizeErpStdCostRow } from "@/types/finance/erp-integration"
 import { describe, it, expect } from "vitest"
 
 import {
@@ -44,5 +45,15 @@ describe("erp-integration normalizers", () => {
   it("backtest counts become numbers; job ref keeps ids", () => {
     expect(normalizeErpBacktestReport({ counts: { MATCH: "3" } }).counts.MATCH).toBe(3)
     expect(normalizeErpJobRef({ job_id: "j", batch_id: "9" })).toEqual({ jobId: "j", batchId: 9 })
+  })
+})
+
+describe("normalizeErpStdCostRow new fields", () => {
+  it("camelCase", () => {
+    const r = normalizeErpStdCostRow({ itemName: "N", axCostSysId: 5, legacyDeltaPct: "1.2", issues: ["x"], backtestClass: "MATCH" })
+    expect(r).toMatchObject({ itemName: "N", axCostSysId: 5, legacyDeltaPct: "1.2", issues: ["x"], backtestClass: "MATCH" })
+  })
+  it("snake_case + defaults", () => {
+    expect(normalizeErpStdCostRow({ ax_conv_cost: "0.3", product_sys_id: 7, qty_kg: "9" })).toMatchObject({ axConvCost: "0.3", productSysId: 7, qtyKg: "9", issues: [], chpCost: "" })
   })
 })
