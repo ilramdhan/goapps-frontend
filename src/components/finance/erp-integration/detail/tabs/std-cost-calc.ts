@@ -16,7 +16,8 @@ export function stdCostSteps(r: ErpStdCostRow): string[] {
   if (r.source === "GOAPPS_MB") {
     lines = [`Std = cost per unit of MB costing (axCost) = ${f(r.axCost)}`]
   } else if (r.source === "GOAPPS_DERIVED" && r.basis === "COST") {
-    const conv = fmtCost(String(r5(Number(r.axConvCost) - Number(r.valueLoss))))
+    // Stored conv is authoritative; recompute only when the backend left it empty.
+    const conv = r.convCost ? f(r.convCost) : fmtCost(String(r5(Number(r.axConvCost) - Number(r.valueLoss))))
     lines = [
       `Conv = R5(axConvCost − valueLoss) = R5(${f(r.axConvCost)} − ${f(r.valueLoss)}) = ${conv}`,
       `Std = R5(chpCost × chpConKg + conv) = R5(${f(r.chpCost)} × ${r.chpConKg || "?"} + ${conv}) = ${std}`,
