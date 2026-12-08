@@ -9,6 +9,7 @@ import { useErpAdjPreview, useExecuteErpAdj, usePreviewErpAdj } from "@/hooks/fi
 import { usePermission } from "@/lib/hooks/use-permission"
 import type { ErpBatch } from "@/types/finance/erp-integration"
 
+import { ErpPager, useErpPaging } from "../erp-pager"
 import { TypedConfirm } from "../typed-confirm"
 
 const OPS: { op: string; perm: string }[] = [
@@ -22,9 +23,10 @@ export function AdjValuationTab({ batch, onJobStarted }: { batch: ErpBatch; onJo
   const ops = OPS.filter((o) => hasPermission(`finance.cost.erpintegration.${o.perm}`))
   const [op, setOp] = useState(ops[0]?.op ?? "")
   const [previewId, setPreviewId] = useState("")
+  const paging = useErpPaging(25)
   const build = usePreviewErpAdj()
   const exec = useExecuteErpAdj()
-  const { data: pv } = useErpAdjPreview(previewId)
+  const { data: pv } = useErpAdjPreview(previewId, paging.params)
 
   if (batch.mode === "SHADOW" || ops.length === 0) {
     return <p className="text-sm text-muted-foreground">ADJ operations are not available.</p>
@@ -83,6 +85,7 @@ export function AdjValuationTab({ batch, onJobStarted }: { batch: ErpBatch; onJo
               </li>
             ))}
           </ul>
+          <ErpPager paging={paging} pagination={pv.headsPagination} />
           {v07Bad && (
             <div role="alert" className="rounded-md border border-red-200 bg-red-50 p-3 text-sm text-red-700">
               V-07 check failed. Offending heads:

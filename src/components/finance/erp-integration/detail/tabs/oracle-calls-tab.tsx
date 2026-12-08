@@ -5,6 +5,8 @@ import { Card } from "@/components/ui/card"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useErpOracleCalls } from "@/hooks/finance/use-erp-integration"
 
+import { ErpPager, useErpPaging } from "../erp-pager"
+
 function statusClass(status: string): string {
   switch (status) {
     case "SUCCESS":
@@ -20,7 +22,8 @@ function statusClass(status: string): string {
 }
 
 export function OracleCallsTab({ batchId }: { batchId: number }) {
-  const { data } = useErpOracleCalls(batchId)
+  const paging = useErpPaging()
+  const { data } = useErpOracleCalls(batchId, paging.params)
   const rows = data?.items ?? []
   return (
     <div className="space-y-2">
@@ -70,6 +73,7 @@ export function OracleCallsTab({ batchId }: { batchId: number }) {
           </TableBody>
         </Table>
       </Card>
+      <ErpPager paging={paging} pagination={data?.pagination} />
     </div>
   )
 }

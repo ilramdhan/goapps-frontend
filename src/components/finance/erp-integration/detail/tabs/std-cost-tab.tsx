@@ -3,35 +3,61 @@
 import { useState } from "react"
 
 import { Card } from "@/components/ui/card"
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useErpStdCost } from "@/hooks/finance/use-erp-integration"
+
+import { ErpPager, useErpPaging } from "../erp-pager"
+
+const ALL = "__all__"
+const STATUSES = ["OK", "NO_AX", "NO_RULE", "NO_FG_TYPE", "NO_GRADE_GROUP", "NO_SELL_PRICE", "INVALID"]
+const SOURCES = ["GOAPPS_AX", "GOAPPS_DERIVED", "GOAPPS_MB"]
+const BASES = ["COST", "SPPTY", "SPBSD", "SPITY"]
+
+function FilterSelect({ label, value, options, onChange }: { label: string; value: string; options: string[]; onChange: (v: string) => void }) {
+  return (
+    <Select value={value || ALL} onValueChange={(v) => onChange(v === ALL ? "" : v)}>
+      <SelectTrigger aria-label={label} className="h-8 w-[180px] text-xs">
+        <SelectValue placeholder={label} />
+      </SelectTrigger>
+      <SelectContent>
+        <SelectItem value={ALL}>{label}: all</SelectItem>
+        {options.map((o) => (
+          <SelectItem key={o} value={o}>
+            {o}
+          </SelectItem>
+        ))}
+      </SelectContent>
+    </Select>
+  )
+}
 
 export function StdCostTab({ batchId }: { batchId: number }) {
   const [status, setStatus] = useState("")
   const [source, setSource] = useState("")
   const [basis, setBasis] = useState("")
-  const params: Record<string, string> = {}
+  const paging = useErpPaging()
+  const params: Record<string, string | number> = { ...paging.params }
   if (status) params.status = status
   if (source) params.source = source
   if (basis) params.basis = basis
   const { data } = useErpStdCost(batchId, params)
   const rows = data?.items ?? []
-  const input = (label: string, v: string, set: (s: string) => void) => (
-    <input
-      aria-label={label}
-      placeholder={label}
-      value={v}
-      onChange={(e) => set(e.target.value)}
-      className="h-8 rounded-md border bg-background px-2 text-xs"
-    />
-  )
+  const showOracle = rows.some((r) => r.oracleStdCost || r.diff)
+  const pick = (set: (v: string) => void) => (v: string) => {
+    set(v)
+    paging.reset()
+  }
   return (
     <div className="space-y-3">
-      <div className="flex gap-2">
-        {input("Status", status, setStatus)}
-        {input("Source", source, setSource)}
-        {input("Basis", basis, setBasis)}
+      <div className="flex flex-wrap gap-2">
+        <FilterSelect label="Status" value={status} options={STATUSES} onChange={pick(setStatus)} />
+        <FilterSelect label="Source" value={source} options={SOURCES} onChange={pick(setSource)} />
+        <FilterSelect label="Basis" value={basis} options={BASES} onChange={pick(setBasis)} />
       </div>
+      {!showOracle && rows.length > 0 && (
+        <p className="text-xs text-muted-foreground">Oracle/Diff are filled after push + recon; SHADOW batches never push.</p>
+      )}
       <Card>
         <Table>
           <TableHeader>
@@ -42,8 +68,8 @@ export function StdCostTab({ batchId }: { batchId: number }) {
               <TableHead>Derive</TableHead>
               <TableHead>Recon</TableHead>
               <TableHead className="text-right">Std cost</TableHead>
-              <TableHead className="text-right">Oracle</TableHead>
-              <TableHead className="text-right">Diff</TableHead>
+              {showOracle && <TableHead className="text-right">Oracle</TableHead>}
+              {showOracle && <TableHead className="text-right">Diff</TableHead>}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -55,13 +81,14 @@ export function StdCostTab({ batchId }: { batchId: number }) {
                 <TableCell className="text-xs">{r.deriveStatus}</TableCell>
                 <TableCell className="text-xs">{r.reconStatus}</TableCell>
                 <TableCell className="text-right font-mono text-xs">{r.stdCost}</TableCell>
-                <TableCell className="text-right font-mono text-xs">{r.oracleStdCost}</TableCell>
-                <TableCell className="text-right font-mono text-xs">{r.diff}</TableCell>
+                {showOracle && <TableCell className="text-right font-mono text-xs">{r.oracleStdCost}</TableCell>}
+                {showOracle && <TableCell className="text-right font-mono text-xs">{r.diff}</TableCell>}
               </TableRow>
             ))}
           </TableBody>
         </Table>
       </Card>
+      <ErpPager paging={paging} pagination={data?.pagination} />
     </div>
   )
 }

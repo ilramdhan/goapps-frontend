@@ -264,6 +264,8 @@ export interface ErpAdjPreview {
   confirmText: string
   createdAt: string
   expiresAt: string
+  /** Paging of `heads` (set by the API layer). */
+  headsPagination?: ErpPagination
 }
 
 export function normalizeErpAdjPreview(r: Loose): ErpAdjPreview {
