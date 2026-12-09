@@ -1,8 +1,10 @@
 "use client"
 
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
+import { keepPreviousData, useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { fetchCostProductRmUsages } from "@/services/finance/cost-product-rm-usage-api"
+import type { ListCostProductRmUsagesParams } from "@/types/finance/cost-product-rm-usage"
 import {
   getMbLink,
   relinkMb,
@@ -22,6 +24,8 @@ const KEYS = {
   all: ["finance", "cost-product-master"] as const,
   list: (params: ListCostProductMastersParams) => ["finance", "cost-product-master", "list", params] as const,
   detail: (id: number) => ["finance", "cost-product-master", "detail", id] as const,
+  rmUsages: (id: number, params: ListCostProductRmUsagesParams) =>
+    ["finance", "cost-product-master", "rm-usages", id, params] as const,
 }
 
 const CPP_KEY = ["finance", "cost-product-parameter"] as const
@@ -48,6 +52,16 @@ async function fetchList(params: ListCostProductMastersParams) {
     pagination: json.pagination,
     base: json.base,
   }
+}
+
+export function useCostProductRmUsages(productSysId: number | undefined, params: ListCostProductRmUsagesParams) {
+  return useQuery({
+    queryKey: KEYS.rmUsages(productSysId ?? 0, params),
+    enabled: !!productSysId,
+    queryFn: () => fetchCostProductRmUsages(productSysId as number, params),
+    placeholderData: keepPreviousData,
+    staleTime: 30_000,
+  })
 }
 
 export function useCostProductMasters(params: ListCostProductMastersParams) {

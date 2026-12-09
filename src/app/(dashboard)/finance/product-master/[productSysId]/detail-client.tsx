@@ -20,6 +20,7 @@ import { CalculateButton } from "@/components/finance/calc-jobs/calculate-button
 import { ProductParametersTab } from "@/components/finance/cost-product-master/parameters-tab"
 import { ProductRoutingTab } from "@/components/finance/cost-product-master/routing-tab"
 import { ProductAuditTab } from "@/components/finance/cost-product-master/audit-tab"
+import { ProductRmUsageTab } from "@/components/finance/cost-product-master/product-rm-usage-tab"
 import { RmDenierOverrideTab } from "@/components/finance/cost-product-master/rm-denier-override-tab"
 import { CostHistoryTab } from "@/components/finance/cost-results/cost-history-tab"
 import { ProductTypeName } from "@/components/common/product-type-name"
@@ -30,7 +31,7 @@ import { MbSpinLinkCard } from "@/components/finance/cost-product-master/mb-spin
 import { exportBulkProductRouting } from "@/services/finance/cost-import-api"
 import type { CostProductMaster } from "@/types/finance/cost-product-master"
 
-const TAB_VALUES = ["parameters", "denier-rm", "routing", "cost-history", "audit"] as const
+const TAB_VALUES = ["parameters", "denier-rm", "used-as-rm", "routing", "cost-history", "audit"] as const
 
 interface Props {
   productSysId: number
@@ -229,6 +230,7 @@ export default function ProductMasterDetailClient({ productSysId, initialTab, hi
           <TabsList className="h-auto flex-wrap justify-start">
             <TabsTrigger value="parameters">Parameters</TabsTrigger>
             <TabsTrigger value="denier-rm">Denier RM</TabsTrigger>
+            <TabsTrigger value="used-as-rm">Used as RM</TabsTrigger>
             <TabsTrigger value="routing">Routing</TabsTrigger>
             <TabsTrigger value="cost-history">Cost history</TabsTrigger>
             <TabsTrigger value="audit">Audit</TabsTrigger>
@@ -240,6 +242,9 @@ export default function ProductMasterDetailClient({ productSysId, initialTab, hi
         </TabsContent>
         <TabsContent value="denier-rm" className="mt-4">
           <RmDenierOverrideTab productSysId={productSysId} highlightRm={highlightRm} />
+        </TabsContent>
+        <TabsContent value="used-as-rm" className="mt-4">
+          <ProductRmUsageTab productSysId={productSysId} />
         </TabsContent>
         <TabsContent value="routing" className="mt-4">
           <ProductRoutingTab productSysId={productSysId} />
