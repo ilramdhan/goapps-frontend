@@ -6,6 +6,7 @@
 // adds a "+ Create POY" item opening CreatePoyMiniDialog.
 import { Check, ChevronsUpDown, Loader2, Plus } from "lucide-react"
 import { useMemo, useState } from "react"
+import { toast } from "sonner"
 
 import { Button } from "@/components/ui/button"
 import { Command, CommandEmpty, CommandGroup, CommandInput, CommandItem, CommandList } from "@/components/ui/command"
@@ -21,6 +22,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Popover, PopoverContent, PopoverTrigger } from "@/components/ui/popover"
 import { useCostProductMasters, useCreateCostProductMaster } from "@/hooks/finance/use-cost-product-master"
+import { normalizeCostProductMaster } from "@/types/finance/cost-product-master"
 import { useCostProductTypes } from "@/hooks/finance/use-cost-product-type"
 import { cn } from "@/lib/utils"
 
@@ -44,6 +46,11 @@ interface FgPoyComboboxProps {
   selectedLabel?: string
   /** Offer only POYs whose shade equals `shadeCode` (no blank-shade POYs). Needed where the backend never fills a blank shade (manual spin FG edit). */
   requireShadeMatch?: boolean
+  /**
+   * Opt-in (needs `shadeCode`): list POYs of OTHER non-blank shades in a separate, non-selectable
+   * group, each offering "Create variant shade X" (copies name + Orion code, shade = `shadeCode`).
+   */
+  allowShadeVariant?: boolean
 }
 
 const norm = (s?: string) => (s ?? "").trim().toUpperCase()
@@ -63,10 +70,12 @@ export function FgPoyCombobox({
   className,
   selectedLabel,
   requireShadeMatch = false,
+  allowShadeVariant = false,
 }: FgPoyComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
   const [createOpen, setCreateOpen] = useState(false)
+  const [variantSource, setVariantSource] = useState<FgPoyProduct | null>(null)
   const [picked, setPicked] = useState<FgPoyProduct | null>(null)
   const poyTypeId = usePoyTypeId()
   const listParams = {
@@ -108,6 +117,60 @@ export function FgPoyCombobox({
         shadeCode: p.shadeCode ?? "",
       }))
   }, [shaded.data, generic.data, shadeCode, wantShade, poyTypeId, requireShadeMatch])
+
+  // Other-shade POYs from the current search (never selectable as FG).
+  const otherShades = useMemo(() => {
+    const want = norm(shadeCode)
+    if (!allowShadeVariant || !want || !poyTypeId) return []
+    const seen = new Set<number>()
+    return (generic.data?.items ?? [])
+      .filter((p) => p.productTypeId === poyTypeId && norm(p.shadeCode) && norm(p.shadeCode) !== want)
+      .filter((p) => !seen.has(p.productSysId) && !!seen.add(p.productSysId))
+      .map<FgPoyProduct>((p) => ({
+        productSysId: p.productSysId,
+        productCode: p.productCode,
+        productName: p.productName,
+        erpItemCode: p.erpItemCode ?? "",
+        shadeCode: p.shadeCode ?? "",
+      }))
+  }, [generic.data, shadeCode, allowShadeVariant, poyTypeId])
+
+  // Duplicate guard: an active POY with the same Orion code (or name when the source has none)
+  // and the spin shade already exists => reuse it instead of creating another.
+  const findExisting = async (name: string, orion: string): Promise<FgPoyProduct | null> => {
+    if (!poyTypeId || !wantShade) return null
+    const qs = new URLSearchParams({
+      search: orion || name,
+      productTypeIds: String(poyTypeId),
+      shadeCode: wantShade,
+      activeFilter: "active",
+      pageSize: "50",
+    })
+    try {
+      const res = await fetch(`/api/v1/finance/cost-product-masters?${qs.toString()}`)
+      const json = await res.json()
+      const rows = ((json.data as unknown[]) || []).map((r) =>
+        normalizeCostProductMaster(r as Parameters<typeof normalizeCostProductMaster>[0]),
+      )
+      const hit = rows.find(
+        (p) =>
+          p.productTypeId === poyTypeId &&
+          norm(p.shadeCode) === norm(wantShade) &&
+          (orion ? norm(p.erpItemCode) === norm(orion) : norm(p.productName) === norm(name)),
+      )
+      return hit
+        ? {
+            productSysId: hit.productSysId,
+            productCode: hit.productCode,
+            productName: hit.productName,
+            erpItemCode: hit.erpItemCode ?? "",
+            shadeCode: hit.shadeCode ?? "",
+          }
+        : null
+    } catch {
+      return null // best effort; backend still enforces its own rules
+    }
+  }
 
   const selected = useMemo(
     () => items.find((p) => p.productSysId === value) ?? (picked && picked.productSysId === value ? picked : null),
@@ -179,6 +242,32 @@ export function FgPoyCombobox({
                   </CommandItem>
                 ))}
               </CommandGroup>
+              {otherShades.length > 0 && (
+                <CommandGroup heading="Other shades — create variant">
+                  {otherShades.map((p) => (
+                    <CommandItem
+                      key={`variant-${p.productSysId}`}
+                      value={`variant ${p.productCode} ${p.productName}`}
+                      onSelect={() => {
+                        setOpen(false)
+                        setVariantSource(p)
+                      }}
+                    >
+                      <Plus className="mr-2 h-4 w-4" />
+                      <div className="flex flex-col">
+                        <div>
+                          <span className="font-mono text-xs mr-2 text-muted-foreground">{p.productCode}</span>
+                          <span>{p.productName}</span>
+                        </div>
+                        <span className="text-xs text-muted-foreground">
+                          {p.erpItemCode ? `Orion ${p.erpItemCode}` : "No Orion code"} · Shade {p.shadeCode} — Create variant
+                          shade {shadeCode?.trim()}
+                        </span>
+                      </div>
+                    </CommandItem>
+                  ))}
+                </CommandGroup>
+              )}
               {allowCreate && (
                 <CommandGroup>
                   <CommandItem
@@ -197,6 +286,18 @@ export function FgPoyCombobox({
           </Command>
         </PopoverContent>
       </Popover>
+      {allowShadeVariant && (
+        <CreatePoyMiniDialog
+          open={!!variantSource}
+          onOpenChange={(o) => !o && setVariantSource(null)}
+          initialName={variantSource?.productName ?? ""}
+          initialOrion={variantSource?.erpItemCode}
+          shadeCode={shadeCode}
+          poyTypeId={poyTypeId}
+          findExisting={findExisting}
+          onCreated={select}
+        />
+      )}
       {allowCreate && (
         <CreatePoyMiniDialog
           open={createOpen}
@@ -215,8 +316,12 @@ interface CreatePoyMiniDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
   initialName: string
+  /** Prefill for the Orion code (shade-variant flow). */
+  initialOrion?: string
   shadeCode?: string
   poyTypeId?: number
+  /** Optional duplicate guard: a returned product is selected instead of creating a new one. */
+  findExisting?: (name: string, orion: string) => Promise<FgPoyProduct | null>
   onCreated: (p: FgPoyProduct) => void
 }
 
@@ -226,14 +331,34 @@ export function CreatePoyMiniDialog(props: CreatePoyMiniDialogProps) {
   return props.open ? <CreatePoyMiniDialogInner {...props} /> : null
 }
 
-function CreatePoyMiniDialogInner({ onOpenChange, initialName, shadeCode, poyTypeId, onCreated }: CreatePoyMiniDialogProps) {
+function CreatePoyMiniDialogInner({
+  onOpenChange,
+  initialName,
+  initialOrion,
+  shadeCode,
+  poyTypeId,
+  findExisting,
+  onCreated,
+}: CreatePoyMiniDialogProps) {
   const [name, setName] = useState(initialName)
-  const [orion, setOrion] = useState("")
+  const [orion, setOrion] = useState(initialOrion ?? "")
+  const [checking, setChecking] = useState(false)
   const create = useCreateCostProductMaster()
-  const canSave = !!poyTypeId && name.trim().length > 0 && !create.isPending
+  const canSave = !!poyTypeId && name.trim().length > 0 && !create.isPending && !checking
 
   const save = async () => {
     if (!poyTypeId) return
+    if (findExisting) {
+      setChecking(true)
+      const existing = await findExisting(name.trim(), orion.trim())
+      setChecking(false)
+      if (existing) {
+        toast.info(`POY ${existing.productCode} with this Orion code and shade already exists — selected it.`)
+        onCreated(existing)
+        onOpenChange(false)
+        return
+      }
+    }
     try {
       const p = await create.mutateAsync({
         productTypeId: poyTypeId,

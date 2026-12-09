@@ -6,6 +6,7 @@ const createMutateAsync = vi.fn()
 const products = [
   { productTypeId: 9, productSysId: 1, productCode: "P-1", productName: "Poy One", shadeCode: "SH-1", erpItemCode: "OR1" },
   { productTypeId: 9, productSysId: 2, productCode: "P-2", productName: "Poy Two", shadeCode: "SH-2", erpItemCode: "" },
+  { productTypeId: 9, productSysId: 7, productCode: "P-7", productName: "POY 400/48", shadeCode: "SH-9", erpItemCode: "OR9" },
   { productTypeId: 9, productSysId: 3, productCode: "P-3", productName: "Poy NoShade", shadeCode: "", erpItemCode: "" },
 ]
 const listSpy = vi.fn()
@@ -115,5 +116,62 @@ describe("FgPoyCombobox", () => {
     await waitFor(() => expect(createMutateAsync).toHaveBeenCalled())
     expect(onChange).not.toHaveBeenCalled()
     expect(screen.getByLabelText("Name")).toBeInTheDocument()
+  })
+
+  describe("allowShadeVariant", () => {
+    const fetchMock = vi.fn()
+    const existing = { productTypeId: 9, productSysId: 88, productCode: "P-88", productName: "POY 400/48", shadeCode: "SH-1", erpItemCode: "OR9" }
+    beforeEach(() => {
+      fetchMock.mockReset()
+      vi.stubGlobal("fetch", fetchMock)
+    })
+
+    it("shows other shades only when enabled, and they are not selectable", async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      const { unmount } = render(<FgPoyCombobox shadeCode="SH-1" onChange={onChange} />)
+      await user.click(screen.getByRole("combobox"))
+      expect(screen.queryByText("POY 400/48")).not.toBeInTheDocument()
+      unmount()
+      render(<FgPoyCombobox shadeCode="SH-1" allowShadeVariant onChange={onChange} />)
+      await user.click(screen.getByRole("combobox"))
+      expect(screen.getByText("Other shades — create variant")).toBeInTheDocument()
+      expect(screen.getAllByText(/Create variant\s+shade SH-1/).length).toBeGreaterThan(0)
+      await user.click(screen.getByText("POY 400/48"))
+      expect(onChange).not.toHaveBeenCalled()
+      expect(screen.getByLabelText("Name")).toHaveValue("POY 400/48") // opens variant dialog instead
+    })
+
+    it("create variant sends source name + Orion code + spin shade and selects it", async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      fetchMock.mockResolvedValue({ json: async () => ({ data: [] }) })
+      createMutateAsync.mockResolvedValue({
+        productSysId: 99, productCode: "P-99", productName: "POY 400/48", erpItemCode: "OR9", shadeCode: "SH-1",
+      })
+      render(<FgPoyCombobox shadeCode="SH-1" allowShadeVariant onChange={onChange} />)
+      await user.click(screen.getByRole("combobox"))
+      await user.click(screen.getByText("POY 400/48"))
+      expect(screen.getByLabelText(/orion code/i)).toHaveValue("OR9")
+      expect(screen.getByLabelText("Shade")).toHaveValue("SH-1")
+      await user.click(screen.getByRole("button", { name: /^create$/i }))
+      await waitFor(() => expect(createMutateAsync).toHaveBeenCalledTimes(1))
+      expect(createMutateAsync.mock.calls[0][0]).toMatchObject({
+        productTypeId: 9, productName: "POY 400/48", shadeCode: "SH-1", erpItemCode: "OR9",
+      })
+      await waitFor(() => expect(onChange).toHaveBeenCalledWith(99, expect.objectContaining({ productCode: "P-99" })))
+    })
+
+    it("existing same Orion + shade selects it without creating", async () => {
+      const user = userEvent.setup()
+      const onChange = vi.fn()
+      fetchMock.mockResolvedValue({ json: async () => ({ data: [existing] }) })
+      render(<FgPoyCombobox shadeCode="SH-1" allowShadeVariant onChange={onChange} />)
+      await user.click(screen.getByRole("combobox"))
+      await user.click(screen.getByText("POY 400/48"))
+      await user.click(screen.getByRole("button", { name: /^create$/i }))
+      await waitFor(() => expect(onChange).toHaveBeenCalledWith(88, expect.objectContaining({ productCode: "P-88" })))
+      expect(createMutateAsync).not.toHaveBeenCalled()
+    })
   })
 })

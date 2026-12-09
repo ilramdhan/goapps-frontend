@@ -325,6 +325,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                         }
                         onChange={(id) => field.onChange(id)}
                         allowCreate
+                        allowShadeVariant
                       />
                     </FormControl>
                     <p className="text-muted-foreground text-xs">
