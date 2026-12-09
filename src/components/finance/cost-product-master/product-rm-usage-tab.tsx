@@ -7,6 +7,7 @@ import Link from "next/link"
 import { AlertCircle } from "lucide-react"
 
 import { EmptyState } from "@/components/common/empty-state"
+import { StatusBadge } from "@/components/common/status-badge"
 import { DebouncedSearchInput } from "@/components/common/debounced-search-input"
 import { DataTablePagination } from "@/components/shared/data-table/data-table-pagination"
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert"
@@ -16,6 +17,10 @@ import { Switch } from "@/components/ui/switch"
 import { Label } from "@/components/ui/label"
 import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table"
 import { useCostProductRmUsages } from "@/hooks/finance/use-cost-product-master"
+
+// Same display as the Denier RM tab: ratio as a percentage.
+const fmtRatio = (v: number) =>
+  Number.isFinite(v) ? `${(v * 100).toLocaleString("id-ID", { maximumFractionDigits: 2 })}%` : "-"
 
 export function ProductRmUsageTab({ productSysId }: { productSysId: number }) {
   const [search, setSearch] = useState("")
@@ -98,8 +103,17 @@ export function ProductRmUsageTab({ productSysId }: { productSysId: number }) {
                   <TableCell>{r.parentProductTypeName || r.parentProductTypeCode}</TableCell>
                   <TableCell>{r.parentShadeCode || "-"}</TableCell>
                   <TableCell>{r.parentErpItemCode || "-"}</TableCell>
-                  <TableCell className="text-right tabular-nums">{r.ratio}</TableCell>
-                  <TableCell>{r.routeHeadId ? `${r.routingStatus} v${r.routingVersion}` : "-"}</TableCell>
+                  <TableCell className="text-right tabular-nums">{fmtRatio(r.ratio)}</TableCell>
+                  <TableCell>
+                    {r.routeHeadId ? (
+                      <span className="inline-flex items-center gap-1.5">
+                        <StatusBadge status={r.routingStatus} type="route" size="sm" />
+                        <span className="text-xs text-muted-foreground">v{r.routingVersion}</span>
+                      </span>
+                    ) : (
+                      "-"
+                    )}
+                  </TableCell>
                   <TableCell>
                     <Badge variant={r.parentIsActive ? "default" : "secondary"}>
                       {r.parentIsActive ? "Active" : "Inactive"}

@@ -11,7 +11,7 @@ import { ProductRmUsageTab } from "@/components/finance/cost-product-master/prod
 const row = {
   parentProductSysId: 9, parentProductCode: "PAR9", parentProductName: "Parent", parentProductTypeCode: "MEL",
   parentProductTypeName: "Melange", parentShadeCode: "S1", parentErpItemCode: "ORI1", parentIsActive: true,
-  ratio: 0.4, routeHeadId: 3, routingStatus: "RELEASED", routingVersion: 2,
+  ratio: 0.4, routeHeadId: 3, routingStatus: "COMPLETE", routingVersion: 2,
 }
 const page = (items: unknown[]) => ({
   data: { items, pagination: { currentPage: 1, pageSize: 20, totalItems: items.length, totalPages: 1 } },
@@ -25,7 +25,9 @@ describe("ProductRmUsageTab", () => {
     hook.mockReturnValue(page([row]))
     render(<ProductRmUsageTab productSysId={5} />)
     expect(screen.getByRole("link", { name: "PAR9" })).toHaveAttribute("href", "/finance/product-master/9")
-    expect(screen.getByText("RELEASED v2")).toBeInTheDocument()
+    expect(screen.getByText("Complete")).toBeInTheDocument()
+    expect(screen.getByText("v2")).toBeInTheDocument()
+    expect(screen.getByText("40%")).toBeInTheDocument()
   })
 
   it("shows empty state", () => {

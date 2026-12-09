@@ -20,8 +20,9 @@ export async function GET(request: NextRequest, { params }: RouteContext) {
         search: searchParams.get("search") || "",
         includeInactive: (searchParams.get("includeInactive") || searchParams.get("include_inactive")) === "true",
         pagination: {
-          page: Number(searchParams.get("page")) || 1,
-          pageSize: Number(searchParams.get("pageSize") || searchParams.get("page_size")) || 20,
+          page: Math.max(1, Math.trunc(Number(searchParams.get("page"))) || 1),
+          // Backend caps at 200; clamp here too so bad input never reaches gRPC.
+          pageSize: Math.min(200, Math.max(1, Math.trunc(Number(searchParams.get("pageSize") || searchParams.get("page_size"))) || 20)),
         },
       },
       metadata,

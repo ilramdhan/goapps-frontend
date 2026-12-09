@@ -19,6 +19,6 @@ export async function fetchCostProductRmUsages(
     credentials: "include",
   })
   const json = (await res.json()) as { base?: { isSuccess?: boolean; message?: string } } & Record<string, unknown>
-  if (!json.base?.isSuccess) throw new Error(json.base?.message || "Gagal memuat penggunaan sebagai RM")
+  if (!json.base?.isSuccess) throw new Error(json.base?.message || "Failed to load RM usages")
   return normalizeCostProductRmUsageList(json)
 }
