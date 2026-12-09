@@ -154,7 +154,11 @@ export function FgPoyCombobox({
                   <Loader2 className="h-4 w-4 animate-spin" /> Loading…
                 </div>
               )}
-              <CommandEmpty>No POY product matches.</CommandEmpty>
+              <CommandEmpty>
+                {shadeCode?.trim()
+                  ? `No POY product matches with shade ${shadeCode.trim()} or blank shade.`
+                  : "No POY product matches."}
+              </CommandEmpty>
               {truncated && (
                 <div className="px-3 py-1.5 text-xs text-muted-foreground">Showing the first 50 results. Refine your search.</div>
               )}

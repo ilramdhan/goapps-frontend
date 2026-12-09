@@ -59,6 +59,9 @@ const formSchema = z.object({
 
 type FormValues = z.infer<typeof formSchema>
 
+// LDR field accepts max 4 decimals; trim float noise like 1.7618408933082843.
+const fmtLdr = (v: number) => Number(v.toFixed(4))
+
 interface MBSpinDuplicateDialogProps {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -163,6 +166,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
 
   const previewHasNumber =
     ldrPreview !== null && ldrPreview.factorAvailable && ldrPreview.resultLdr !== undefined
+  const xsHasNumber = crossDiffer && !!xsectionRef?.factorAvailable && xsectionRef.resultLdr !== undefined
   const previewNoFactor = ldrPreview !== null && !ldrPreview.factorAvailable
 
   // Prefill on every open: name is a SUFFIX ("<source name> (copy)"), not a
@@ -173,7 +177,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
   useEffect(() => {
     if (open && mbSpin) {
       form.reset({
-        mbsMgtName: `${mbSpin.mbsMgtName} (copy)`,
+        mbsMgtName: mbSpin.mbsMgtName, // same as parent, read-only (no " (copy)" suffix)
         mbsDenier: mbSpin.mbsDenier ?? 0,
         mbsFilament: mbSpin.mbsFilament ?? 0,
         mbsRunLdrPct: "",
@@ -190,7 +194,8 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
       const result = await duplicateMutation.mutateAsync({
         mbhId: mbSpin.mbsMbhId,
         mbsId: mbSpin.mbsId,
-        mbsMgtName: values.mbsMgtName,
+        // Always the parent name: sent as an explicit override so the backend skips its " (copy)" default.
+        mbsMgtName: mbSpin.mbsMgtName,
         mbsDenier: values.mbsDenier,
         mbsFilament: values.mbsFilament,
         fgProductId: values.fgProductId,
@@ -222,8 +227,8 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
         <DialogHeader>
           <DialogTitle>Duplicate MB Spin</DialogTitle>
           <DialogDescription>
-            Create a new &quot;R and D&quot; draft cloned from &quot;{mbSpin?.mbsMgtName}&quot;. You can adjust
-            the name, denier, and filament before saving — the rest is copied and can be edited afterwards.
+            Create a new &quot;R and D&quot; draft cloned from &quot;{mbSpin?.mbsMgtName}&quot;. The name stays
+            the same as the parent; you can adjust denier, filament, cross section, LDR and FG before saving — the rest is copied and can be edited afterwards.
           </DialogDescription>
         </DialogHeader>
 
@@ -237,7 +242,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                   <FormItem>
                     <FormLabel>Name</FormLabel>
                     <FormControl>
-                      <Input {...field} />
+                      <Input {...field} readOnly aria-readonly="true" className="bg-muted" />
                     </FormControl>
                     <FormMessage />
                   </FormItem>
@@ -343,20 +348,39 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                       <Loader2 className="text-muted-foreground h-3.5 w-3.5 animate-spin" />
                     )}
                   </div>
-                  {previewHasNumber && (
-                    <p className="text-sm font-semibold" data-testid="duplicate-ldr-preview-value">
-                      {ldrPreview!.resultLdr}%
-                    </p>
-                  )}
-                  {previewHasNumber && (
-                    <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-final">
-                      LDR Final = Calculated (adjustment 0)
-                    </p>
-                  )}
-                  {crossDiffer && xsectionRef?.factorAvailable && xsectionRef.resultLdr !== undefined && (
-                    <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-xsection-ref">
-                      Ref cross section {watchedCross}: {xsectionRef.resultLdr}% (referensi, tidak disimpan)
-                    </p>
+                  {xsHasNumber ? (
+                    <>
+                      <p className="text-muted-foreground text-xs">Cross section {watchedCross}</p>
+                      <div className="flex items-center justify-between gap-2">
+                        <p className="text-sm font-semibold" data-testid="duplicate-ldr-xsection-ref">
+                          {fmtLdr(xsectionRef!.resultLdr!)}%
+                        </p>
+                        <Button
+                          type="button"
+                          variant="outline"
+                          size="sm"
+                          onClick={() => form.setValue("mbsRunLdrPct", String(fmtLdr(xsectionRef!.resultLdr!)), { shouldValidate: true })}
+                        >
+                          Use as LDR
+                        </Button>
+                      </div>
+                      {previewHasNumber && (
+                        <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-preview-value">
+                          Calculated without cross section conversion: {fmtLdr(ldrPreview!.resultLdr!)}% (saved if LDR is left empty)
+                        </p>
+                      )}
+                    </>
+                  ) : (
+                    previewHasNumber && (
+                      <>
+                        <p className="text-sm font-semibold" data-testid="duplicate-ldr-preview-value">
+                          {fmtLdr(ldrPreview!.resultLdr!)}%
+                        </p>
+                        <p className="text-muted-foreground text-xs" data-testid="duplicate-ldr-final">
+                          LDR Final = Calculated (adjustment 0)
+                        </p>
+                      </>
+                    )
                   )}
                   {previewNoFactor && (
                     <p className="text-muted-foreground text-xs">
@@ -368,7 +392,7 @@ export function MBSpinDuplicateDialog({ open, onOpenChange, mbSpin, onSuccess }:
                     <p className="text-muted-foreground text-xs">Calculating…</p>
                   )}
                   <p className="text-muted-foreground text-xs">
-                    Preview only, based on the source spin&apos;s LDR — not the value that will be saved.
+                    Preview only, based on the source spin&apos;s LDR. To save the cross section value, use &quot;Use as LDR&quot;.
                   </p>
                 </div>
               )}

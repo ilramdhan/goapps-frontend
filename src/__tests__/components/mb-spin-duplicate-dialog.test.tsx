@@ -97,11 +97,13 @@ beforeEach(() => {
 })
 
 describe("MBSpinDuplicateDialog — P4-T5 editable name/denier/filament override", () => {
-  it("prefills Name as a SUFFIX '<source> (copy)', not a prefix", () => {
+  it("prefills Name with the parent name, read-only, no ' (copy)' suffix", () => {
     render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={spin} />)
 
-    expect(screen.getByLabelText(/^name/i)).toHaveValue("Sample Spin (copy)")
-    expect(screen.queryByDisplayValue("(copy) Sample Spin")).not.toBeInTheDocument()
+    const name = screen.getByLabelText(/^name/i)
+    expect(name).toHaveValue("Sample Spin")
+    expect(name).toHaveAttribute("readonly")
+    expect(screen.queryByDisplayValue(/\(copy\)/)).not.toBeInTheDocument()
   })
 
   it("prefills Denier and Filament from the source spin's current values", () => {
@@ -115,9 +117,7 @@ describe("MBSpinDuplicateDialog — P4-T5 editable name/denier/filament override
     const user = userEvent.setup()
     render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={spin} />)
 
-    const name = screen.getByLabelText(/^name/i)
-    await user.clear(name)
-    await user.type(name, "Edited Spin Name")
+    await user.type(screen.getByLabelText(/^name/i), " edited") // read-only: ignored
 
     const denier = screen.getByLabelText(/denier/i)
     await user.clear(denier)
@@ -137,7 +137,7 @@ describe("MBSpinDuplicateDialog — P4-T5 editable name/denier/filament override
     expect(payload).toEqual({
       mbhId: spin.mbsMbhId,
       mbsId: spin.mbsId,
-      mbsMgtName: "Edited Spin Name",
+      mbsMgtName: "Sample Spin",
       mbsDenier: 300,
       mbsFilament: 72,
       fgProductId: 42,
@@ -405,7 +405,7 @@ describe("MBSpinDuplicateDialog — cross section", () => {
     expect((await submit(user)).mbsCrossSection).toBeUndefined()
   })
 
-  it("sends mbsCrossSection when changed and shows the reference line", async () => {
+  it("sends mbsCrossSection when changed and shows the cross-section LDR as the main number", async () => {
     calculatePreviewMutate.mockImplementation((payload: unknown, opts?: { onSuccess?: (r: unknown) => void }) => {
       const p = payload as { mode: string }
       opts?.onSuccess?.(p.mode === "XSECTION" ? { ...(calculatePreviewResult as object), resultLdr: 12 } : calculatePreviewResult)
@@ -417,9 +417,29 @@ describe("MBSpinDuplicateDialog — cross section", () => {
     await user.type(cs, "TBL")
 
     const ref = await screen.findByTestId("duplicate-ldr-xsection-ref", undefined, { timeout: 2000 })
-    expect(ref).toHaveTextContent(/TBL: 12%.*referensi, tidak disimpan/)
-    expect(screen.getByTestId("duplicate-ldr-final")).toBeInTheDocument()
+    expect(ref).toHaveTextContent("12%")
+    expect(ref).toHaveClass("font-semibold")
+    expect(screen.getByText(/cross section TBL/i)).toBeInTheDocument()
+    // the non-converted value moves to the small secondary line
+    expect(screen.getByTestId("duplicate-ldr-preview-value")).toHaveClass("text-xs")
+    expect(screen.queryByTestId("duplicate-ldr-final")).not.toBeInTheDocument()
     expect(calculatePreviewMutate.mock.calls.some(([p]) => (p as { mode: string }).mode === "XSECTION")).toBe(true)
     expect((await submit(user)).mbsCrossSection).toBe("TBL")
+  })
+
+  it("'Use as LDR' saves the cross-section value as the clone LDR", async () => {
+    calculatePreviewMutate.mockImplementation((payload: unknown, opts?: { onSuccess?: (r: unknown) => void }) => {
+      const p = payload as { mode: string }
+      opts?.onSuccess?.(p.mode === "XSECTION" ? { ...(calculatePreviewResult as object), resultLdr: 1.76184089330828 } : calculatePreviewResult)
+    })
+    const user = userEvent.setup()
+    render(<MBSpinDuplicateDialog open onOpenChange={() => {}} mbSpin={csSpin} />)
+    const cs = screen.getByTestId("cs-input")
+    await user.clear(cs)
+    await user.type(cs, "TBL")
+    await screen.findByTestId("duplicate-ldr-xsection-ref", undefined, { timeout: 2000 })
+    await user.click(screen.getByRole("button", { name: /use as ldr/i }))
+    expect(screen.getByLabelText(/ldr \(optional\)/i)).toHaveValue(1.7618)
+    expect((await submit(user)).mbsRunLdrPct).toBe(1.7618)
   })
 })
