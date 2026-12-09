@@ -266,6 +266,39 @@ export interface ListRMDenierOverridesResponse {
   duplicateProducts: DuplicateProductRef[];
 }
 
+/** ListCostProductRmUsagesRequest lists parent products whose routing consumes the given product as RM. */
+export interface ListCostProductRmUsagesRequest {
+  productSysId: number;
+  /** parent code/name/erp code */
+  search: string;
+  /** default: active parents only */
+  includeInactive: boolean;
+  pagination: PaginationRequest | undefined;
+}
+
+/** CostProductRmUsage is one parent product (and its routing) that uses the RM. */
+export interface CostProductRmUsage {
+  parentProductSysId: number;
+  parentProductCode: string;
+  parentProductName: string;
+  parentProductTypeCode: string;
+  parentProductTypeName: string;
+  parentShadeCode: string;
+  parentErpItemCode: string;
+  parentIsActive: boolean;
+  /** summed route RM ratio within the parent's own routing */
+  ratio: number;
+  routeHeadId: number;
+  routingStatus: string;
+  routingVersion: number;
+}
+
+export interface ListCostProductRmUsagesResponse {
+  base: BaseResponse | undefined;
+  data: CostProductRmUsage[];
+  pagination: PaginationResponse | undefined;
+}
+
 export interface UpsertRMDenierOverrideRequest {
   productSysId: number;
   rmType: string;
@@ -4477,6 +4510,513 @@ export const ListRMDenierOverridesResponse: MessageFns<ListRMDenierOverridesResp
   },
 };
 
+function createBaseListCostProductRmUsagesRequest(): ListCostProductRmUsagesRequest {
+  return { productSysId: 0, search: "", includeInactive: false, pagination: undefined };
+}
+
+export const ListCostProductRmUsagesRequest: MessageFns<ListCostProductRmUsagesRequest> = {
+  encode(message: ListCostProductRmUsagesRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.productSysId !== 0) {
+      writer.uint32(8).int64(message.productSysId);
+    }
+    if (message.search !== "") {
+      writer.uint32(18).string(message.search);
+    }
+    if (message.includeInactive !== false) {
+      writer.uint32(24).bool(message.includeInactive);
+    }
+    if (message.pagination !== undefined) {
+      PaginationRequest.encode(message.pagination, writer.uint32(34).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListCostProductRmUsagesRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListCostProductRmUsagesRequest();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.productSysId = longToNumber(reader.int64());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.search = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 24) {
+            break;
+          }
+
+          message.includeInactive = reader.bool();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.pagination = PaginationRequest.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListCostProductRmUsagesRequest {
+    return {
+      productSysId: isSet(object.productSysId)
+        ? globalThis.Number(object.productSysId)
+        : isSet(object.product_sys_id)
+        ? globalThis.Number(object.product_sys_id)
+        : 0,
+      search: isSet(object.search) ? globalThis.String(object.search) : "",
+      includeInactive: isSet(object.includeInactive)
+        ? globalThis.Boolean(object.includeInactive)
+        : isSet(object.include_inactive)
+        ? globalThis.Boolean(object.include_inactive)
+        : false,
+      pagination: isSet(object.pagination) ? PaginationRequest.fromJSON(object.pagination) : undefined,
+    };
+  },
+
+  toJSON(message: ListCostProductRmUsagesRequest): unknown {
+    const obj: any = {};
+    if (message.productSysId !== 0) {
+      obj.productSysId = Math.round(message.productSysId);
+    }
+    if (message.search !== "") {
+      obj.search = message.search;
+    }
+    if (message.includeInactive !== false) {
+      obj.includeInactive = message.includeInactive;
+    }
+    if (message.pagination !== undefined) {
+      obj.pagination = PaginationRequest.toJSON(message.pagination);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<ListCostProductRmUsagesRequest>): ListCostProductRmUsagesRequest {
+    return ListCostProductRmUsagesRequest.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<ListCostProductRmUsagesRequest>): ListCostProductRmUsagesRequest {
+    const message = createBaseListCostProductRmUsagesRequest();
+    message.productSysId = object.productSysId ?? 0;
+    message.search = object.search ?? "";
+    message.includeInactive = object.includeInactive ?? false;
+    message.pagination = (object.pagination !== undefined && object.pagination !== null)
+      ? PaginationRequest.fromPartial(object.pagination)
+      : undefined;
+    return message;
+  },
+};
+
+function createBaseCostProductRmUsage(): CostProductRmUsage {
+  return {
+    parentProductSysId: 0,
+    parentProductCode: "",
+    parentProductName: "",
+    parentProductTypeCode: "",
+    parentProductTypeName: "",
+    parentShadeCode: "",
+    parentErpItemCode: "",
+    parentIsActive: false,
+    ratio: 0,
+    routeHeadId: 0,
+    routingStatus: "",
+    routingVersion: 0,
+  };
+}
+
+export const CostProductRmUsage: MessageFns<CostProductRmUsage> = {
+  encode(message: CostProductRmUsage, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.parentProductSysId !== 0) {
+      writer.uint32(8).int64(message.parentProductSysId);
+    }
+    if (message.parentProductCode !== "") {
+      writer.uint32(18).string(message.parentProductCode);
+    }
+    if (message.parentProductName !== "") {
+      writer.uint32(26).string(message.parentProductName);
+    }
+    if (message.parentProductTypeCode !== "") {
+      writer.uint32(34).string(message.parentProductTypeCode);
+    }
+    if (message.parentProductTypeName !== "") {
+      writer.uint32(42).string(message.parentProductTypeName);
+    }
+    if (message.parentShadeCode !== "") {
+      writer.uint32(50).string(message.parentShadeCode);
+    }
+    if (message.parentErpItemCode !== "") {
+      writer.uint32(58).string(message.parentErpItemCode);
+    }
+    if (message.parentIsActive !== false) {
+      writer.uint32(64).bool(message.parentIsActive);
+    }
+    if (message.ratio !== 0) {
+      writer.uint32(73).double(message.ratio);
+    }
+    if (message.routeHeadId !== 0) {
+      writer.uint32(80).int64(message.routeHeadId);
+    }
+    if (message.routingStatus !== "") {
+      writer.uint32(90).string(message.routingStatus);
+    }
+    if (message.routingVersion !== 0) {
+      writer.uint32(96).int32(message.routingVersion);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CostProductRmUsage {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseCostProductRmUsage();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 8) {
+            break;
+          }
+
+          message.parentProductSysId = longToNumber(reader.int64());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.parentProductCode = reader.string();
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.parentProductName = reader.string();
+          continue;
+        }
+        case 4: {
+          if (tag !== 34) {
+            break;
+          }
+
+          message.parentProductTypeCode = reader.string();
+          continue;
+        }
+        case 5: {
+          if (tag !== 42) {
+            break;
+          }
+
+          message.parentProductTypeName = reader.string();
+          continue;
+        }
+        case 6: {
+          if (tag !== 50) {
+            break;
+          }
+
+          message.parentShadeCode = reader.string();
+          continue;
+        }
+        case 7: {
+          if (tag !== 58) {
+            break;
+          }
+
+          message.parentErpItemCode = reader.string();
+          continue;
+        }
+        case 8: {
+          if (tag !== 64) {
+            break;
+          }
+
+          message.parentIsActive = reader.bool();
+          continue;
+        }
+        case 9: {
+          if (tag !== 73) {
+            break;
+          }
+
+          message.ratio = reader.double();
+          continue;
+        }
+        case 10: {
+          if (tag !== 80) {
+            break;
+          }
+
+          message.routeHeadId = longToNumber(reader.int64());
+          continue;
+        }
+        case 11: {
+          if (tag !== 90) {
+            break;
+          }
+
+          message.routingStatus = reader.string();
+          continue;
+        }
+        case 12: {
+          if (tag !== 96) {
+            break;
+          }
+
+          message.routingVersion = reader.int32();
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): CostProductRmUsage {
+    return {
+      parentProductSysId: isSet(object.parentProductSysId)
+        ? globalThis.Number(object.parentProductSysId)
+        : isSet(object.parent_product_sys_id)
+        ? globalThis.Number(object.parent_product_sys_id)
+        : 0,
+      parentProductCode: isSet(object.parentProductCode)
+        ? globalThis.String(object.parentProductCode)
+        : isSet(object.parent_product_code)
+        ? globalThis.String(object.parent_product_code)
+        : "",
+      parentProductName: isSet(object.parentProductName)
+        ? globalThis.String(object.parentProductName)
+        : isSet(object.parent_product_name)
+        ? globalThis.String(object.parent_product_name)
+        : "",
+      parentProductTypeCode: isSet(object.parentProductTypeCode)
+        ? globalThis.String(object.parentProductTypeCode)
+        : isSet(object.parent_product_type_code)
+        ? globalThis.String(object.parent_product_type_code)
+        : "",
+      parentProductTypeName: isSet(object.parentProductTypeName)
+        ? globalThis.String(object.parentProductTypeName)
+        : isSet(object.parent_product_type_name)
+        ? globalThis.String(object.parent_product_type_name)
+        : "",
+      parentShadeCode: isSet(object.parentShadeCode)
+        ? globalThis.String(object.parentShadeCode)
+        : isSet(object.parent_shade_code)
+        ? globalThis.String(object.parent_shade_code)
+        : "",
+      parentErpItemCode: isSet(object.parentErpItemCode)
+        ? globalThis.String(object.parentErpItemCode)
+        : isSet(object.parent_erp_item_code)
+        ? globalThis.String(object.parent_erp_item_code)
+        : "",
+      parentIsActive: isSet(object.parentIsActive)
+        ? globalThis.Boolean(object.parentIsActive)
+        : isSet(object.parent_is_active)
+        ? globalThis.Boolean(object.parent_is_active)
+        : false,
+      ratio: isSet(object.ratio) ? globalThis.Number(object.ratio) : 0,
+      routeHeadId: isSet(object.routeHeadId)
+        ? globalThis.Number(object.routeHeadId)
+        : isSet(object.route_head_id)
+        ? globalThis.Number(object.route_head_id)
+        : 0,
+      routingStatus: isSet(object.routingStatus)
+        ? globalThis.String(object.routingStatus)
+        : isSet(object.routing_status)
+        ? globalThis.String(object.routing_status)
+        : "",
+      routingVersion: isSet(object.routingVersion)
+        ? globalThis.Number(object.routingVersion)
+        : isSet(object.routing_version)
+        ? globalThis.Number(object.routing_version)
+        : 0,
+    };
+  },
+
+  toJSON(message: CostProductRmUsage): unknown {
+    const obj: any = {};
+    if (message.parentProductSysId !== 0) {
+      obj.parentProductSysId = Math.round(message.parentProductSysId);
+    }
+    if (message.parentProductCode !== "") {
+      obj.parentProductCode = message.parentProductCode;
+    }
+    if (message.parentProductName !== "") {
+      obj.parentProductName = message.parentProductName;
+    }
+    if (message.parentProductTypeCode !== "") {
+      obj.parentProductTypeCode = message.parentProductTypeCode;
+    }
+    if (message.parentProductTypeName !== "") {
+      obj.parentProductTypeName = message.parentProductTypeName;
+    }
+    if (message.parentShadeCode !== "") {
+      obj.parentShadeCode = message.parentShadeCode;
+    }
+    if (message.parentErpItemCode !== "") {
+      obj.parentErpItemCode = message.parentErpItemCode;
+    }
+    if (message.parentIsActive !== false) {
+      obj.parentIsActive = message.parentIsActive;
+    }
+    if (message.ratio !== 0) {
+      obj.ratio = message.ratio;
+    }
+    if (message.routeHeadId !== 0) {
+      obj.routeHeadId = Math.round(message.routeHeadId);
+    }
+    if (message.routingStatus !== "") {
+      obj.routingStatus = message.routingStatus;
+    }
+    if (message.routingVersion !== 0) {
+      obj.routingVersion = Math.round(message.routingVersion);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<CostProductRmUsage>): CostProductRmUsage {
+    return CostProductRmUsage.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<CostProductRmUsage>): CostProductRmUsage {
+    const message = createBaseCostProductRmUsage();
+    message.parentProductSysId = object.parentProductSysId ?? 0;
+    message.parentProductCode = object.parentProductCode ?? "";
+    message.parentProductName = object.parentProductName ?? "";
+    message.parentProductTypeCode = object.parentProductTypeCode ?? "";
+    message.parentProductTypeName = object.parentProductTypeName ?? "";
+    message.parentShadeCode = object.parentShadeCode ?? "";
+    message.parentErpItemCode = object.parentErpItemCode ?? "";
+    message.parentIsActive = object.parentIsActive ?? false;
+    message.ratio = object.ratio ?? 0;
+    message.routeHeadId = object.routeHeadId ?? 0;
+    message.routingStatus = object.routingStatus ?? "";
+    message.routingVersion = object.routingVersion ?? 0;
+    return message;
+  },
+};
+
+function createBaseListCostProductRmUsagesResponse(): ListCostProductRmUsagesResponse {
+  return { base: undefined, data: [], pagination: undefined };
+}
+
+export const ListCostProductRmUsagesResponse: MessageFns<ListCostProductRmUsagesResponse> = {
+  encode(message: ListCostProductRmUsagesResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.base !== undefined) {
+      BaseResponse.encode(message.base, writer.uint32(10).fork()).join();
+    }
+    for (const v of message.data) {
+      CostProductRmUsage.encode(v!, writer.uint32(18).fork()).join();
+    }
+    if (message.pagination !== undefined) {
+      PaginationResponse.encode(message.pagination, writer.uint32(26).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): ListCostProductRmUsagesResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const end = length === undefined ? reader.len : reader.pos + length;
+    const message = createBaseListCostProductRmUsagesResponse();
+    while (reader.pos < end) {
+      const tag = reader.uint32();
+      switch (tag >>> 3) {
+        case 1: {
+          if (tag !== 10) {
+            break;
+          }
+
+          message.base = BaseResponse.decode(reader, reader.uint32());
+          continue;
+        }
+        case 2: {
+          if (tag !== 18) {
+            break;
+          }
+
+          message.data.push(CostProductRmUsage.decode(reader, reader.uint32()));
+          continue;
+        }
+        case 3: {
+          if (tag !== 26) {
+            break;
+          }
+
+          message.pagination = PaginationResponse.decode(reader, reader.uint32());
+          continue;
+        }
+      }
+      if ((tag & 7) === 4 || tag === 0) {
+        break;
+      }
+      reader.skip(tag & 7);
+    }
+    return message;
+  },
+
+  fromJSON(object: any): ListCostProductRmUsagesResponse {
+    return {
+      base: isSet(object.base) ? BaseResponse.fromJSON(object.base) : undefined,
+      data: globalThis.Array.isArray(object?.data) ? object.data.map((e: any) => CostProductRmUsage.fromJSON(e)) : [],
+      pagination: isSet(object.pagination) ? PaginationResponse.fromJSON(object.pagination) : undefined,
+    };
+  },
+
+  toJSON(message: ListCostProductRmUsagesResponse): unknown {
+    const obj: any = {};
+    if (message.base !== undefined) {
+      obj.base = BaseResponse.toJSON(message.base);
+    }
+    if (message.data?.length) {
+      obj.data = message.data.map((e) => CostProductRmUsage.toJSON(e));
+    }
+    if (message.pagination !== undefined) {
+      obj.pagination = PaginationResponse.toJSON(message.pagination);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<ListCostProductRmUsagesResponse>): ListCostProductRmUsagesResponse {
+    return ListCostProductRmUsagesResponse.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<ListCostProductRmUsagesResponse>): ListCostProductRmUsagesResponse {
+    const message = createBaseListCostProductRmUsagesResponse();
+    message.base = (object.base !== undefined && object.base !== null)
+      ? BaseResponse.fromPartial(object.base)
+      : undefined;
+    message.data = object.data?.map((e) => CostProductRmUsage.fromPartial(e)) || [];
+    message.pagination = (object.pagination !== undefined && object.pagination !== null)
+      ? PaginationResponse.fromPartial(object.pagination)
+      : undefined;
+    return message;
+  },
+};
+
 function createBaseUpsertRMDenierOverrideRequest(): UpsertRMDenierOverrideRequest {
   return {
     productSysId: 0,
@@ -6899,6 +7439,15 @@ export const CostProductMasterServiceDefinition = {
       requestType: ListRMDenierOverridesRequest,
       requestStream: false,
       responseType: ListRMDenierOverridesResponse,
+      responseStream: false,
+      options: {},
+    },
+    /** ListCostProductRmUsages lists parent products that use this product as a raw material. */
+    listCostProductRmUsages: {
+      name: "ListCostProductRmUsages",
+      requestType: ListCostProductRmUsagesRequest,
+      requestStream: false,
+      responseType: ListCostProductRmUsagesResponse,
       responseStream: false,
       options: {},
     },
