@@ -36,7 +36,7 @@ const spinLabel = (s: MBSpin) =>
   [s.mbsMgtName || s.mbsMbCosting || s.mbsId, s.mbsOrionItemCode].filter(Boolean).join(" - ")
 
 // Replace Spin (RPC PreviewReplaceMBSpin / ReplaceMBSpin): the picked spin takes over all FG
-// products of `mbSpin`; `mbSpin` becomes inactive. Reversible via Restore.
+// products of `mbSpin`; `mbSpin` becomes inactive. Reversible via Un-supersede.
 export function MBSpinReplaceDialog({ open, onOpenChange, mbSpin, onSuccess }: MBSpinReplaceDialogProps) {
   const [pickerOpen, setPickerOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -100,7 +100,7 @@ export function MBSpinReplaceDialog({ open, onOpenChange, mbSpin, onSuccess }: M
           <DialogTitle>Replace MB Spin</DialogTitle>
           <DialogDescription>
             The spin you select replaces &quot;{mbSpin?.mbsMgtName}&quot; for all FG products, and this spin becomes
-            inactive. You can undo this with Restore.
+            inactive. You can undo this with Un-supersede.
           </DialogDescription>
         </DialogHeader>
 
