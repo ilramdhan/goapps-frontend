@@ -231,8 +231,8 @@ function MbRefLabel({ mbhId }: { mbhId: string }) {
   if (!head) return <span className="text-muted-foreground">—</span>
   return (
     <span>
-      <span className="font-mono text-xs text-muted-foreground mr-1">{head.devCode}</span>
-      {head.shadeName || head.shadeCode}
+      <span className="font-mono text-xs text-muted-foreground mr-1">{head.mbhMbCosting || head.devCode}</span>
+      {head.mbhMgtName || head.shadeName || head.shadeCode}
     </span>
   )
 }
