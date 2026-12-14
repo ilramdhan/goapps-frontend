@@ -16,7 +16,8 @@ import { useColumnVisibility } from "@/components/shared/data-table/use-column-v
 import type { ColumnDef } from "@/components/shared/data-table/types"
 import type { MBHead, MBHeadEntryStatus } from "@/types/finance/mb-head"
 
-export const MB_RECIPE_TABLE_ID = "finance-mb-recipe"
+// v2: all columns visible by default; the new key drops older saved hidden-column state.
+export const MB_RECIPE_TABLE_ID = "finance-mb-recipe-v2"
 
 // Bulk Regenerate (the only feature that opts into `selectable`) re-triggers a
 // SUBSET of Unvalidate → Submit → Validate adapted to each row's own starting
@@ -41,12 +42,14 @@ export const MB_RECIPE_COLUMNS: ColumnDef<MBHead>[] = [
   { id: "dev_code", header: "Dev No", canHide: false },
   { id: "shade_code", header: "Shade Code" },
   { id: "shade_name", header: "Shade Name" },
-  { id: "mbh_denier", header: "Denier", defaultHidden: true },
-  { id: "mbh_status", header: "Status", defaultHidden: true },
-  { id: "mbh_final_product", header: "Final Product", defaultHidden: true },
-  { id: "mbh_cross_section", header: "Cross Section", defaultHidden: true },
-  { id: "mbh_lusture_code", header: "Lusture", defaultHidden: true },
-  { id: "is_boughtout", header: "Bought-out", defaultHidden: true },
+  { id: "mbh_mb_costing", header: "MB Costing" },
+  { id: "mbh_denier", header: "Denier" },
+  { id: "mbh_status", header: "Status" },
+  { id: "mbh_final_product", header: "Final Product" },
+  { id: "mbh_cross_section", header: "Cross Section" },
+  { id: "mbh_lusture_code", header: "Lusture" },
+  { id: "is_boughtout", header: "Bought-out" },
+  { id: "is_active", header: "Active" },
   { id: "entry_status", header: "Entry Status" },
   { id: "current_version", header: "Version" },
   { id: "mbh_orion_item_code", header: "Orion Item Code" },
@@ -144,6 +147,8 @@ export function MbRecipeTable({
     onSelectionChange(next)
   }
 
+  const col = (id: string) => MB_RECIPE_COLUMNS.find((c) => c.id === id)!
+
   function renderHeader(col: ColumnDef<MBHead>, className?: string) {
     if (BACKEND_SORTABLE_KEYS.has(col.id)) {
       return <SortableHeader key={col.id} label={col.header} sortKey={col.id} className={className} {...sortProps} />
@@ -179,18 +184,20 @@ export function MbRecipeTable({
                   />
                 </TableHead>
               )}
-              {show("dev_code") && renderHeader(MB_RECIPE_COLUMNS[0], selectable ? "w-32" : "w-32 pl-4")}
-              {show("shade_code") && renderHeader(MB_RECIPE_COLUMNS[1], "w-28")}
-              {show("shade_name") && renderHeader(MB_RECIPE_COLUMNS[2])}
-              {show("mbh_denier") && renderHeader(MB_RECIPE_COLUMNS[3], "w-24")}
-              {show("mbh_status") && renderHeader(MB_RECIPE_COLUMNS[4], "w-28")}
-              {show("mbh_final_product") && renderHeader(MB_RECIPE_COLUMNS[5])}
-              {show("mbh_cross_section") && renderHeader(MB_RECIPE_COLUMNS[6])}
-              {show("mbh_lusture_code") && renderHeader(MB_RECIPE_COLUMNS[7], "w-24")}
-              {show("is_boughtout") && renderHeader(MB_RECIPE_COLUMNS[8], "w-28")}
-              {show("entry_status") && renderHeader(MB_RECIPE_COLUMNS[9], "w-32")}
-              {show("current_version") && renderHeader(MB_RECIPE_COLUMNS[10], "w-24")}
-              {show("mbh_orion_item_code") && renderHeader(MB_RECIPE_COLUMNS[11], "pr-4")}
+              {show("dev_code") && renderHeader(col("dev_code"), selectable ? "w-32" : "w-32 pl-4")}
+              {show("shade_code") && renderHeader(col("shade_code"), "w-28")}
+              {show("shade_name") && renderHeader(col("shade_name"))}
+              {show("mbh_mb_costing") && renderHeader(col("mbh_mb_costing"))}
+              {show("mbh_denier") && renderHeader(col("mbh_denier"), "w-24")}
+              {show("mbh_status") && renderHeader(col("mbh_status"), "w-28")}
+              {show("mbh_final_product") && renderHeader(col("mbh_final_product"))}
+              {show("mbh_cross_section") && renderHeader(col("mbh_cross_section"))}
+              {show("mbh_lusture_code") && renderHeader(col("mbh_lusture_code"), "w-24")}
+              {show("is_boughtout") && renderHeader(col("is_boughtout"), "w-28")}
+              {show("is_active") && renderHeader(col("is_active"), "w-24")}
+              {show("entry_status") && renderHeader(col("entry_status"), "w-32")}
+              {show("current_version") && renderHeader(col("current_version"), "w-24")}
+              {show("mbh_orion_item_code") && renderHeader(col("mbh_orion_item_code"), "pr-4")}
             </TableRow>
           </TableHeader>
           <TableBody>
@@ -205,12 +212,14 @@ export function MbRecipeTable({
                   )}
                   {show("shade_code") && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
                   {show("shade_name") && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
+                  {show("mbh_mb_costing") && <TableCell><Skeleton className="h-4 w-40" /></TableCell>}
                   {show("mbh_denier") && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
                   {show("mbh_status") && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
                   {show("mbh_final_product") && <TableCell><Skeleton className="h-4 w-28" /></TableCell>}
                   {show("mbh_cross_section") && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
                   {show("mbh_lusture_code") && <TableCell><Skeleton className="h-4 w-16" /></TableCell>}
                   {show("is_boughtout") && <TableCell><Skeleton className="h-4 w-12" /></TableCell>}
+                  {show("is_active") && <TableCell><Skeleton className="h-5 w-16 rounded-full" /></TableCell>}
                   {show("entry_status") && <TableCell><Skeleton className="h-5 w-20 rounded-full" /></TableCell>}
                   {show("current_version") && <TableCell><Skeleton className="h-4 w-8" /></TableCell>}
                   {show("mbh_orion_item_code") && <TableCell className="pr-4"><Skeleton className="h-4 w-24" /></TableCell>}
@@ -264,12 +273,18 @@ export function MbRecipeTable({
                 )}
                 {show("shade_code") && <TableCell className="font-mono text-xs">{mb.shadeCode || "—"}</TableCell>}
                 {show("shade_name") && <TableCell>{mb.shadeName || "—"}</TableCell>}
+                {show("mbh_mb_costing") && <TableCell className="text-xs">{mb.mbhMbCosting || "—"}</TableCell>}
                 {show("mbh_denier") && <TableCell>{mb.mbhDenier ?? "—"}</TableCell>}
                 {show("mbh_status") && <TableCell>{mb.mbhStatus || "—"}</TableCell>}
                 {show("mbh_final_product") && <TableCell>{mb.mbhFinalProduct || "—"}</TableCell>}
                 {show("mbh_cross_section") && <TableCell>{mb.crossSection || "—"}</TableCell>}
                 {show("mbh_lusture_code") && <TableCell className="font-mono text-xs">{mb.lustureCode || "—"}</TableCell>}
                 {show("is_boughtout") && <TableCell>{mb.isBoughtout ? "Yes" : "No"}</TableCell>}
+                {show("is_active") && (
+                  <TableCell>
+                    <StatusBadge status={mb.mbhIsActive ? "ACTIVE" : "INACTIVE"} type="product" size="sm" />
+                  </TableCell>
+                )}
                 {show("entry_status") && (
                   <TableCell>
                     <StatusBadge status={mb.entryStatus} type="mbhead" size="sm" />

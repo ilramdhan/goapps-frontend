@@ -250,6 +250,17 @@ export function MbRecipeActionBar({ mbHead, compositionTotalPct }: Props) {
         </Button>
       )}
     </div>
+      {!mbHead.mbhIsActive && (canSubmit || canApprove) && (
+        // Inactive heads are skipped by MB batch, the re-validate recompute and push to head,
+        // so approving one never refreshes its cost snapshots (export keeps the old RM lines).
+        <Alert className="w-full min-w-[240px] sm:min-w-[380px] md:min-w-[460px] border-amber-500/50">
+          <AlertDescription className="text-xs sm:text-sm break-words">
+            This recipe is inactive. Approving it saves the recipe, but MB batch, the automatic
+            cost recompute and push to head skip inactive recipes, so its cost snapshots and
+            the cost-calc export stay unchanged. Activate it (Edit → Active) first if it is used.
+          </AlertDescription>
+        </Alert>
+      )}
       {submitBlockedByTotal && (
         // [P8-T1] Rendered as its own row below the button group (a sibling of the
         // flex-wrap button row above, not a child of it) so the button group's width

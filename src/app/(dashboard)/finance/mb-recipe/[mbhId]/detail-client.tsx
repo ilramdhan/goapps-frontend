@@ -128,6 +128,7 @@ export default function MbRecipeDetailClient({ mbhId }: Props) {
             <Beaker className="h-4 w-4" />
             Identity
             <StatusBadge status={mbHead.entryStatus} type="mbhead" size="sm" />
+            <StatusBadge status={mbHead.mbhIsActive ? "ACTIVE" : "INACTIVE"} type="product" size="sm" />
           </CardTitle>
         </CardHeader>
         <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
