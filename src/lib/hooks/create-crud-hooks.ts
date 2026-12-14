@@ -95,6 +95,7 @@ export function createCrudHooks<
     getEntityId,
     buildQueryString = defaultBuildQueryString,
     additionalInvalidateKeys = [],
+    mutationConfig,
   } = options
 
   // Default messages
@@ -180,7 +181,7 @@ export function createCrudHooks<
 
     return useMutation({
       mutationFn: async (data: TCreateRequest): Promise<TEntity | undefined> => {
-        const rawResponse = await apiClient.post<unknown>(apiBasePath, data)
+        const rawResponse = await apiClient.post<unknown>(apiBasePath, data, mutationConfig)
         const response = parsers.createResponse(rawResponse)
 
         if (!isSuccess(response.base)) {
@@ -218,7 +219,7 @@ export function createCrudHooks<
         id: string
         data: TUpdateRequest
       }): Promise<TEntity | undefined> => {
-        const rawResponse = await apiClient.put<unknown>(`${apiBasePath}/${id}`, data)
+        const rawResponse = await apiClient.put<unknown>(`${apiBasePath}/${id}`, data, mutationConfig)
         const response = parsers.updateResponse(rawResponse)
 
         if (!isSuccess(response.base)) {
@@ -251,7 +252,7 @@ export function createCrudHooks<
 
     return useMutation({
       mutationFn: async (id: string): Promise<void> => {
-        const rawResponse = await apiClient.delete<unknown>(`${apiBasePath}/${id}`)
+        const rawResponse = await apiClient.delete<unknown>(`${apiBasePath}/${id}`, mutationConfig)
         const response = parsers.deleteResponse(rawResponse)
 
         if (!isSuccess(response.base)) {

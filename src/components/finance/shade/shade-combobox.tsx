@@ -52,7 +52,7 @@ interface ShadeComboboxProps {
   /** Current shade name held by the form. */
   name: string | undefined
   /** Fired when the user picks a row from the master list. Sets both code and name. */
-  onSelect: (shadeCode: string, shadeName: string) => void
+  onSelect: (shadeCode: string, shadeName: string, shadeId?: number) => void
   /** Allow entering a shade not in master (backend auto-creates it on recipe save). Default false. */
   allowCreate?: boolean
   /** Show a clear control when a value is set (default off). */
@@ -200,7 +200,7 @@ export function ShadeCombobox({
                     key={s.shadeId}
                     value={`${s.shadeCode} ${s.shadeName}`}
                     onSelect={() => {
-                      onSelect(s.shadeCode, s.shadeName)
+                      onSelect(s.shadeCode, s.shadeName, s.shadeId)
                       setOpen(false)
                     }}
                   >

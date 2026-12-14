@@ -19,6 +19,9 @@ import {
 } from "@/types/generated/iam/v1/organization"
 import { UOMServiceDefinition } from "@/types/generated/finance/v1/uom"
 import { ShadeServiceDefinition } from "@/types/generated/finance/v1/shade"
+import { CustomerServiceDefinition } from "@/types/generated/finance/v1/customer"
+import { TqmSampleMasterServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_master"
+import { TqmSampleRequestServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_request"
 import { SuperbaCostSpServiceDefinition } from "@/types/generated/finance/v1/superba_cost_sp"
 import {
   DashboardServiceDefinition,
@@ -214,6 +217,24 @@ export function getUomClient() {
 export function getShadeClient() {
   return getOrCreate("shade", () =>
     createServiceClient(ShadeServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getCustomerClient() {
+  return getOrCreate("customer", () =>
+    createServiceClient(CustomerServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getTqmSampleMasterClient() {
+  return getOrCreate("tqmSampleMaster", () =>
+    createServiceClient(TqmSampleMasterServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getTqmSampleRequestClient() {
+  return getOrCreate("tqmSampleRequest", () =>
+    createServiceClient(TqmSampleRequestServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
   )
 }
 

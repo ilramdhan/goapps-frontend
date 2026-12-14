@@ -4,6 +4,7 @@
 /* eslint-disable @typescript-eslint/no-unused-vars */
 
 import type { BaseResponse, PaginationResponse } from "@/types/generated/common/v1/common"
+import type { RequestConfig } from "@/lib/api"
 
 /**
  * Standard list response structure
@@ -130,6 +131,8 @@ export interface CrudHookOptions<
   buildQueryString?: (params: TListParams) => string
   /** Additional query keys to invalidate on create/update/delete mutations */
   additionalInvalidateKeys?: string[][]
+  /** apiClient config for create/update/delete (e.g. `{ retries: 0 }` for non-idempotent writes) */
+  mutationConfig?: RequestConfig
 }
 
 /**
