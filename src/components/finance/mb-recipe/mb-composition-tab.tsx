@@ -83,6 +83,7 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
                   <TableHead className="w-16 pl-4">Seq</TableHead>
                   <TableHead>Source</TableHead>
                   <TableHead>Reference</TableHead>
+                  <TableHead>Shade</TableHead>
                   <TableHead>Colourant</TableHead>
                   <TableHead>CI Name</TableHead>
                   <TableHead className="w-28">Composition %</TableHead>
@@ -99,6 +100,7 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
                       <TableCell><Skeleton className="h-4 w-32" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-20" /></TableCell>
+                      <TableCell><Skeleton className="h-4 w-20" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-12" /></TableCell>
                       <TableCell><Skeleton className="h-4 w-8" /></TableCell>
                       {editable && <TableCell className="pr-4"><Skeleton className="h-4 w-16" /></TableCell>}
@@ -106,7 +108,7 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
                   ))}
                 {!isLoading && items.length === 0 && (
                   <TableRow>
-                    <TableCell colSpan={editable ? 8 : 7} className="p-0">
+                    <TableCell colSpan={editable ? 9 : 8} className="p-0">
                       <EmptyState
                         title="No composition lines"
                         description={editable ? "Add lines that sum to 100%." : "No composition data recorded."}
@@ -121,6 +123,9 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
                     <TableCell className="text-sm">{sourceLabel(c)}</TableCell>
                     <TableCell className="text-sm">
                       <ReferenceCell composition={c} />
+                    </TableCell>
+                    <TableCell className="text-sm">
+                      {c.sourceType === "MB" ? <MbShadeLabel mbhId={c.mbRefMbhId} /> : <span className="text-muted-foreground">—</span>}
                     </TableCell>
                     {c.sourceType === "GROUP" ? (
                       <RmGroupTagCells groupHeadId={c.groupHeadId} />
@@ -231,8 +236,17 @@ function MbRefLabel({ mbhId }: { mbhId: string }) {
   if (!head) return <span className="text-muted-foreground">—</span>
   return (
     <span>
-      <span className="font-mono text-xs text-muted-foreground mr-1">{head.mbhMbCosting || head.devCode}</span>
-      {head.mbhMgtName || head.shadeName || head.shadeCode}
+      <span className="font-mono text-xs text-muted-foreground mr-1">{head.mbhMbCosting}</span>
+      {head.mbhMgtName !== head.mbhMbCosting && head.mbhMgtName}
     </span>
   )
+}
+
+// Same useMBHead query as MbRefLabel, so TanStack Query serves it from cache.
+function MbShadeLabel({ mbhId }: { mbhId: string }) {
+  const { data, isLoading } = useMBHead(mbhId)
+  const head = data?.data
+  if (isLoading) return <Skeleton className="h-4 w-20" />
+  const shade = [head?.shadeCode, head?.shadeName].filter(Boolean).join(" · ")
+  return shade ? <span>{shade}</span> : <span className="text-muted-foreground">—</span>
 }
