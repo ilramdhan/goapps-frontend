@@ -44,7 +44,7 @@ export function MBNoOfProcessSelect({ value, onChange, disabled, id }: MBNoOfPro
     // `value || undefined` keeps the empty state genuinely empty (placeholder
     // shown) instead of selecting a first item by accident.
     <Select value={value || undefined} onValueChange={onChange} disabled={disabled || isLoading}>
-      <SelectTrigger id={id} className="w-full" aria-label="Number of Process">
+      <SelectTrigger id={id} className="h-9 w-full" aria-label="Number of Process">
         <SelectValue placeholder={isLoading ? "Loading…" : "Select…"} />
       </SelectTrigger>
       <SelectContent>

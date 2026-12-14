@@ -360,23 +360,16 @@ describe("MbSpinDetailClient", () => {
       expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
     })
 
-    it("hides Edit FG and shows a hint when the FG follows the recipe", () => {
-      mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, fgLinkSource: "RECIPE" }
-      render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
-      expect(screen.getByText("FG follows recipe")).toBeInTheDocument()
-    })
-
-    it("hides Edit FG and shows the hint for a root spin with fgFollowsRecipe despite BACKFILL source", () => {
+    it("shows Edit FG for a root spin even when fgFollowsRecipe is true or source is RECIPE", () => {
       mbSpinState.value = {
         ...BASE_SPIN,
         mbsIsActive: true,
-        fgLinkSource: "BACKFILL",
+        fgLinkSource: "RECIPE",
         fgFollowsRecipe: true,
       }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
-      expect(screen.getByText("FG follows recipe")).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Edit FG" })).toBeInTheDocument()
+      expect(screen.queryByText("FG follows recipe")).not.toBeInTheDocument()
     })
 
     it("hides Edit FG for a superseded spin", () => {

@@ -23,7 +23,7 @@ interface MBStatusSelectProps {
 export function MBStatusSelect({ value, onChange, disabled, id }: MBStatusSelectProps) {
   return (
     <Select value={value || undefined} onValueChange={onChange} disabled={disabled}>
-      <SelectTrigger id={id} className="w-full" aria-label="Status">
+      <SelectTrigger id={id} className="h-9 w-full" aria-label="Status">
         <SelectValue placeholder="Select status…" />
       </SelectTrigger>
       <SelectContent>

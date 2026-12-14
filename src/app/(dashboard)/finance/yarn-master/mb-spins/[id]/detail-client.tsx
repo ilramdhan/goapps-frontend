@@ -23,7 +23,7 @@ import {
   AlertDialogHeader,
   AlertDialogTitle,
 } from "@/components/ui/alert-dialog"
-import { ldrFinal, normalizeFgFollowsRecipe, type NormalizedUnsupersedeResult } from "@/types/finance/mb-spin"
+import { ldrFinal, type NormalizedUnsupersedeResult } from "@/types/finance/mb-spin"
 import { useMBSpinDetail, useMBSpinSiblings, useUnsupersedeMBSpin } from "@/hooks/finance/use-mb-spin"
 import { MBSpinDeleteDialog, MBSpinDuplicateDialog, MBSpinFormDialog, MBSpinReplaceDialog, MBSpinFgEditDialog } from "@/components/finance/mb-spin"
 
@@ -82,12 +82,8 @@ export default function MbSpinDetailClient({ id }: Props) {
   const effectiveLdr = ldrFinal(mbSpin)
 
   const isLive = mbSpin.mbsIsActive !== false && !mbSpin.supersededBySpinId
-  // Backend rejects a manual FG edit (ErrFgFollowsRecipe) for link source RECIPE
-  // or a root spin whose head has an FG; fgFollowsRecipe covers both. The RECIPE
-  // check is kept for older responses that lack the field.
-  const fgFollowsRecipe =
-    mbSpin.fgLinkSource === "RECIPE" || normalizeFgFollowsRecipe(mbSpin)
-  const canEditFg = canUpdate && isLive && !fgFollowsRecipe
+  // Backend now allows a manual FG edit for every live spin (recipe no longer drives spin FG).
+  const canEditFg = canUpdate && isLive
   const noShade = !mbSpin.mbsShadeCode
 
   // Siblings under the same parent MB Head, excluding this spin itself — see
@@ -200,9 +196,6 @@ export default function MbSpinDetailClient({ id }: Props) {
                   >
                     Edit FG
                   </Button>
-                )}
-                {canUpdate && isLive && fgFollowsRecipe && (
-                  <span className="text-xs text-muted-foreground">FG follows recipe</span>
                 )}
               </span>
             }

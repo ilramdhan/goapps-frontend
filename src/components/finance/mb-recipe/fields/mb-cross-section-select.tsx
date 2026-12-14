@@ -32,7 +32,7 @@ export function MBCrossSectionSelect({ value, onChange, disabled, id }: MBCrossS
 
   return (
     <Select value={value || undefined} onValueChange={onChange} disabled={disabled || isLoading}>
-      <SelectTrigger id={id} className="w-full" aria-label="Cross Section">
+      <SelectTrigger id={id} className="h-9 w-full" aria-label="Cross Section">
         <SelectValue placeholder={isLoading ? "Loading…" : "Select cross section…"} />
       </SelectTrigger>
       <SelectContent>
