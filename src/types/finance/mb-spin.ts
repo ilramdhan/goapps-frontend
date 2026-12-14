@@ -89,6 +89,8 @@ export interface ListMBSpinsParams {
   fgProductId?: number
   fgSearch?: string
   includeSuperseded?: boolean
+  // Shade filter, loose match (case, spaces, dashes ignored). Empty = no filter.
+  shadeCode?: string
 }
 
 export interface ExportMBSpinsParams {

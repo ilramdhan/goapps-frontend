@@ -31,6 +31,7 @@ export async function GET(request: NextRequest) {
                 includeSuperseded: parseBoolParam(
                     searchParams.get("includeSuperseded") || searchParams.get("include_superseded")
                 ),
+                shadeCode: (searchParams.get("shadeCode") || searchParams.get("shade_code") || "").slice(0, 50),
             },
             metadata
         )

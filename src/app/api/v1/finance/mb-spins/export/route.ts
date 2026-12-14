@@ -61,6 +61,7 @@ export async function GET(request: NextRequest) {
                     fgProductId: Number(get("fgProductId", "fg_product_id")) || 0,
                     fgSearch: get("fgSearch", "fg_search"),
                     includeSuperseded: flag === "true" || flag === "1",
+                    shadeCode: get("shadeCode", "shade_code").slice(0, 50),
                 },
                 metadata
             )

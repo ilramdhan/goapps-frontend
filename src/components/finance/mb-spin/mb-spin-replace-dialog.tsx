@@ -43,9 +43,11 @@ export function MBSpinReplaceDialog({ open, onOpenChange, mbSpin, onSuccess }: M
   const [target, setTarget] = useState<MBSpin | null>(null)
 
   const shade = mbSpin?.mbsShadeCode ?? ""
+  // Server-side shade filter: every live spin of the shade, not just the first search page.
   const { data: list, isLoading: listLoading } = useMBSpins({
-    search: search || shade,
-    pageSize: 50,
+    shadeCode: shade,
+    search: search || undefined,
+    pageSize: 100,
     activeFilter: ActiveFilter.ACTIVE_FILTER_ACTIVE,
     includeSuperseded: false,
   })

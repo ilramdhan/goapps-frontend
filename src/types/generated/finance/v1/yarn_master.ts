@@ -2730,6 +2730,8 @@ export interface ListMBSpinsRequest {
   fgSearch: string;
   /** Include superseded spins. Default false = superseded spins are hidden; true = list them too. */
   includeSuperseded: boolean;
+  /** Filter by shade, loose match (case, spaces and dashes ignored: "Y145T" = "y-145 t"). Empty = no filter. */
+  shadeCode: string;
 }
 
 /** ListMBSpinsResponse is the response for listing MB Spin records. */
@@ -25151,6 +25153,7 @@ function createBaseListMBSpinsRequest(): ListMBSpinsRequest {
     fgProductId: 0,
     fgSearch: "",
     includeSuperseded: false,
+    shadeCode: "",
   };
 }
 
@@ -25185,6 +25188,9 @@ export const ListMBSpinsRequest: MessageFns<ListMBSpinsRequest> = {
     }
     if (message.includeSuperseded !== false) {
       writer.uint32(80).bool(message.includeSuperseded);
+    }
+    if (message.shadeCode !== "") {
+      writer.uint32(90).string(message.shadeCode);
     }
     return writer;
   },
@@ -25282,6 +25288,14 @@ export const ListMBSpinsRequest: MessageFns<ListMBSpinsRequest> = {
             message.includeSuperseded = reader.bool();
             continue;
           }
+          case 11: {
+            if (tag !== 90) {
+              break;
+            }
+
+            message.shadeCode = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -25338,6 +25352,11 @@ export const ListMBSpinsRequest: MessageFns<ListMBSpinsRequest> = {
         : isSet(object.include_superseded)
         ? globalThis.Boolean(object.include_superseded)
         : false,
+      shadeCode: isSet(object.shadeCode)
+        ? globalThis.String(object.shadeCode)
+        : isSet(object.shade_code)
+        ? globalThis.String(object.shade_code)
+        : "",
     };
   },
 
@@ -25373,6 +25392,9 @@ export const ListMBSpinsRequest: MessageFns<ListMBSpinsRequest> = {
     if (message.includeSuperseded !== false) {
       obj.includeSuperseded = message.includeSuperseded;
     }
+    if (message.shadeCode !== "") {
+      obj.shadeCode = message.shadeCode;
+    }
     return obj;
   },
 
@@ -25391,6 +25413,7 @@ export const ListMBSpinsRequest: MessageFns<ListMBSpinsRequest> = {
     message.fgProductId = object.fgProductId ?? 0;
     message.fgSearch = object.fgSearch ?? "";
     message.includeSuperseded = object.includeSuperseded ?? false;
+    message.shadeCode = object.shadeCode ?? "";
     return message;
   },
 };

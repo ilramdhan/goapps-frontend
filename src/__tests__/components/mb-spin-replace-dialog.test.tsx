@@ -18,8 +18,10 @@ const PREVIEW = {
   warnings: ["careful"],
 }
 
+const listParams = vi.fn()
+
 vi.mock("@/hooks/finance/use-mb-spin", () => ({
-  useMBSpins: () => ({
+  useMBSpins: (p: unknown) => (listParams(p), {
     isLoading: false,
     data: {
       data: [
@@ -52,6 +54,13 @@ async function pickTarget() {
 }
 
 describe("MBSpinReplaceDialog", () => {
+  it("asks the server for every spin of the shade, not a search page", () => {
+    render(<MBSpinReplaceDialog open onOpenChange={() => {}} mbSpin={SPIN} />)
+    expect(listParams).toHaveBeenLastCalledWith(
+      expect.objectContaining({ shadeCode: "S", search: undefined, pageSize: 100, includeSuperseded: false })
+    )
+  })
+
   it("renders preview and confirm calls mutation", async () => {
     state.preview = { data: PREVIEW }
     render(<MBSpinReplaceDialog open onOpenChange={() => {}} mbSpin={SPIN} />)
