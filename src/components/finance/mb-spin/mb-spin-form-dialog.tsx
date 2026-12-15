@@ -414,7 +414,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsOracleSysId"
                 render={({ field }) => (
-                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-1 sm:col-span-2 lg:col-span-2" : "col-span-2 sm:col-span-2 lg:col-span-3"}>
+                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-2 sm:col-span-2 lg:col-span-2" : "col-span-2 sm:col-span-2 lg:col-span-3"}>
                     <FormLabel>Oracle SYS ID</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
@@ -424,7 +424,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 )}
               />
               {mbSpin?.mbsOrionItemCode && (
-                <FormItem className="col-span-1 sm:col-span-2 lg:col-span-2">
+                <FormItem className="col-span-2 sm:col-span-2 lg:col-span-2">
                   <FormLabel>Orion Item Code</FormLabel>
                   <FormControl>
                     <Input value={mbSpin.mbsOrionItemCode} readOnly disabled />
@@ -448,7 +448,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsCc"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-2">
+                  <FormItem className="col-span-2 sm:col-span-2 lg:col-span-2">
                     {/* ⭐ DIPERBARUI 2026-08-31 (P4-T1) — relabeled from "CC Code" to "Shade
                         Code": confirmed business decision that mbs_cc genuinely holds the
                         shade code, not a cost code. The bound field (mbsCc) is unchanged. */}
@@ -467,7 +467,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsShadeName"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 sm:col-span-4 lg:col-span-4">
+                  <FormItem className="col-span-2 sm:col-span-4 lg:col-span-4">
                     <FormLabel>Shade Name<span className="text-muted-foreground ml-1 text-xs font-normal">(from recipe)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
@@ -525,7 +525,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsDenier"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-4">
+                  <FormItem className="col-span-2 sm:col-span-2 lg:col-span-4">
                     <FormLabel>Denier</FormLabel>
                     <FormControl>
                       {/* Denier is a genuinely fractional field (z.coerce.number(), no
@@ -541,7 +541,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsFilament"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-4">
+                  <FormItem className="col-span-2 sm:col-span-2 lg:col-span-4">
                     <FormLabel>Filaments</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" step="1" min="1" placeholder="Optional" disabled={isPending} />
@@ -611,7 +611,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   control={form.control}
                   name="mbsLdrLockActual"
                   render={({ field }) => (
-                    <FormItem className="col-span-1 sm:col-span-3 lg:col-span-6">
+                    <FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">
                       <FormLabel>Kunci LDR ke Nilai Aktual</FormLabel>
                       <div className="flex h-9 items-center justify-between rounded-md border px-3">
                         <span className="text-muted-foreground text-xs">Stops auto-recalc</span>
@@ -627,7 +627,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   control={form.control}
                   name="mbsLdrAdjustmentPct"
                   render={({ field }) => (
-                    <FormItem className="col-span-1 sm:col-span-3 lg:col-span-6">
+                    <FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">
                       <FormLabel>Penyesuaian LDR (%)<span className="text-muted-foreground ml-1 text-xs font-normal">(unlock first)</span></FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.000001" value={field.value ?? ""} placeholder="Optional" disabled={ldrAdjustmentDisabled}
@@ -664,7 +664,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsStatus"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 sm:col-span-3 lg:col-span-6">
+                  <FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">
                     <FormLabel>Status<span className="text-muted-foreground ml-1 text-xs font-normal">(follows recipe)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="From recipe" readOnly disabled />
@@ -678,7 +678,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   control={form.control}
                   name="mbsIsActive"
                   render={({ field }) => (
-                    <FormItem className="col-span-1 sm:col-span-3 lg:col-span-6">
+                    <FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">
                       <FormLabel>Active</FormLabel>
                       <div className="flex h-9 items-center justify-between rounded-md border px-3">
                         <span className="text-muted-foreground text-xs">Off = skip costing</span>
