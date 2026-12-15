@@ -26,7 +26,6 @@ import {
 import {
   Form,
   FormControl,
-  FormDescription,
   FormField,
   FormItem,
   FormLabel,
@@ -332,7 +331,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <ScrollableDialogContent className="sm:max-w-[560px]">
+      <ScrollableDialogContent className="sm:max-w-4xl lg:max-w-5xl">
         <ScrollableDialogHeader>
           <DialogTitle>{isEditing ? "Edit MB Spin" : "Add MB Spin"}</DialogTitle>
           <DialogDescription>
@@ -342,7 +341,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
 
         {!cascadeSummary && (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ScrollableDialogBody className="space-y-4">
             {!headId && !isEditing && (
               <FormField
@@ -357,12 +356,12 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                       disabled={isPending || isLoadingMBHeads || isLoadingCostProducts}
                     >
                       <FormControl>
-                        <SelectTrigger>
+                        <SelectTrigger className="h-9 w-full min-w-0">
                           <SelectValue
                             placeholder={
                               isLoadingMBHeads || isLoadingCostProducts
                                 ? "Loading Master Product Type MB…"
-                                : "Select a Master Product Type MB"
+                                : "Select MB — fills fields below"
                             }
                           />
                         </SelectTrigger>
@@ -375,9 +374,6 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                         ))}
                       </SelectContent>
                     </Select>
-                    <FormDescription>
-                      Master Product Type MB for this spin — selecting it fills the fields below automatically.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -398,19 +394,18 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
               mbsDenier/mbsFilament are explicitly kept editable per product
               decision even though they are also copied by handleHeadSelect.
             */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
+            <section className="space-y-3">
+            <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">Identity</h3>
+            <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-6 lg:grid-cols-12">
               <FormField
                 control={form.control}
                 name="mbsMgtName"
                 render={({ field }) => (
-                  <FormItem className="col-span-1 flex h-full flex-col sm:col-span-2">
-                    <FormLabel>Mgt Name <span className="text-destructive">*</span></FormLabel>
+                  <FormItem className="col-span-2 sm:col-span-6">
+                    <FormLabel>Mgt Name <span className="text-destructive">*</span><span className="text-muted-foreground ml-1 text-xs font-normal">(from MB head)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Management display name" readOnly disabled />
                     </FormControl>
-                    <FormDescription className="mt-auto">
-                      This value follows the selected Master Product Type MB (or the cloned MB Spin) and cannot be edited manually.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -419,20 +414,17 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsOracleSysId"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
+                  <FormItem className="col-span-1 sm:col-span-3 lg:col-span-2">
                     <FormLabel>Oracle SYS ID</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
                     </FormControl>
-                    <FormDescription className="mt-auto">
-                      Follows the selected Master Product Type MB (or the cloned MB Spin).
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
               {mbSpin?.mbsOrionItemCode && (
-                <FormItem className="flex h-full flex-col">
+                <FormItem className="col-span-1 sm:col-span-3 lg:col-span-2">
                   <FormLabel>Orion Item Code</FormLabel>
                   <FormControl>
                     <Input value={mbSpin.mbsOrionItemCode} readOnly disabled />
@@ -443,14 +435,11 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsMbCosting"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
+                  <FormItem className="col-span-1 sm:col-span-3 lg:col-span-2">
                     <FormLabel>MB Costing</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
                     </FormControl>
-                    <FormDescription className="mt-auto">
-                      Follows the selected Master Product Type MB (or the cloned MB Spin).
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
@@ -459,7 +448,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsCc"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
+                  <FormItem className="col-span-1 sm:col-span-3 lg:col-span-2">
                     {/* ⭐ DIPERBARUI 2026-08-31 (P4-T1) — relabeled from "CC Code" to "Shade
                         Code": confirmed business decision that mbs_cc genuinely holds the
                         shade code, not a cost code. The bound field (mbsCc) is unchanged. */}
@@ -478,23 +467,65 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsShadeName"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
-                    <FormLabel>Shade Name</FormLabel>
+                  <FormItem className="col-span-2 sm:col-span-3 lg:col-span-4">
+                    <FormLabel>Shade Name<span className="text-muted-foreground ml-1 text-xs font-normal">(from recipe)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
                     </FormControl>
-                    <FormDescription className="mt-auto">
-                      Inherited from the MB Recipe (Master Product Type MB) and cannot be edited manually.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
+              {/*
+                ⭐ DIPERBARUI 2026-08-31 (P4-T2) — the two legacy LDR input blocks that used to
+                live here ("LDR Plan (%)" bound to mbsLdrPrsn, "LDR Actual (%)" bound to
+                mbsRunLdrPct, plus the Calculator button attached to the latter) were removed
+                from the render per the P4-T2 audit. UI-ONLY change:
+                  - The mbsLdrPrsn/mbsRunLdrPct fields stay in the Zod schema, defaultValues,
+                    form.reset() (from mbSpin), and handleHeadSelect() untouched — so RHF still
+                    carries whatever value the record already had, and onSubmit still resends
+                    that same unchanged value on every save. No value is ever set to undefined/
+                    null/omitted by this change, so there is no NULL-out risk irrespective of how
+                    the backend treats an absent optional field.
+                  - DB columns (mst_mb_spin.mbs_ldr_prsn / mbs_run_ldr_pct) and proto fields are
+                    untouched — confirmed read-only by yarn_lookup_fill_handler.go:191-193 ("D30:
+                    mbs_run_ldr_pct is the actual LDR used in production — the correct value for
+                    costing") and lookup_master_repository.go:300-406, both of which read the
+                    persisted column value directly from the entity, never from this form.
+                Task readonly-derived-fields' EXEMPT-from-readonly rationale for these two fields
+                (see prior version of this comment) is now moot since they no longer render.
+              */}
+              <FormField
+                control={form.control}
+                name="mbsFinalProduct"
+                render={({ field }) => (
+                  <FormItem className="col-span-2 sm:col-span-6">
+                    <FormLabel>FG from Recipe<span className="text-muted-foreground ml-1 text-xs font-normal">(link FG POY on spin page)</span></FormLabel>
+                    <FormControl>
+                      <Input {...field} placeholder="Optional" readOnly disabled />
+                    </FormControl>
+                    <FormMessage />
+                  </FormItem>
+                )}
+              />
+            </div>
+            </section>
+
+            {/*
+              D30: the "Dozing %" field (mbsDozing) is intentionally NOT rendered.
+              The legacy column mixes two different scales (LDR ~3.55 and oil dozing rate
+              ~0.03) and has been retired. Its data is preserved in the DB and still
+              round-trips through this form's state — it is only hidden from the UI.
+              Use "LDR Aktual (%)" (mbsRunLdrPct) instead. Do not re-add this input.
+            */}
+            <section className="space-y-3">
+            <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">Spec</h3>
+            <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-6 lg:grid-cols-12">
               <FormField
                 control={form.control}
                 name="mbsDenier"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
+                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-4">
                     <FormLabel>Denier</FormLabel>
                     <FormControl>
                       {/* Denier is a genuinely fractional field (z.coerce.number(), no
@@ -510,7 +541,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsFilament"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
+                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-4">
                     <FormLabel>Filaments</FormLabel>
                     <FormControl>
                       <Input {...field} type="number" step="1" min="1" placeholder="Optional" disabled={isPending} />
@@ -519,92 +550,21 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   </FormItem>
                 )}
               />
-            </div>
-
-            {/*
-              D30: the "Dozing %" field (mbsDozing) is intentionally NOT rendered.
-              The legacy column mixes two different scales (LDR ~3.55 and oil dozing rate
-              ~0.03) and has been retired. Its data is preserved in the DB and still
-              round-trips through this form's state — it is only hidden from the UI.
-              Use "LDR Aktual (%)" (mbsRunLdrPct) instead. Do not re-add this input.
-            */}
-
-            <FormField
-              control={form.control}
-              name="mbsCostRateMkt"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>MB Rate MKT (USD/kg)</FormLabel>
-                  <FormControl>
-                    <Input {...field} type="number" step="0.000001" value={field.value ?? ""} placeholder="e.g. 2.500000" disabled={isPending} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/*
-              ⭐ DIPERBARUI 2026-08-26 — user request: "MB Spin status form should follow the
-              value already in MB Recipe, no manual entry needed". This field is now read-only:
-              its value is auto-filled by handleHeadSelect() from head.mbhStatus when the user
-              picks a Master Product Type MB above (create flow), or from mbSpin.mbsStatus that
-              was already stored (edit flow, see form.reset above). The user can no longer type
-              a status value manually here.
-            */}
-            <FormField
-              control={form.control}
-              name="mbsStatus"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Status</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Follows MB Recipe" readOnly disabled />
-                  </FormControl>
-                  <FormDescription>
-                    This value follows the status of the selected MB Recipe (Master Product Type MB) and cannot be edited manually.
-                  </FormDescription>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-
-            {/*
-              ⭐ DIPERBARUI 2026-08-31 (P4-T2) — the two legacy LDR input blocks that used to
-              live here ("LDR Plan (%)" bound to mbsLdrPrsn, "LDR Actual (%)" bound to
-              mbsRunLdrPct, plus the Calculator button attached to the latter) were removed
-              from the render per the P4-T2 audit. UI-ONLY change:
-                - The mbsLdrPrsn/mbsRunLdrPct fields stay in the Zod schema, defaultValues,
-                  form.reset() (from mbSpin), and handleHeadSelect() untouched — so RHF still
-                  carries whatever value the record already had, and onSubmit still resends
-                  that same unchanged value on every save. No value is ever set to undefined/
-                  null/omitted by this change, so there is no NULL-out risk irrespective of how
-                  the backend treats an absent optional field.
-                - DB columns (mst_mb_spin.mbs_ldr_prsn / mbs_run_ldr_pct) and proto fields are
-                  untouched — confirmed read-only by yarn_lookup_fill_handler.go:191-193 ("D30:
-                  mbs_run_ldr_pct is the actual LDR used in production — the correct value for
-                  costing") and lookup_master_repository.go:300-406, both of which read the
-                  persisted column value directly from the entity, never from this form.
-              Task readonly-derived-fields' EXEMPT-from-readonly rationale for these two fields
-              (see prior version of this comment) is now moot since they no longer render.
-            */}
-            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
               <FormField
                 control={form.control}
-                name="mbsFinalProduct"
+                name="mbsCostRateMkt"
                 render={({ field }) => (
-                  <FormItem className="flex h-full flex-col">
-                    <FormLabel>FG from Recipe</FormLabel>
+                  <FormItem className="col-span-2 sm:col-span-2 lg:col-span-4">
+                    <FormLabel>MB Rate MKT (USD/kg)</FormLabel>
                     <FormControl>
-                      <Input {...field} placeholder="Optional" readOnly disabled />
+                      <Input {...field} type="number" step="0.000001" value={field.value ?? ""} placeholder="e.g. 2.500000" disabled={isPending} />
                     </FormControl>
-                    <FormDescription className="mt-auto">
-                      Copied from the MB recipe. Link the FG (POY) with Link/Change FG on the spin page.
-                    </FormDescription>
                     <FormMessage />
                   </FormItem>
                 )}
               />
             </div>
+            </section>
 
             {/*
               ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment UI (write side "Task E" already
@@ -617,7 +577,8 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
               a brand-new spin), so it is gated the same way as the dozing impact panel below.
             */}
             {mbSpin && (
-              <div className="space-y-4 rounded-lg border p-4">
+              <section className="space-y-3">
+                <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">LDR</h3>
                 <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
                   <div className="space-y-1">
                     <dt className="text-xs text-muted-foreground">LDR Terhitung (Sistem)</dt>
@@ -645,20 +606,19 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   </div>
                 </div>
 
+                <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-6 lg:grid-cols-12">
                 <FormField
                   control={form.control}
                   name="mbsLdrLockActual"
                   render={({ field }) => (
-                    <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                      <div className="space-y-0.5">
-                        <FormLabel>Kunci LDR ke Nilai Aktual</FormLabel>
-                        <FormDescription>
-                          Mengunci menghentikan kalkulasi ulang otomatis dari spin ini ke turunannya, dan mewajibkan nilai LDR diisi manual/aktual sampai dibuka kuncinya.
-                        </FormDescription>
+                    <FormItem className="col-span-1 sm:col-span-3">
+                      <FormLabel>Kunci LDR ke Nilai Aktual</FormLabel>
+                      <div className="flex h-9 items-center justify-between rounded-md border px-3">
+                        <span className="text-muted-foreground text-xs">Stops auto-recalc</span>
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
+                        </FormControl>
                       </div>
-                      <FormControl>
-                        <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
-                      </FormControl>
                     </FormItem>
                   )}
                 />
@@ -667,20 +627,18 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                   control={form.control}
                   name="mbsLdrAdjustmentPct"
                   render={({ field }) => (
-                    <FormItem className="flex h-full flex-col">
-                      <FormLabel>Penyesuaian LDR (%) <span className="text-xs text-muted-foreground">(optional)</span></FormLabel>
+                    <FormItem className="col-span-1 sm:col-span-3">
+                      <FormLabel>Penyesuaian LDR (%)<span className="text-muted-foreground ml-1 text-xs font-normal">(unlock first)</span></FormLabel>
                       <FormControl>
                         <Input {...field} type="number" step="0.000001" value={field.value ?? ""} placeholder="Optional" disabled={ldrAdjustmentDisabled}
                           onChange={(e) => field.onChange(e.target.value === "" ? null : Number(e.target.value))} />
                       </FormControl>
-                      <FormDescription className="mt-auto">
-                        Nilai tambahan manual di atas LDR terhitung sistem. Tidak dapat diubah selama LDR masih terkunci ke nilai aktual — buka kunci di atas terlebih dahulu.
-                      </FormDescription>
                       <FormMessage />
                     </FormItem>
                   )}
                 />
-              </div>
+                </div>
+              </section>
             )}
 
             {/*
@@ -691,23 +649,49 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
               before without needing any backend change.
             */}
 
-            {isEditing && (
+            {/*
+              ⭐ DIPERBARUI 2026-08-26 — user request: "MB Spin status form should follow the
+              value already in MB Recipe, no manual entry needed". This field is now read-only:
+              its value is auto-filled by handleHeadSelect() from head.mbhStatus when the user
+              picks a Master Product Type MB above (create flow), or from mbSpin.mbsStatus that
+              was already stored (edit flow, see form.reset above). The user can no longer type
+              a status value manually here.
+            */}
+            <section className="space-y-3">
+            <h3 className="text-muted-foreground text-xs font-semibold uppercase tracking-wide">Status</h3>
+            <div className="grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-6 lg:grid-cols-12">
               <FormField
                 control={form.control}
-                name="mbsIsActive"
+                name="mbsStatus"
                 render={({ field }) => (
-                  <FormItem className="flex flex-row items-center justify-between rounded-lg border p-4">
-                    <div className="space-y-0.5">
-                      <FormLabel>Active</FormLabel>
-                      <FormDescription>Inactive MB Spins are excluded from costing.</FormDescription>
-                    </div>
+                  <FormItem className="col-span-1 sm:col-span-3">
+                    <FormLabel>Status<span className="text-muted-foreground ml-1 text-xs font-normal">(follows recipe)</span></FormLabel>
                     <FormControl>
-                      <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
+                      <Input {...field} placeholder="From recipe" readOnly disabled />
                     </FormControl>
+                    <FormMessage />
                   </FormItem>
                 )}
               />
-            )}
+              {isEditing && (
+                <FormField
+                  control={form.control}
+                  name="mbsIsActive"
+                  render={({ field }) => (
+                    <FormItem className="col-span-1 sm:col-span-3">
+                      <FormLabel>Active</FormLabel>
+                      <div className="flex h-9 items-center justify-between rounded-md border px-3">
+                        <span className="text-muted-foreground text-xs">Off = skip costing</span>
+                        <FormControl>
+                          <Switch checked={field.value} onCheckedChange={field.onChange} disabled={isPending} />
+                        </FormControl>
+                      </div>
+                    </FormItem>
+                  )}
+                />
+              )}
+            </div>
+            </section>
 
             {dozingFieldsTouched && mbSpin && (
               <div className="border-t pt-4">
