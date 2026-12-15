@@ -414,7 +414,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsOracleSysId"
                 render={({ field }) => (
-                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-1 sm:col-span-3 lg:col-span-2" : "col-span-2 sm:col-span-6 lg:col-span-3"}>
+                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-1 sm:col-span-2 lg:col-span-2" : "col-span-2 sm:col-span-2 lg:col-span-3"}>
                     <FormLabel>Oracle SYS ID</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
@@ -424,7 +424,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 )}
               />
               {mbSpin?.mbsOrionItemCode && (
-                <FormItem className="col-span-1 sm:col-span-3 lg:col-span-2">
+                <FormItem className="col-span-1 sm:col-span-2 lg:col-span-2">
                   <FormLabel>Orion Item Code</FormLabel>
                   <FormControl>
                     <Input value={mbSpin.mbsOrionItemCode} readOnly disabled />
@@ -435,7 +435,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsMbCosting"
                 render={({ field }) => (
-                  <FormItem className="col-span-2 sm:col-span-6 lg:col-span-6">
+                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-2 sm:col-span-2 lg:col-span-8" : "col-span-2 sm:col-span-4 lg:col-span-9"}>
                     <FormLabel>MB Costing</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
@@ -448,7 +448,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsCc"
                 render={({ field }) => (
-                  <FormItem className={mbSpin?.mbsOrionItemCode ? "col-span-2 sm:col-span-6 lg:col-span-2" : "col-span-2 sm:col-span-6 lg:col-span-3"}>
+                  <FormItem className="col-span-1 sm:col-span-2 lg:col-span-2">
                     {/* ⭐ DIPERBARUI 2026-08-31 (P4-T1) — relabeled from "CC Code" to "Shade
                         Code": confirmed business decision that mbs_cc genuinely holds the
                         shade code, not a cost code. The bound field (mbsCc) is unchanged. */}
@@ -467,7 +467,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsShadeName"
                 render={({ field }) => (
-                  <FormItem className="col-span-2 sm:col-span-6 lg:col-span-4">
+                  <FormItem className="col-span-1 sm:col-span-4 lg:col-span-4">
                     <FormLabel>Shade Name<span className="text-muted-foreground ml-1 text-xs font-normal">(from recipe)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
@@ -499,7 +499,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 control={form.control}
                 name="mbsFinalProduct"
                 render={({ field }) => (
-                  <FormItem className="col-span-2 sm:col-span-6 lg:col-span-8">
+                  <FormItem className="col-span-2 sm:col-span-6 lg:col-span-6">
                     <FormLabel>FG from Recipe<span className="text-muted-foreground ml-1 text-xs font-normal">(link FG POY on spin page)</span></FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
