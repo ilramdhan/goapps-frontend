@@ -346,21 +346,21 @@ describe("MbSpinDetailClient", () => {
       expect(screen.queryByRole("button", { name: /Replace with/ })).toBeNull()
     })
 
-    it("shows Edit FG for a live legacy spin with update permission and opens the dialog", async () => {
+    it("shows Link/Change FG for a live legacy spin with update permission and opens the dialog", async () => {
       mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, fgLinkSource: "MANUAL" }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      await userEvent.click(screen.getByRole("button", { name: "Edit FG" }))
+      await userEvent.click(screen.getByRole("button", { name: /^(Link|Change) FG$/ }))
       expect(screen.getByText("fg-edit-dialog-open")).toBeInTheDocument()
     })
 
-    it("hides Edit FG without the update permission", () => {
+    it("hides Link/Change FG without the update permission", () => {
       permissionState.hasPermission = (c) => c !== "finance.yarnmaster.mbspin.update"
       mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /^(Link|Change) FG$/ })).not.toBeInTheDocument()
     })
 
-    it("shows Edit FG for a root spin even when fgFollowsRecipe is true or source is RECIPE", () => {
+    it("shows Link/Change FG for a root spin even when fgFollowsRecipe is true or source is RECIPE", () => {
       mbSpinState.value = {
         ...BASE_SPIN,
         mbsIsActive: true,
@@ -368,26 +368,38 @@ describe("MbSpinDetailClient", () => {
         fgFollowsRecipe: true,
       }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.getByRole("button", { name: "Edit FG" })).toBeInTheDocument()
+      expect(screen.getByRole("button", { name: /^(Link|Change) FG$/ })).toBeInTheDocument()
       expect(screen.queryByText("FG follows recipe")).not.toBeInTheDocument()
     })
 
-    it("hides Edit FG for a superseded spin", () => {
+    it("hides Link/Change FG for a superseded spin", () => {
       mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, supersededBySpinId: "x" }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
+      expect(screen.queryByRole("button", { name: /^(Link|Change) FG$/ })).not.toBeInTheDocument()
     })
 
-    it("hides Edit FG for an inactive spin", () => {
-      mbSpinState.value = { ...BASE_SPIN, mbsIsActive: false }
+    it("labels the FG button Link FG + Not linked badge when no FG, Change FG when linked", () => {
+      mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, fgProductId: 0 }
+      const r = render(<MbSpinDetailClient id={SPIN_ID} />)
+      expect(screen.getByRole("button", { name: "Link FG" })).toBeInTheDocument()
+      expect(screen.getByText("Not linked")).toBeInTheDocument()
+      r.unmount()
+      mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, fgProductId: 9, fgProductCode: "POY1" }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.queryByRole("button", { name: "Edit FG" })).not.toBeInTheDocument()
+      expect(screen.getByRole("button", { name: "Change FG" })).toBeInTheDocument()
     })
 
-    it("disables Edit FG when the spin has no shade", () => {
+    it("shows a hint instead of a disabled button when the spin has no shade", () => {
       mbSpinState.value = { ...BASE_SPIN, mbsIsActive: true, mbsShadeCode: "" }
       render(<MbSpinDetailClient id={SPIN_ID} />)
-      expect(screen.getByRole("button", { name: "Edit FG" })).toBeDisabled()
+      expect(screen.queryByRole("button", { name: /^(Link|Change) FG$/ })).not.toBeInTheDocument()
+      expect(screen.getByText("Set a shade first to link FG")).toBeInTheDocument()
+    })
+
+    it("hides Link/Change FG for an inactive spin", () => {
+      mbSpinState.value = { ...BASE_SPIN, mbsIsActive: false }
+      render(<MbSpinDetailClient id={SPIN_ID} />)
+      expect(screen.queryByRole("button", { name: /^(Link|Change) FG$/ })).not.toBeInTheDocument()
     })
   })
 })

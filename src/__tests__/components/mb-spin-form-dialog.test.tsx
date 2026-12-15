@@ -172,7 +172,7 @@ describe("MBSpinFormDialog — R3: selecting a head auto-fills the fields below"
     expect(screen.getByLabelText(/mb costing/i)).toHaveValue("MBH-2024-001")
     expect(screen.getByLabelText(/^denier/i)).toHaveValue(150.5)
     expect(screen.getByLabelText(/filaments/i)).toHaveValue(48)
-    expect(screen.getByLabelText(/final product/i)).toHaveValue("FP-1")
+    expect(screen.getByLabelText(/fg from recipe/i)).toHaveValue("FP-1")
   })
 
   it("does NOT touch fields with no MBHead counterpart (Shade Code, MB Rate MKT)", async () => {

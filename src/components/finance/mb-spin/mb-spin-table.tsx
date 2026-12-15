@@ -78,7 +78,7 @@ export function MBSpinTable({ data, isLoading, onEdit, onDelete, onDuplicate }: 
     },
     {
       id: "mbsFinalProduct",
-      header: "Final Product",
+      header: "FG from Recipe",
       hideOnMobile: true,
       cellClassName: "max-w-[180px] truncate",
       cell: (row) => row.mbsFinalProduct || <span className="text-muted-foreground">—</span>,

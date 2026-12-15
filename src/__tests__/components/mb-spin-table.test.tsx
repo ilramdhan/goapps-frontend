@@ -4,7 +4,7 @@
  * - "Cost Code" column is renamed to "Shade Code" (id `mbsCc` unchanged).
  * - New "Shade Name" column renders `mbsShadeName`.
  * - "Rate MKT" column (id `mbsCostRateMkt`) is removed entirely.
- * - "Final Product" column is untouched and still renders.
+ * - "FG from Recipe" column is untouched and still renders.
  *
  * Neither "Shade Code" nor "Shade Name" declare a `sortKey` — this table
  * doesn't wire DataTable's `onSort`/`sortBy` props at all (mirrors the
@@ -65,9 +65,9 @@ describe("MBSpinTable columns", () => {
     expect(screen.getByText("Midnight Blue")).toBeInTheDocument()
   })
 
-  it("still renders the untouched 'Final Product' column", () => {
+  it("still renders the untouched 'FG from Recipe' column", () => {
     renderTable()
-    expect(screen.getByText("Final Product")).toBeInTheDocument()
+    expect(screen.getByText("FG from Recipe")).toBeInTheDocument()
     expect(screen.getByText("Final Product X")).toBeInTheDocument()
   })
 })

@@ -175,31 +175,32 @@ export default function MbSpinDetailClient({ id }: Props) {
           <Field label="Denier" value={mbSpin.mbsDenier != null ? String(mbSpin.mbsDenier) : "—"} mono />
           <Field label="Filament" value={mbSpin.mbsFilament != null ? String(mbSpin.mbsFilament) : "—"} mono />
           <Field label="VS Number" value={mbSpin.mbsVsNumber || "—"} />
-          <Field label="Final Product" value={mbSpin.mbsFinalProduct || "—"} />
           <Field
-            label="FG (POY)"
+            label="FG (POY) — Product Master"
             value={
               <span className="flex flex-wrap items-center gap-2">
-                <span>
-                  {mbSpin.fgProductId
-                    ? `${mbSpin.fgProductCode || "-"}${mbSpin.fgProductName ? ` — ${mbSpin.fgProductName}` : ""}`
-                    : "—"}
-                </span>
-                {canEditFg && (
-                  <Button
-                    size="sm"
-                    variant="outline"
-                    className="h-6 px-2 text-xs"
-                    disabled={noShade}
-                    title={noShade ? "Spin has no shade" : undefined}
-                    onClick={() => setFgEditOpen(true)}
-                  >
-                    Edit FG
-                  </Button>
+                {mbSpin.fgProductId ? (
+                  <span>{`${mbSpin.fgProductCode || "-"}${mbSpin.fgProductName ? ` — ${mbSpin.fgProductName}` : ""}`}</span>
+                ) : (
+                  <Badge variant="outline" className="border-amber-400 text-amber-700">Not linked</Badge>
                 )}
+                {canEditFg &&
+                  (noShade ? (
+                    <span className="text-xs text-muted-foreground">Set a shade first to link FG</span>
+                  ) : (
+                    <Button
+                      size="sm"
+                      variant={mbSpin.fgProductId ? "outline" : "default"}
+                      className="h-6 px-2 text-xs"
+                      onClick={() => setFgEditOpen(true)}
+                    >
+                      {mbSpin.fgProductId ? "Change FG" : "Link FG"}
+                    </Button>
+                  ))}
               </span>
             }
           />
+          <Field label="FG from Recipe" value={mbSpin.mbsFinalProduct || "—"} />
           <Field label="FG Item Code" value={mbSpin.fgItemCode || "—"} mono />
           <Field label="FG Link Source" value={mbSpin.fgLinkSource || "—"} />
           <Field

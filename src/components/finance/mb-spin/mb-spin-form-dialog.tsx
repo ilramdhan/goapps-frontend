@@ -593,12 +593,12 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 name="mbsFinalProduct"
                 render={({ field }) => (
                   <FormItem className="flex h-full flex-col">
-                    <FormLabel>Final Product <span className="text-xs text-muted-foreground">(optional)</span></FormLabel>
+                    <FormLabel>FG from Recipe</FormLabel>
                     <FormControl>
                       <Input {...field} placeholder="Optional" readOnly disabled />
                     </FormControl>
                     <FormDescription className="mt-auto">
-                      Follows the selected Master Product Type MB (or the cloned MB Spin).
+                      Copied from the MB recipe. Link the FG (POY) with Link/Change FG on the spin page.
                     </FormDescription>
                     <FormMessage />
                   </FormItem>
