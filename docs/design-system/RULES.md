@@ -657,6 +657,32 @@ Until the file is updated, **do not use `typography.cardTitle`** for CardTitle. 
 
 Rule: `truncate` only works when **every** ancestor up to the fixed-width box can shrink — add `min-w-0` to the trigger, its label span, and the form/grid child. Test with a 100+ char value. Reference fix: `FgPoyCombobox` (PR #198).
 
+### Mistake 15: Form dialog grid that is not responsive or leaves gaps
+
+Multi-column form dialogs (`ScrollableDialogContent className="sm:max-w-4xl lg:max-w-5xl"`, grid `grid grid-cols-2 items-start gap-x-4 gap-y-3 sm:grid-cols-6 lg:grid-cols-12`) go wrong in three ways:
+
+1. **Side by side on mobile.** `col-span-1` in the base `grid-cols-2` puts two fields per row on a phone. On mobile **every** field is full width.
+2. **Empty space on the right.** A row whose spans don't add up to the column count leaves a gap next to the last field (e.g. two `sm:col-span-3` switches in a 12-col row).
+3. **Short field for a long value.** Span is sized by the **real value length**, not the label. MB Costing / names / FG text are long; only true codes (Shade Code, SYS ID) get a short span.
+
+```tsx
+// ✗ Wrong — 2 per row on mobile, row covers only 6 of 12 columns on lg
+<FormItem className="col-span-1 sm:col-span-3">…Status…</FormItem>
+<FormItem className="col-span-1 sm:col-span-3">…Active…</FormItem>
+
+// ✓ Correct — full width on mobile, half/half on sm and lg
+<FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">…Status…</FormItem>
+<FormItem className="col-span-2 sm:col-span-3 lg:col-span-6">…Active…</FormItem>
+```
+
+Rules:
+- Base span is always `col-span-2` (full width below `sm`).
+- For each row, the spans add up to 6 at `sm` and to 12 at `lg`. Count them per row before writing, and include conditional fields (e.g. Orion Item Code shown only in edit) with a ternary span.
+- Keep label hints short (`<span className="text-muted-foreground ml-1 text-xs font-normal">(…)</span>`). A hint that wraps to 2 lines on one field pushes its input below its neighbours.
+- Verify in the browser at **1440px and 390px** (create + edit, empty submit) before reporting done: one field per row and no horizontal scroll at 390, no right-side gap and inputs top-aligned at 1440.
+
+Reference: `mb-spin-form-dialog.tsx` / `mb-recipe-form-dialog.tsx` (PR #211 + #212).
+
 ---
 
 ## 9. When Extending the Design System

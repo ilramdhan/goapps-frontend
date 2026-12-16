@@ -635,6 +635,7 @@ Use when a form dialog is tall enough to overflow the viewport:
 - Header and footer are **sticky** (stay visible while body scrolls)
 - Max height 90vh with overflow-y-auto on body
 - Use `ScrollableDialogContent` instead of `DialogContent` for any form with 6+ fields
+- Multi-column forms: `sm:max-w-4xl lg:max-w-5xl` + responsive 12-col grid, following RULES.md Mistake 15 (reference `mb-recipe-form-dialog.tsx`)
 
 ---
 
@@ -1315,6 +1316,7 @@ const STATUS_OPTIONS = [
 | **DebouncedSearchInput for all search inputs** | Prevents keystroke lag on every filter |
 | **`useUrlState` for all filter/pagination state** | Enables shareable URLs and browser back/forward |
 | **Most BFF routes return HTTP 200 with the error in `base`** — check `base.isSuccess` / `base.statusCode`, not only the HTTP status | e.g. MB recipe Approve/Validate signals supersede with `base.statusCode` 409 + message prefix `SUPERSEDE_CONFIRMATION_REQUIRED` (`isSupersedeConfirmationError`) |
+| **Form dialog grid: base span `col-span-2` (full width on mobile), spans add up to 6 at `sm` and 12 at `lg` per row, span sized by value length; check 1440px + 390px in the browser** | Side by side on mobile, right-side gaps and short fields for long values were all rejected in review (RULES.md Mistake 15, PR #212) |
 | **Combobox / button with a long label inside a dialog or grid: `min-w-0 overflow-hidden` on the trigger, `min-w-0 flex-1 truncate` on the label, `min-w-0` on the `<form>`** | `w-full` + `truncate` alone still lets the text widen the whole dialog (RULES.md Mistake 14) |
 | **MB spin FG is editable only when `!fgFollowsRecipe && fgLinkSource !== "RECIPE"`** and the spin is live | Backend rule `mbspin.FgFollowsRecipe`; FG pickers (`FgPoyCombobox`) must filter by the spin/recipe shade |
 
