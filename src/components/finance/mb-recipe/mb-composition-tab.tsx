@@ -61,6 +61,8 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
         <div className="flex items-center gap-3">
           <span className={`text-xs ${totalOff ? "text-destructive font-medium" : "text-muted-foreground"}`}>
             Non-carrier total: {totalPct.toFixed(3)}%
+            {" · "}
+            {totalPct > 100 ? `Over: ${(totalPct - 100).toFixed(3)}%` : `Remaining: ${(100 - totalPct).toFixed(3)}%`}
           </span>
           {editable && (
             <Button size="sm" onClick={() => { setEditTarget(null); setDialogOpen(true) }}>
