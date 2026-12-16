@@ -9,7 +9,7 @@ import { Progress } from "@/components/ui/progress"
 import { usePermission } from "@/lib/hooks/use-permission"
 import { useErpJob, useRunErpBacktest } from "@/hooks/finance/use-erp-integration"
 
-export const BACKTEST_PERIODS = ["202604", "202605", "202606", "202607", "202608", "202609"]
+export const BACKTEST_PERIODS = ["202604", "202605", "202606", "202607", "202608", "202609", "202611"]
 const EXCLUDED: Record<string, string> = { "202605": "Excluded until E-11 (F-10)" }
 
 export function ErpBacktestPanel() {
