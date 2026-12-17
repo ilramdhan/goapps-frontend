@@ -6,6 +6,20 @@ import { getRmGroupClient, createMetadataFromRequest, isGrpcError, handleGrpcErr
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
+    const period = searchParams.get("period") || ""
+    if (period && !/^\d{6}$/.test(period)) {
+      return NextResponse.json(
+        {
+          base: {
+            isSuccess: false,
+            statusCode: "400",
+            message: "Invalid period, expected YYYYMM",
+            validationErrors: [],
+          },
+        },
+        { status: 400 }
+      )
+    }
     const metadata = createMetadataFromRequest(request)
     const client = getRmGroupClient()
 
@@ -23,6 +37,7 @@ export async function GET(request: NextRequest) {
           Number(searchParams.get("activeFilter") || searchParams.get("active_filter")) || 0,
         search: searchParams.get("search") || "",
         groupHeadIds,
+        period,
       },
       metadata
     )

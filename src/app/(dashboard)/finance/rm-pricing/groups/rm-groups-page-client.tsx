@@ -30,6 +30,13 @@ import {
 } from "@/components/ui/dropdown-menu"
 
 import { useRMGroups, useExportRMGroups } from "@/hooks/finance/use-rm-group"
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select"
 import { useSyncPeriods } from "@/hooks/finance/use-oracle-sync"
 import { useUrlState } from "@/lib/hooks"
 import {
@@ -68,6 +75,9 @@ function RMGroupsPageContent() {
     [periodsData?.periods]
   )
 
+  const [exportPeriod, setExportPeriod] = useState("")
+  const effectivePeriod = exportPeriod || latestPeriod
+
   const handleExport = () => {
     // Export honors active_filter + search from the list-page filters.
     // Selected-mode (group_head_ids) is exposed via the BFF route for
@@ -76,6 +86,7 @@ function RMGroupsPageContent() {
     exportMutation.mutate({
       activeFilter: filters.activeFilter,
       search: filters.search,
+      period: effectivePeriod,
     })
   }
 
@@ -122,7 +133,19 @@ function RMGroupsPageContent() {
         title="RM Groups"
         subtitle="Manage raw material groupings for cost calculation"
       >
-        <div className="flex items-center gap-2">
+        <div className="flex w-full flex-col gap-2 sm:w-auto sm:flex-row sm:items-center">
+          <Select value={effectivePeriod} onValueChange={setExportPeriod}>
+            <SelectTrigger className="w-full sm:w-[140px]" aria-label="Export period">
+              <SelectValue placeholder="Period" />
+            </SelectTrigger>
+            <SelectContent>
+              {(periodsData?.periods ?? []).map((p) => (
+                <SelectItem key={p} value={p}>
+                  {p}
+                </SelectItem>
+              ))}
+            </SelectContent>
+          </Select>
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" disabled={exportMutation.isPending}>

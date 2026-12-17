@@ -167,6 +167,8 @@ export interface ExportRMGroupsParams {
    *  activeFilter and search at the backend. Sent as `group_head_ids` query
    *  param (comma-separated UUIDs). */
   groupHeadIds?: string[]
+  /** Period (YYYYMM) whose marketing/valuation values are exported. */
+  period?: string
 }
 
 // Form data for group head create/edit
