@@ -610,6 +610,25 @@ export interface DuplicateTqmSampleRequestResponse {
   data: TqmSampleRequest | undefined;
 }
 
+/**
+ * CreateTqmSampleFromColorRequest creates a SAMPLE DRAFT from an OK lab
+ * variant of a COLOR request (K1, F2.6): customer from the COLOR, one advice
+ * item with the COLOR product and the variant shade, source_request_id and
+ * source_variant_id set.
+ */
+export interface CreateTqmSampleFromColorRequest {
+  /** Source COLOR request. */
+  colorRequestId: number;
+  /** OK lab variant of that request. */
+  variantId: number;
+}
+
+/** CreateTqmSampleFromColorResponse returns the new SAMPLE DRAFT. */
+export interface CreateTqmSampleFromColorResponse {
+  base: BaseResponse | undefined;
+  data: TqmSampleRequest | undefined;
+}
+
 /** ListTqmSampleRequestHistoryRequest lists the status history of a request. */
 export interface ListTqmSampleRequestHistoryRequest {
   requestId: number;
@@ -4885,6 +4904,188 @@ export const DuplicateTqmSampleRequestResponse: MessageFns<DuplicateTqmSampleReq
   },
 };
 
+function createBaseCreateTqmSampleFromColorRequest(): CreateTqmSampleFromColorRequest {
+  return { colorRequestId: 0, variantId: 0 };
+}
+
+export const CreateTqmSampleFromColorRequest: MessageFns<CreateTqmSampleFromColorRequest> = {
+  encode(message: CreateTqmSampleFromColorRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.colorRequestId !== 0) {
+      writer.uint32(8).int64(message.colorRequestId);
+    }
+    if (message.variantId !== 0) {
+      writer.uint32(16).int64(message.variantId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateTqmSampleFromColorRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateTqmSampleFromColorRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.colorRequestId = longToNumber(reader.int64());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.variantId = longToNumber(reader.int64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): CreateTqmSampleFromColorRequest {
+    return {
+      colorRequestId: isSet(object.colorRequestId)
+        ? globalThis.Number(object.colorRequestId)
+        : isSet(object.color_request_id)
+        ? globalThis.Number(object.color_request_id)
+        : 0,
+      variantId: isSet(object.variantId)
+        ? globalThis.Number(object.variantId)
+        : isSet(object.variant_id)
+        ? globalThis.Number(object.variant_id)
+        : 0,
+    };
+  },
+
+  toJSON(message: CreateTqmSampleFromColorRequest): unknown {
+    const obj: any = {};
+    if (message.colorRequestId !== 0) {
+      obj.colorRequestId = Math.round(message.colorRequestId);
+    }
+    if (message.variantId !== 0) {
+      obj.variantId = Math.round(message.variantId);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<CreateTqmSampleFromColorRequest>): CreateTqmSampleFromColorRequest {
+    return CreateTqmSampleFromColorRequest.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<CreateTqmSampleFromColorRequest>): CreateTqmSampleFromColorRequest {
+    const message = createBaseCreateTqmSampleFromColorRequest();
+    message.colorRequestId = object.colorRequestId ?? 0;
+    message.variantId = object.variantId ?? 0;
+    return message;
+  },
+};
+
+function createBaseCreateTqmSampleFromColorResponse(): CreateTqmSampleFromColorResponse {
+  return { base: undefined, data: undefined };
+}
+
+export const CreateTqmSampleFromColorResponse: MessageFns<CreateTqmSampleFromColorResponse> = {
+  encode(message: CreateTqmSampleFromColorResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.base !== undefined) {
+      BaseResponse.encode(message.base, writer.uint32(10).fork()).join();
+    }
+    if (message.data !== undefined) {
+      TqmSampleRequest.encode(message.data, writer.uint32(18).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CreateTqmSampleFromColorResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCreateTqmSampleFromColorResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.base = BaseResponse.decode(reader, reader.uint32());
+            continue;
+          }
+          case 2: {
+            if (tag !== 18) {
+              break;
+            }
+
+            message.data = TqmSampleRequest.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): CreateTqmSampleFromColorResponse {
+    return {
+      base: isSet(object.base) ? BaseResponse.fromJSON(object.base) : undefined,
+      data: isSet(object.data) ? TqmSampleRequest.fromJSON(object.data) : undefined,
+    };
+  },
+
+  toJSON(message: CreateTqmSampleFromColorResponse): unknown {
+    const obj: any = {};
+    if (message.base !== undefined) {
+      obj.base = BaseResponse.toJSON(message.base);
+    }
+    if (message.data !== undefined) {
+      obj.data = TqmSampleRequest.toJSON(message.data);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<CreateTqmSampleFromColorResponse>): CreateTqmSampleFromColorResponse {
+    return CreateTqmSampleFromColorResponse.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<CreateTqmSampleFromColorResponse>): CreateTqmSampleFromColorResponse {
+    const message = createBaseCreateTqmSampleFromColorResponse();
+    message.base = (object.base !== undefined && object.base !== null)
+      ? BaseResponse.fromPartial(object.base)
+      : undefined;
+    message.data = (object.data !== undefined && object.data !== null)
+      ? TqmSampleRequest.fromPartial(object.data)
+      : undefined;
+    return message;
+  },
+};
+
 function createBaseListTqmSampleRequestHistoryRequest(): ListTqmSampleRequestHistoryRequest {
   return { requestId: 0 };
 }
@@ -5144,6 +5345,18 @@ export const TqmSampleRequestServiceDefinition = {
       requestType: DuplicateTqmSampleRequestRequest as typeof DuplicateTqmSampleRequestRequest,
       requestStream: false,
       responseType: DuplicateTqmSampleRequestResponse as typeof DuplicateTqmSampleRequestResponse,
+      responseStream: false,
+      options: {},
+    },
+    /**
+     * CreateTqmSampleFromColor creates a SAMPLE DRAFT from an OK COLOR lab variant.
+     * Permission: finance.tqmsample.request.create.
+     */
+    createTqmSampleFromColor: {
+      name: "CreateTqmSampleFromColor",
+      requestType: CreateTqmSampleFromColorRequest as typeof CreateTqmSampleFromColorRequest,
+      requestStream: false,
+      responseType: CreateTqmSampleFromColorResponse as typeof CreateTqmSampleFromColorResponse,
       responseStream: false,
       options: {},
     },

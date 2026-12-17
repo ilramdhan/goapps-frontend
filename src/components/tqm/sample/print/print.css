@@ -1,0 +1,21 @@
+/* TQM sample printables: A4, app chrome hidden when printing. */
+@page tqm { size: A4; margin: 12mm; }
+
+/* On body, not the sheet: named pages ignore position:absolute boxes, and the sheet is absolute in print. */
+body:has(.tqm-print-sheet) { page: tqm; }
+
+.tqm-print-sheet { max-width: 210mm; margin: 0 auto; background: #fff; color: #000; padding: 12mm; font-size: 12px; }
+.tqm-print-sheet table { width: 100%; border-collapse: collapse; }
+.tqm-print-sheet th, .tqm-print-sheet td { border: 1px solid #444; padding: 3px 6px; text-align: left; vertical-align: top; }
+.tqm-print-sheet h1 { font-size: 16px; font-weight: 700; margin-bottom: 8px; }
+.tqm-print-sheet h2 { font-size: 13px; font-weight: 600; margin: 12px 0 4px; }
+
+@media print {
+  [data-slot="sidebar-container"], [data-slot="sidebar-gap"], [data-slot="sidebar-inset"] > header, [data-slot="sidebar-inset"] footer,
+  .tqm-no-print { display: none !important; }
+  body:has(.tqm-print-sheet) * { visibility: hidden; }
+  /* :has() carries its argument's specificity: the hiding rule is (0,1,1), so the visible rule needs (0,2,1) to win. */
+  body:has(.tqm-print-sheet) .tqm-print-sheet, body:has(.tqm-print-sheet) .tqm-print-sheet * { visibility: visible; }
+  .tqm-print-sheet { position: absolute; left: 0; top: 0; width: 100%; max-width: none; padding: 0; }
+  tr { break-inside: avoid; }
+}

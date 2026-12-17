@@ -6,25 +6,29 @@ import { status as grpcStatus } from "@grpc/grpc-js"
 import { getTqmSampleRequestClient, createMetadataFromRequest, isGrpcError, handleGrpcError, grpcErrorToResponse } from "@/lib/grpc"
 
 type Rpc = (req: unknown, md: unknown) => Promise<Record<string, unknown>>
-export type IdCtx = { params: Promise<{ requestId?: string }> }
+export type IdCtx = { params: Promise<Record<string, string | undefined>> }
 
 /**
- * Builds a route handler for one RPC. `build` turns (body, requestId, searchParams) into the proto request;
+ * Builds a route handler for one RPC. `build` turns (body, ids, searchParams) into the proto request;
  * pass the generated `fromJSON` inside it so missing fields get proto defaults.
+ * `opts.client` picks the gRPC service (default: request service); `id` is the numeric value of the [requestId] segment,
+ * `ids` holds every numeric path segment by name (trialId, shipmentId, attachmentId).
  */
 export function handle(
   rpcName: string,
-  build: (a: { body: Record<string, unknown>; requestId: number; sp: URLSearchParams }) => unknown,
-  opts: { body?: boolean } = {}
+  build: (a: { body: Record<string, unknown>; requestId: number; ids: Record<string, number>; sp: URLSearchParams }) => unknown,
+  opts: { body?: boolean; client?: () => unknown } = {}
 ) {
   return async (request: NextRequest, ctx?: IdCtx) => {
     try {
       const body = opts.body ? await request.json().catch(() => ({})) : {}
-      // Static routes (requests/) get a ctx whose params resolve to undefined.
-      const requestId = Number((await ctx?.params)?.requestId ?? 0)
-      const client = getTqmSampleRequestClient() as unknown as Record<string, Rpc>
+      // Static routes get a ctx whose params resolve to undefined.
+      const params = (await ctx?.params) ?? {}
+      const ids = Object.fromEntries(Object.entries(params).map(([k, v]) => [k, Number(v ?? 0)]))
+      const requestId = ids.requestId ?? 0
+      const client = (opts.client ?? getTqmSampleRequestClient)() as unknown as Record<string, Rpc>
       const r = await client[rpcName](
-        build({ body, requestId, sp: new URL(request.url).searchParams }),
+        build({ body, requestId, ids, sp: new URL(request.url).searchParams }),
         createMetadataFromRequest(request)
       )
       // The backend folds business errors into base (HTTP 200). Surface base.statusCode as the HTTP status so

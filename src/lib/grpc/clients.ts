@@ -22,6 +22,9 @@ import { ShadeServiceDefinition } from "@/types/generated/finance/v1/shade"
 import { CustomerServiceDefinition } from "@/types/generated/finance/v1/customer"
 import { TqmSampleMasterServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_master"
 import { TqmSampleRequestServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_request"
+import { TqmSampleLabServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_lab"
+import { TqmSampleShipmentServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_shipment"
+import { TqmSampleAttachmentServiceDefinition } from "@/types/generated/finance/v1/tqm_sample_attachment"
 import { SuperbaCostSpServiceDefinition } from "@/types/generated/finance/v1/superba_cost_sp"
 import {
   DashboardServiceDefinition,
@@ -235,6 +238,24 @@ export function getTqmSampleMasterClient() {
 export function getTqmSampleRequestClient() {
   return getOrCreate("tqmSampleRequest", () =>
     createServiceClient(TqmSampleRequestServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getTqmSampleLabClient() {
+  return getOrCreate("tqmSampleLab", () =>
+    createServiceClient(TqmSampleLabServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getTqmSampleShipmentClient() {
+  return getOrCreate("tqmSampleShipment", () =>
+    createServiceClient(TqmSampleShipmentServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getTqmSampleAttachmentClient() {
+  return getOrCreate("tqmSampleAttachment", () =>
+    createServiceClient(TqmSampleAttachmentServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
   )
 }
 

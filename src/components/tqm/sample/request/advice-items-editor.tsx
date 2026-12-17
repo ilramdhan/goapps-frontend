@@ -12,7 +12,7 @@ import { ShadeField } from "./shade-field"
 
 type K = keyof TqmSampleAdviceItem & string
 
-const K7: [K, string][] = [
+export const K7: [K, string][] = [
   ["bws", "BWS"], ["contraction", "Contraction"], ["elongation", "Elongation"], ["entanglement", "Entanglement"],
   ["fiberShrinkage", "Fiber shrinkage"], ["knotRetention1st", "Knot retention 1st"], ["knotRetention2nd", "Knot retention 2nd"],
   ["modulus", "Modulus"], ["opu", "OPU"], ["paperTube", "Paper tube"], ["stability", "Stability"], ["tenacity", "Tenacity"],

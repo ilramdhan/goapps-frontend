@@ -21,7 +21,7 @@ import type { ListTqmSampleRequestsParams } from "@/types/finance/tqm-sample-req
 
 const BASE = "/api/v1/finance/tqm-sample/requests"
 // Writes are not idempotent (create/duplicate insert, submit takes a number): never auto-retry a 5xx.
-const NO_RETRY = { retries: 0 }
+export const NO_RETRY = { retries: 0 }
 export const tqmRequestKeys = {
   all: ["finance", "tqm-sample-request"] as const,
   list: (p: ListTqmSampleRequestsParams) => ["finance", "tqm-sample-request", "list", p] as const,
@@ -74,9 +74,9 @@ function useInvalidate() {
   return () => qc.invalidateQueries({ queryKey: tqmRequestKeys.all })
 }
 
-function onFail(e: unknown, reload: () => void) {
+export function onFail(e: unknown, reload: () => void) {
   if (e instanceof ApiError && e.statusCode === 412) {
-    toast.error("Request changed - reload")
+    toast.error(e.message || "Request changed - reload")
     reload()
     return
   }
@@ -111,7 +111,14 @@ const DONE: Record<RequestAction, string> = {
 
 /** One mutation for every workflow action. `reason` is the reject/cancel reason or an approve/revise note. */
 export function useTqmSampleRequestAction() {
-  const invalidate = useInvalidate()
+  const qc = useQueryClient()
+  const base = useInvalidate()
+  // Cancelling a request also cancels its open lab trial: refresh the lab and shipment caches too.
+  const invalidate = () => {
+    base()
+    qc.invalidateQueries({ queryKey: ["finance", "tqm-sample-lab"] })
+    qc.invalidateQueries({ queryKey: ["finance", "tqm-sample-shipment"] })
+  }
   return useMutation({
     mutationFn: async (d: { requestId: number; action: RequestAction; reason?: string; expectedStatus?: TqmSampleRequestStatus }) => {
       const body: Record<string, unknown> = {}

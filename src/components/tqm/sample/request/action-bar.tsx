@@ -9,10 +9,12 @@ import { availableActions, type Action } from "@/lib/tqm/request-actions"
 import { usePermission } from "@/lib/hooks/use-permission"
 import { useAuth } from "@/providers/auth-provider"
 import { useTqmSampleRequestAction } from "@/hooks/finance/use-tqm-sample-request"
-import { statusCode, type TqmSampleRequest } from "@/types/finance/tqm-sample-request"
+import { statusCode, typeCode, type TqmSampleRequest } from "@/types/finance/tqm-sample-request"
 import { ReasonDialog } from "./reason-dialog"
 
-const META: Record<Action, { label: string; icon: React.ReactNode; variant?: "default" | "outline" | "destructive" }> = {
+// sendToLab / ship / despatch live in the lab, shipment and despatch sections, not in this bar.
+type BarAction = Exclude<Action, "sendToLab" | "ship" | "despatch">
+const META: Record<BarAction, { label: string; icon: React.ReactNode; variant?: "default" | "outline" | "destructive" }> = {
   update: { label: "Edit", icon: <Pencil className="mr-1 h-4 w-4" />, variant: "outline" },
   submit: { label: "Submit", icon: <Send className="mr-1 h-4 w-4" /> },
   approve: { label: "Approve", icon: <Check className="mr-1 h-4 w-4" /> },
@@ -30,9 +32,9 @@ export function ActionBar({ request, onEdit, onDuplicated }: { request: TqmSampl
   const [dialog, setDialog] = useState<"reject" | "cancel" | "approve" | "revise" | null>(null)
 
   const actions = availableActions(
-    { status: statusCode(request.status), requester: request.requester },
+    { status: statusCode(request.status), requester: request.requester, type: typeCode(request.type) },
     { userId: user?.userId ?? "", roles, permissions: Array.from(permissions) }
-  )
+  ).filter((a): a is BarAction => a in META)
   const run = (action: "submit" | "approve" | "reject" | "revise" | "cancel" | "duplicate", reason?: string) =>
     m.mutate(
       { requestId: request.requestId, action, reason, expectedStatus: request.status },
@@ -40,7 +42,7 @@ export function ActionBar({ request, onEdit, onDuplicated }: { request: TqmSampl
       { onSuccess: (r) => { setDialog(null); if (action === "duplicate") onDuplicated(r.requestId) },
         onError: (e) => { if (e instanceof ApiError && e.statusCode === 412) setDialog(null) } }
     )
-  const click = (a: Action) => {
+  const click = (a: BarAction) => {
     if (a === "update") onEdit()
     else if (a === "reject" || a === "cancel" || a === "approve" || a === "revise") setDialog(a)
     else run(a)

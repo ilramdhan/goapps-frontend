@@ -11,7 +11,10 @@ import { Button } from "@/components/ui/button"
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card"
 import { ActionBar } from "@/components/tqm/sample/request/action-bar"
 import { AdviceForm } from "@/components/tqm/sample/request/advice-form"
+import { AttachmentsSection } from "@/components/tqm/sample/request/attachments-section"
 import { ColorForm } from "@/components/tqm/sample/request/color-form"
+import { LabSection } from "@/components/tqm/sample/request/lab-section"
+import { ShipmentSection } from "@/components/tqm/sample/request/shipment-section"
 import { RequestEditor } from "@/components/tqm/sample/request/request-editor"
 import { StatusTimeline } from "@/components/tqm/sample/request/status-timeline"
 import { useTqmSampleRequest, useTqmSampleRequestHistory } from "@/hooks/finance/use-tqm-sample-request"
@@ -38,6 +41,11 @@ export default function RequestDetailClient({ requestId }: { requestId: number }
       <PageHeader title={`${typeLabel(req.type)} request ${req.requestNo || `(draft #${req.requestId})`}`}
         subtitle={`${req.customerName}${req.isProspect ? " (prospect)" : ""} · revision ${req.revision}`}>
         <StatusBadge status={status} />
+        {req.requestNo && (
+          <Button asChild variant="outline">
+            <Link href={`/tqm/sample/print/${type === "COLOR" ? "request" : "advice"}/${req.requestId}`} target="_blank">Cetak</Link>
+          </Button>
+        )}
         <Button asChild variant="outline"><Link href="/tqm/sample/requests">Back to list</Link></Button>
       </PageHeader>
 
@@ -47,6 +55,12 @@ export default function RequestDetailClient({ requestId }: { requestId: number }
       {!editing && type === "COLOR" && status === "APPROVED" && hasPermission("finance.tqmsample.request.create") && (
         <Button asChild variant="secondary"><Link href={`/tqm/sample/requests/new?type=SAMPLE&source=${req.requestId}`}>Buat SAMPLE dari COLOR</Link></Button>
       )}
+
+      {!editing && type === "COLOR" && hasPermission("finance.tqmsample.labtrial.view") && (
+        <LabSection request={req} onSampleCreated={(id) => router.push(`/tqm/sample/requests/${id}`)} />
+      )}
+      {!editing && hasPermission("finance.tqmsample.shipment.view") && <ShipmentSection request={req} />}
+      {!editing && hasPermission("finance.tqmsample.attachment.view") && <AttachmentsSection request={req} />}
 
       <div className="grid gap-6 lg:grid-cols-[1fr_20rem]">
         <Card>

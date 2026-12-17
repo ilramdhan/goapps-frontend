@@ -26,6 +26,8 @@ export interface FormDialogProps {
   children: ReactNode
   /** Loading state */
   isLoading?: boolean
+  /** Disables the submit button (e.g. the form is not valid yet) */
+  submitDisabled?: boolean
   /** Submit button text */
   submitText?: string
   /** Cancel button text */
@@ -53,6 +55,7 @@ export function FormDialog({
   description,
   children,
   isLoading = false,
+  submitDisabled = false,
   submitText = "Save",
   cancelText = "Cancel",
   onSubmit,
@@ -81,7 +84,7 @@ export function FormDialog({
             >
               {cancelText}
             </Button>
-            <Button type="submit" disabled={isLoading}>
+            <Button type="submit" disabled={isLoading || submitDisabled}>
               {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
               {submitText}
             </Button>
