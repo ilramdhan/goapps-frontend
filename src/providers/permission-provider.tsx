@@ -10,6 +10,15 @@ const PUBLIC_PERMISSIONS = new Set<string>([])
 // Only the main dashboard is accessible until a role is assigned by an administrator.
 const AUTHENTICATED_NO_ROLE_PERMISSIONS = new Set<string>(["dashboard.view"])
 
+// Kode permission payroll tunduk pada permission saja, termasuk SUPER_ADMIN
+// (D-79 (4)): backend menolak bypass admin, jadi UI tidak boleh menampilkan
+// aksi yang pasti dibalas 403. Modul lain masih memakai bypass SUPER_ADMIN.
+const PAYROLL_PERMISSION_PREFIX = "payroll."
+
+function isPayrollCode(code: string): boolean {
+    return code.startsWith(PAYROLL_PERMISSION_PREFIX)
+}
+
 export interface PermissionContextValue {
     permissions: Set<string>
     roles: string[]
@@ -69,9 +78,13 @@ export function PermissionProvider({
             permissions,
             roles,
             hasPermission: (code: string) =>
-                isSuperAdmin || permissions.has(code),
+                permissions.has(code) || (isSuperAdmin && !isPayrollCode(code)),
             hasAnyPermission: (...codes: string[]) =>
-                isSuperAdmin || codes.some((code) => permissions.has(code)),
+                codes.some(
+                    (code) =>
+                        permissions.has(code) ||
+                        (isSuperAdmin && !isPayrollCode(code))
+                ),
             hasRole: (role: string) => roles.includes(role),
             hasAnyRole: (...roleList: string[]) =>
                 roleList.some((role) => roles.includes(role)),
