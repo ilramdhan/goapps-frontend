@@ -4,8 +4,18 @@ import {
   isInternalTrial, isTrialCompletable, normalizeTrial, resultCode, trialStatusCode, validateLabVariants,
 } from "@/types/finance/tqm-sample-lab"
 import {
-  isPositiveDecimal, normalizeShipment, shipmentStatusCode, validateAttachmentFile, validateDespatch, type DespatchForm,
+  isPositiveDecimal, normalizeShipment, shipmentNoOf, shipmentStatusCode, validateAttachmentFile, validateDespatch, type DespatchForm,
 } from "@/types/finance/tqm-sample-shipment"
+
+describe("shipmentNoOf", () => {
+  it("COLOR uses its own TQM shipment number", () => {
+    expect(shipmentNoOf({ shipmentNo: "TQM/004/XII/2026", requestNo: "MGT-PD-004/2026" })).toBe("TQM/004/XII/2026")
+  })
+  it("SAMPLE has no shipment number and uses the SMA number of its request (guide §3)", () => {
+    expect(shipmentNoOf({ shipmentNo: "", requestNo: "SMA-003/2026" })).toBe("SMA-003/2026")
+  })
+  it("is empty when neither number exists", () => expect(shipmentNoOf({ shipmentNo: "", requestNo: "" })).toBe(""))
+})
 
 describe("lab normalizer", () => {
   it("keeps poyKg as an exact string and maps codes", () => {

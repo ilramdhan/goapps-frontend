@@ -10,8 +10,9 @@ const NONE = "__none__"
 export function LookupSelect({ id, label, category, value, onChange, disabled, hideLabel }: {
   id: string; label: string; category: string; value: string; onChange: (v: string) => void; disabled?: boolean; hideLabel?: boolean
 }) {
-  const { data } = useTqmSampleLookups({ category, activeOnly: true })
-  const hasCurrent = !value || data.some((l) => l.code === value)
+  const { data, isLoading } = useTqmSampleLookups({ category, activeOnly: true })
+  // While loading, render no fallback item so the raw code does not flash before its label arrives.
+  const hasCurrent = !value || isLoading || data.some((l) => l.code === value)
   return (
     <div className="space-y-1">
       <Label htmlFor={id} className={hideLabel ? "sr-only" : undefined}>{label}</Label>

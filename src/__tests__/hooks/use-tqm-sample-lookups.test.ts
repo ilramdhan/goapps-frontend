@@ -10,7 +10,17 @@ vi.mock("@/lib/api", async (orig) => ({
   apiClient: { get: (...a: unknown[]) => get(...a) },
 }))
 
-import { fetchAllTqmSampleLookups } from "@/hooks/finance/use-tqm-sample-master"
+import { fetchAllTqmSampleLookups, lookupLabel } from "@/hooks/finance/use-tqm-sample-master"
+
+describe("lookupLabel", () => {
+  const list = [{ code: "SHADE_CARD", name: "Kirim Shade Card" }, { code: "NO_NAME", name: "" }]
+  it("shows the lookup name for a code", () => expect(lookupLabel(list, "SHADE_CARD")).toBe("Kirim Shade Card"))
+  it("falls back to the code when the name is empty or the code is unknown", () => {
+    expect(lookupLabel(list, "NO_NAME")).toBe("NO_NAME")
+    expect(lookupLabel(list, "GONE")).toBe("GONE")
+  })
+  it("keeps an empty code empty", () => expect(lookupLabel(list, "")).toBe(""))
+})
 
 function page(from: number, n: number, total: number) {
   return {

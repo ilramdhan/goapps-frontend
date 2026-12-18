@@ -20,6 +20,8 @@ export {
 const PREFIX = "TQM_SAMPLE_SHIPMENT_STATUS_"
 export const shipmentStatusCode = (s: TqmSampleShipmentStatus): string => (TqmSampleShipmentStatus[s] ?? "").replace(PREFIX, "")
 export const normalizeShipment = (raw: unknown): TqmSampleShipment => TqmSampleShipment.fromJSON(raw)
+/** Number to show for a shipment: COLOR has its own TQM number; SAMPLE has none and uses its SMA request number. */
+export const shipmentNoOf = (s: Pick<TqmSampleShipment, "shipmentNo" | "requestNo">): string => s.shipmentNo || s.requestNo
 
 export const MAX_ATTACHMENT_BYTES = 10 * 1024 * 1024
 export const DEFAULT_CURRENCY = "IDR"

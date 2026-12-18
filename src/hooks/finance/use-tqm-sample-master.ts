@@ -209,6 +209,18 @@ export function useTqmSampleLookups({ category, activeOnly = true }: { category:
   return { ...q, data: q.data ?? [] }
 }
 
+/** Display name of a saved lookup code; the code itself when the name is unknown (still loading, or no access). */
+export function lookupLabel(list: { code: string; name: string }[], code: string): string {
+  if (!code) return ""
+  return list.find((l) => l.code === code)?.name || code
+}
+
+/** Returns code -> label for one category, including inactive codes (saved data may use a retired value). */
+export function useTqmSampleLookupLabel(category: string): (code: string) => string {
+  const { data } = useTqmSampleLookups({ category, activeOnly: false })
+  return (code) => lookupLabel(data, code)
+}
+
 // ---------------------------------------------------------------------------
 // Export / import / template (shared across entities; `entity` is the URL segment)
 // ---------------------------------------------------------------------------

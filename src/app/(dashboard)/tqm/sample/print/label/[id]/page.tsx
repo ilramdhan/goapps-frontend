@@ -5,6 +5,7 @@ import { useParams } from "next/navigation"
 import { errMsg, KV, PrintShell } from "@/components/tqm/sample/print/print-shell"
 import { useTqmSampleRequest } from "@/hooks/finance/use-tqm-sample-request"
 import { useTqmSampleShipmentByRequest } from "@/hooks/finance/use-tqm-sample-shipment"
+import { shipmentNoOf } from "@/types/finance/tqm-sample-shipment"
 
 /** [id] = request id. Address = shipment address, else the SAMPLE advice ship address. */
 export default function LabelPrintPage() {
@@ -21,7 +22,7 @@ export default function LabelPrintPage() {
         <KV rows={[
           ["No request", req.requestNo], ["Customer", req.customerName], ["Penerima", s.recipientName],
           ["Alamat", s.shipAddress || req.advice?.shipAddress], ["Jumlah paket", s.packageCount ? String(s.packageCount) : ""],
-          ["Berat kotor (kg)", s.grossWeightKg], ["No pengiriman", s.shipmentNo],
+          ["Berat kotor (kg)", s.grossWeightKg], ["No pengiriman", shipmentNoOf(s)],
         ]} />
       )}
     </PrintShell>

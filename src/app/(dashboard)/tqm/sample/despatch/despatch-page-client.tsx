@@ -15,7 +15,8 @@ import { DespatchDialog } from "@/components/tqm/sample/request/despatch-dialog"
 import { useTqmSampleShipments, type ListShipmentsParams } from "@/hooks/finance/use-tqm-sample-shipment"
 import { useUrlState } from "@/lib/hooks"
 import { usePermissionContext } from "@/providers/permission-provider"
-import { shipmentStatusCode, TqmSampleShipmentStatus, type TqmSampleShipment } from "@/types/finance/tqm-sample-shipment"
+import { useTqmSampleLookupLabel } from "@/hooks/finance/use-tqm-sample-master"
+import { shipmentNoOf, shipmentStatusCode, TqmSampleShipmentStatus, type TqmSampleShipment } from "@/types/finance/tqm-sample-shipment"
 
 const READY = TqmSampleShipmentStatus.TQM_SAMPLE_SHIPMENT_STATUS_READY as number
 const DESPATCHED = TqmSampleShipmentStatus.TQM_SAMPLE_SHIPMENT_STATUS_DESPATCHED as number
@@ -28,19 +29,21 @@ function Content() {
   const [filters, setFilters] = useUrlState<ListShipmentsParams>({ defaultValues: defaults })
   const { data, isLoading, isError, error } = useTqmSampleShipments(filters)
   const [target, setTarget] = useState<TqmSampleShipment | null>(null)
+  const subjectLabel = useTqmSampleLookupLabel("SEND_SUBJECT")
+  const courierLabel = useTqmSampleLookupLabel("COURIER")
   const total = Number(data?.pagination?.totalItems ?? 0)
   const patch = (p: Partial<ListShipmentsParams>) => setFilters((f) => ({ ...f, ...p }))
 
   const columns: ColumnDef<TqmSampleShipment>[] = [
-    { id: "shipmentNo", header: "No pengiriman", width: "w-[160px]", cell: (s) => <span className="font-mono font-medium">{s.shipmentNo || "-"}</span> },
+    { id: "shipmentNo", header: "No pengiriman", width: "w-[160px]", cell: (s) => <span className="font-mono font-medium">{shipmentNoOf(s) || "-"}</span> },
     {
       id: "requestNo", header: "Request", width: "w-[160px]",
       cell: (s) => <Link href={`/tqm/sample/requests/${s.requestId}`} className="font-mono underline-offset-2 hover:underline">{s.requestNo || `#${s.requestId}`}</Link>,
     },
     { id: "customer", header: "Customer", cell: (s) => s.customerName || "-" },
-    { id: "subject", header: "Subject", hideOnMobile: true, cell: (s) => s.subject || "-" },
+    { id: "subject", header: "Subject", hideOnMobile: true, cell: (s) => subjectLabel(s.subject) || "-" },
     { id: "status", header: "Status", width: "w-[120px]", cell: (s) => <StatusBadge status={shipmentStatusCode(s.status)} size="sm" /> },
-    { id: "courier", header: "Kurir", width: "w-[110px]", hideOnMobile: true, cell: (s) => s.courier || "-" },
+    { id: "courier", header: "Kurir", width: "w-[110px]", hideOnMobile: true, cell: (s) => courierLabel(s.courier) || "-" },
     { id: "despatchDate", header: "Tgl despatch", width: "w-[120px]", hideOnMobile: true, cell: (s) => s.despatchDate || "-" },
   ]
   const actions: RowAction<TqmSampleShipment>[] = [

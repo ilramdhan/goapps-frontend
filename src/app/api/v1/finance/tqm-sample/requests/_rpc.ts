@@ -4,6 +4,7 @@
 import { NextRequest, NextResponse } from "next/server"
 import { status as grpcStatus } from "@grpc/grpc-js"
 import { getTqmSampleRequestClient, createMetadataFromRequest, isGrpcError, handleGrpcError, grpcErrorToResponse } from "@/lib/grpc"
+import { withCamelAliases } from "@/lib/tqm/query-params"
 
 type Rpc = (req: unknown, md: unknown) => Promise<Record<string, unknown>>
 export type IdCtx = { params: Promise<Record<string, string | undefined>> }
@@ -28,7 +29,7 @@ export function handle(
       const requestId = ids.requestId ?? 0
       const client = (opts.client ?? getTqmSampleRequestClient)() as unknown as Record<string, Rpc>
       const r = await client[rpcName](
-        build({ body, requestId, ids, sp: new URL(request.url).searchParams }),
+        build({ body, requestId, ids, sp: withCamelAliases(new URL(request.url).searchParams) }),
         createMetadataFromRequest(request)
       )
       // The backend folds business errors into base (HTTP 200). Surface base.statusCode as the HTTP status so

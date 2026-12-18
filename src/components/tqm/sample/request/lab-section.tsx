@@ -68,6 +68,12 @@ export function LabSection({ request, onSampleCreated }: { request: TqmSampleReq
                 <Info label="POY (kg)" value={t.poyKg} />
                 <Info label="Qty bobbin" value={t.qtyBobbin ? String(t.qtyBobbin) : ""} />
               </dl>
+              {t.note && (
+                <div className="text-sm">
+                  <p className="text-xs text-muted-foreground">Catatan selesai trial</p>
+                  <p className="whitespace-pre-wrap break-words">{t.note}</p>
+                </div>
+              )}
               {code === "ACCEPTED" && acts.includes("save") ? (
                 <LabResultsEditor trial={t} onDirtyChange={(d) => setDirty(t.trialId, d)} />
               ) : (

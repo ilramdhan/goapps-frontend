@@ -17,7 +17,8 @@ import { usePermission } from "@/lib/hooks/use-permission"
 import { useAuth } from "@/providers/auth-provider"
 import { resultCode, trialStatusCode } from "@/types/finance/tqm-sample-lab"
 import { statusCode, typeCode, type TqmSampleRequest } from "@/types/finance/tqm-sample-request"
-import { shipmentStatusCode } from "@/types/finance/tqm-sample-shipment"
+import { useTqmSampleLookupLabel } from "@/hooks/finance/use-tqm-sample-master"
+import { shipmentNoOf, shipmentStatusCode } from "@/types/finance/tqm-sample-shipment"
 import { DespatchDialog } from "./despatch-dialog"
 import { LookupSelect } from "./lookup-select"
 import { adviceItemLabel, canSubmitSelection, colorVariantLabel, selectedIds, toggleItem } from "./ship-selection"
@@ -31,6 +32,8 @@ export function ShipmentSection({ request }: { request: TqmSampleRequest }) {
   const shipment = useTqmSampleShipmentByRequest(request.requestId)
   const trials = useTqmSampleLabTrialsByRequest(request.requestId, type === "COLOR" && hasPermission("finance.tqmsample.labtrial.view"))
   const create = useCreateShipment()
+  const subjectLabel = useTqmSampleLookupLabel("SEND_SUBJECT")
+  const courierLabel = useTqmSampleLookupLabel("COURIER")
   const [shipOpen, setShipOpen] = useState(false)
   const [despatchOpen, setDespatchOpen] = useState(false)
   const [subject, setSubject] = useState("")
@@ -89,19 +92,25 @@ export function ShipmentSection({ request }: { request: TqmSampleRequest }) {
         {s && (
           <>
             <div className="flex flex-wrap items-center gap-2">
-              <span className="font-mono text-sm font-medium">{s.shipmentNo || "Tanpa nomor (SAMPLE)"}</span>
+              <span className="font-mono text-sm font-medium">{shipmentNoOf(s)}</span>
               <StatusBadge status={shipmentStatusCode(s.status)} size="sm" />
             </div>
             <dl className="grid grid-cols-2 gap-2 text-sm md:grid-cols-4">
-              <Info label="Subject" value={s.subject} />
+              <Info label="Subject" value={subjectLabel(s.subject)} />
               <Info label="Penerima" value={s.recipientName} />
-              <Info label="Kurir" value={s.courier} />
+              <Info label="Kurir" value={courierLabel(s.courier)} />
               <Info label="Tanggal despatch" value={s.despatchDate} />
               <Info label="Berat kotor (kg)" value={s.grossWeightKg} />
               <Info label="Tarif per kg" value={s.ratePerKg ? `${s.currencyCode} ${s.ratePerKg}` : ""} />
               <Info label="Jumlah paket" value={s.packageCount ? String(s.packageCount) : ""} />
               <Info label="Alamat" value={s.shipAddress} />
             </dl>
+            {s.notes && (
+              <div className="text-sm">
+                <p className="text-xs text-muted-foreground">Catatan</p>
+                <p className="whitespace-pre-wrap break-words">{s.notes}</p>
+              </div>
+            )}
             <ul className="list-disc pl-5 text-sm">
               {s.items.map((it) => <li key={it.itemId}>{it.description || (it.variantId ? `Varian #${it.variantId}` : `Item #${it.adviceItemId}`)}</li>)}
             </ul>
