@@ -11,7 +11,9 @@ import {
   TooltipTrigger,
 } from "@/components/ui/tooltip"
 
+import { ProgressCell } from "@/components/ppc/plan-progress"
 import type { Demand } from "@/types/ppc/demand"
+import type { DemandProgress } from "@/types/ppc/plan-progress"
 import {
   DemandStatus,
   DEMAND_TYPE_LABELS,
@@ -22,6 +24,8 @@ import {
 interface DemandTableProps {
   data: Demand[]
   isLoading?: boolean
+  /** Progress from MLR actuals by demand id (PL009); omitted rows show no bar. */
+  progress?: Map<number, DemandProgress>
   onView: (demand: Demand) => void
   onEdit: (demand: Demand) => void
   onConfirm: (demand: Demand) => void
@@ -41,6 +45,7 @@ function fmtDate(value: string): string {
 export function DemandTable({
   data,
   isLoading,
+  progress,
   onView,
   onEdit,
   onConfirm,
@@ -121,6 +126,15 @@ export function DemandTable({
       header: "Qty Remaining",
       cellClassName: "tabular-nums",
       cell: (row) => fmtQty(row.qtyRemaining),
+    },
+    {
+      id: "progress",
+      header: "Progress",
+      hideOnMobile: true,
+      cell: (row) => {
+        const p = progress?.get(Number(row.demandId))
+        return p ? <ProgressCell qtyActual={p.qtyActual} qtyTarget={p.qtyTarget} status={p.status} /> : "-"
+      },
     },
     {
       id: "deadline",

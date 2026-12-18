@@ -68,3 +68,12 @@ export function qBoolOpt(sp: URLSearchParams, camel: string, snake?: string): bo
 
 export const page = (sp: URLSearchParams) => qInt(sp, "page", 1)
 export const pageSize = (sp: URLSearchParams) => qInt(sp, "pageSize", 10, "page_size")
+
+/** Read a list of integer ids from repeated or comma-separated search params. */
+export function qIntList(sp: URLSearchParams, camel: string, snake?: string): number[] {
+  const raw = [...sp.getAll(camel), ...(snake ? sp.getAll(snake) : [])]
+  return raw
+    .flatMap((v) => v.split(","))
+    .map((v) => Number(v.trim()))
+    .filter((n) => Number.isInteger(n) && n > 0)
+}

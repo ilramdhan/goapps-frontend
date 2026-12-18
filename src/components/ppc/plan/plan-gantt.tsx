@@ -24,9 +24,11 @@ import {
 } from "@/components/ui/sheet"
 import { EmptyState, StatusBadge } from "@/components/common"
 import { MachineGroupCombobox } from "@/components/ppc/comboboxes"
+import { ProgressCell, UnallocatedActualsPanel } from "@/components/ppc/plan-progress"
 
 import { useGanttView, useUpdatePlanItem } from "@/hooks/ppc/use-plan-item"
 import { useMachineGroups } from "@/hooks/ppc/use-masters"
+import { usePlanItemProgress } from "@/hooks/ppc/use-plan-progress"
 import type { GanttBar, GanttViewParams } from "@/types/ppc/plan-item"
 import {
   AREA_OPTIONS,
@@ -70,6 +72,8 @@ export function PlanGantt() {
 
   const { data: bars, isLoading, isError } = useGanttView(params)
   const updateMutation = useUpdatePlanItem()
+  const { data: progress } = usePlanItemProgress(selected ? [selected.planItemId] : [])
+  const selectedProgress = selected ? progress?.get(selected.planItemId) : undefined
 
   if (selected && selected.planItemId !== seededId) {
     setSeededId(selected.planItemId)
@@ -171,6 +175,8 @@ export function PlanGantt() {
           </div>
         </div>
 
+        <UnallocatedActualsPanel month={params.month} />
+
         {/* Chart / states */}
         {isLoading && (
           <div className="flex h-[400px] items-center justify-center">
@@ -224,6 +230,23 @@ export function PlanGantt() {
                 </Detail>
                 <Detail label="Changeover">{selected.isChangeover ? "Yes" : "No"}</Detail>
               </div>
+
+              {selectedProgress && !selected.isChangeover && (
+                <div className="space-y-2 border-t pt-4">
+                  <Label className="text-xs text-muted-foreground">Production progress (MLR)</Label>
+                  <ProgressCell
+                    qtyActual={selectedProgress.qtyActual}
+                    qtyTarget={selectedProgress.qtyTarget}
+                    status={selectedProgress.status}
+                  />
+                  {selectedProgress.runningMachineNo && (
+                    <p className="text-xs text-muted-foreground">
+                      Running on {selectedProgress.runningMachineNo}
+                      {selectedProgress.runningLotNo ? ` · lot ${selectedProgress.runningLotNo}` : ""}
+                    </p>
+                  )}
+                </div>
+              )}
 
               {/* Phase-1: drag rescheduling deferred — best-effort deadline edit. */}
               <div className="space-y-2 border-t pt-4">

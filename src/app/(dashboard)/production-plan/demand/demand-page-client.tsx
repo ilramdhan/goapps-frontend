@@ -28,6 +28,7 @@ import {
 } from "@/components/ppc/demand"
 
 import { useDemands } from "@/hooks/ppc/use-demand"
+import { useDemandProgress } from "@/hooks/ppc/use-plan-progress"
 import { useUrlState } from "@/lib/hooks"
 import type { Demand, ListDemandsParams } from "@/types/ppc/demand"
 import { DemandType, DemandStatus } from "@/types/ppc/common"
@@ -85,6 +86,8 @@ function DemandPageContent() {
   }, [filters, lockedType])
 
   const { data, isLoading, isError, error } = useDemands(queryParams)
+  const demandIds = useMemo(() => (data?.data ?? []).map((d) => Number(d.demandId)), [data])
+  const { data: demandProgress } = useDemandProgress(demandIds)
 
   const handleTabChange = (value: string) => {
     setFilters((prev) => ({
@@ -145,6 +148,7 @@ function DemandPageContent() {
         <DemandTable
           data={data?.data ?? []}
           isLoading={isLoading}
+          progress={demandProgress}
           onView={handleView}
           onEdit={handleEdit}
           onConfirm={handleConfirm}
