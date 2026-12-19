@@ -9,7 +9,7 @@ process.env.NEXT_PUBLIC_API_URL = "http://localhost:3000"
 
 // Establish API mocking before all tests
 beforeAll(() => {
-  server.listen({ onUnhandledRequest: "warn" })  // Changed to warn for debugging
+  server.listen({ onUnhandledFrame: "warn" })
 })
 
 // Reset handlers after each test for isolation
