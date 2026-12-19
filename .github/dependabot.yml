@@ -23,6 +23,10 @@ updates:
     groups:
       npm-minor-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # Types track the node runtime major (node 24 LTS); bump together with the Docker base.
+      - dependency-name: "@types/node"
+        update-types: ["version-update:semver-major"]
 
   - package-ecosystem: docker
     directory: /
@@ -35,3 +39,7 @@ updates:
     groups:
       docker-minor-patch:
         update-types: ["minor", "patch"]
+    ignore:
+      # Stay on node LTS; move to the next LTS major deliberately, not via odd (Current) releases.
+      - dependency-name: "node"
+        update-types: ["version-update:semver-major"]
