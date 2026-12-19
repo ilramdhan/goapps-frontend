@@ -1,8 +1,8 @@
 import { render, screen, fireEvent, waitFor } from "@testing-library/react"
-import { describe, it, expect, vi, beforeEach } from "vitest"
+import { describe, it, expect, vi, beforeEach, afterEach } from "vitest"
 
-const { std, cov } = vi.hoisted(() => ({ std: vi.fn(), cov: vi.fn() }))
-vi.mock("@/lib/hooks/use-permission", () => ({ usePermission: () => ({ hasPermission: () => false }) }))
+const { std, cov, ackMutate, perm } = vi.hoisted(() => ({ std: vi.fn(), cov: vi.fn(), ackMutate: vi.fn(), perm: { allow: false } }))
+vi.mock("@/lib/hooks/use-permission", () => ({ usePermission: () => ({ hasPermission: () => perm.allow }) }))
 vi.mock("@/hooks/finance/use-erp-integration", () => {
   const mutation = () => ({ mutate: vi.fn(), isPending: false })
   return {
@@ -13,6 +13,7 @@ vi.mock("@/hooks/finance/use-erp-integration", () => {
     useCreateErpProductFromDemand: mutation,
     useExportErpManualSample: mutation,
     useErpCurrencySanity: () => ({ data: undefined }),
+    useAckErpWarnings: () => ({ mutate: ackMutate, isPending: false }),
   }
 })
 vi.mock("@/components/finance/erp-integration/detail/erp-currency-sanity-card", () => ({ ErpCurrencySanityCard: () => null }))
@@ -104,5 +105,34 @@ describe("OverviewTab", () => {
     expect(container.textContent).not.toContain("{")
     fireEvent.click(screen.getByRole("button", { name: /3 issue/ }))
     expect(screen.getByText("V-09 c")).toBeInTheDocument()
+  })
+})
+
+describe("OverviewTab ack warnings", () => {
+  const validate = { rows: 3, errors: 0, warnings: 100, needs_ack: true, acked: false, warning_set_hash: "h1", issues: [] }
+  const batch = (v: object, mode = "LIVE") => ({ batchId: 5, period: "202611", mode, summaryJson: JSON.stringify({ validate: v }) }) as ErpBatch
+  beforeEach(() => {
+    ackMutate.mockReset()
+    perm.allow = true
+  })
+  afterEach(() => {
+    perm.allow = false
+  })
+  it("acks with the validate warning_set_hash after confirm", async () => {
+    render(<OverviewTab batch={batch(validate)} />)
+    fireEvent.click(screen.getByRole("button", { name: /Acknowledge 100 warning/ }))
+    fireEvent.click(await screen.findByRole("button", { name: "Acknowledge" }))
+    expect(ackMutate).toHaveBeenCalledWith({ batchId: 5, body: { warningSetHash: "h1" } }, expect.anything())
+  })
+  it("hides the button when acked, not needed, SHADOW or no permission", () => {
+    const { rerender } = render(<OverviewTab batch={batch({ ...validate, acked: true })} />)
+    expect(screen.queryByRole("button", { name: /Acknowledge 100/ })).toBeNull()
+    rerender(<OverviewTab batch={batch({ ...validate, needs_ack: false })} />)
+    expect(screen.queryByRole("button", { name: /Acknowledge 100/ })).toBeNull()
+    rerender(<OverviewTab batch={batch(validate, "SHADOW")} />)
+    expect(screen.queryByRole("button", { name: /Acknowledge 100/ })).toBeNull()
+    perm.allow = false
+    rerender(<OverviewTab batch={batch(validate)} />)
+    expect(screen.queryByRole("button", { name: /Acknowledge 100/ })).toBeNull()
   })
 })

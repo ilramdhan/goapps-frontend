@@ -5,7 +5,8 @@ import { useState } from "react"
 import { Badge } from "@/components/ui/badge"
 import { Button } from "@/components/ui/button"
 import { Card } from "@/components/ui/card"
-import { useExportErpManualSample } from "@/hooks/finance/use-erp-integration"
+import { ConfirmDialog } from "@/components/shared/confirm-dialog/confirm-dialog"
+import { useAckErpWarnings, useExportErpManualSample } from "@/hooks/finance/use-erp-integration"
 import { usePermission } from "@/lib/hooks/use-permission"
 import type { ErpBatch } from "@/types/finance/erp-integration"
 
@@ -141,7 +142,34 @@ function DeriveSection({ d }: { d: Obj }) {
   )
 }
 
-function ValidateSection({ d }: { d: Obj }) {
+/** Ack button: shown while the latest validate run needs an ack for its exact warning set. */
+function AckWarnings({ batch, d }: { batch: ErpBatch; d: Obj }) {
+  const { hasPermission } = usePermission()
+  const ack = useAckErpWarnings()
+  const [open, setOpen] = useState(false)
+  const hash = typeof d.warning_set_hash === "string" ? d.warning_set_hash : ""
+  if (batch.mode === "SHADOW" || d.needs_ack !== true || d.acked === true || !hash) return null
+  if (!hasPermission("finance.cost.erpintegration.approve")) return null
+  return (
+    <>
+      <Button size="sm" onClick={() => setOpen(true)} disabled={ack.isPending}>
+        Acknowledge {fmtValue("warnings", d.warnings)} warning(s)
+      </Button>
+      <ConfirmDialog
+        open={open}
+        onOpenChange={setOpen}
+        title="Acknowledge warnings"
+        description={`You accept the ${fmtValue("warnings", d.warnings)} warning(s) of this validation run. With 0 errors the batch moves to VALIDATED and can be pushed.`}
+        variant="warning"
+        confirmText="Acknowledge"
+        isLoading={ack.isPending}
+        onConfirm={() => ack.mutate({ batchId: batch.batchId, body: { warningSetHash: hash } }, { onSettled: () => setOpen(false) })}
+      />
+    </>
+  )
+}
+
+function ValidateSection({ batch, d }: { batch: ErpBatch; d: Obj }) {
   const [open, setOpen] = useState(false)
   const issues = Array.isArray(d.issues) ? d.issues.map(String) : []
   const groups = new Map<string, number>()
@@ -157,6 +185,7 @@ function ValidateSection({ d }: { d: Obj }) {
         <Kpi label="Infos" value={fmtValue("infos", d.infos)} />
         <Kpi label="Acknowledged" value={fmtValue("acked", d.acked)} />
       </div>
+      <AckWarnings batch={batch} d={d} />
       {issues.length > 0 && (
         <div className="space-y-2">
           <div className="flex flex-wrap items-center gap-2">
@@ -197,7 +226,7 @@ export function OverviewTab({ batch }: { batch: ErpBatch }) {
           {entries.map(([k, v]) => {
             if (k === "coverage" && isObj(v)) return <CoverageSection key={k} d={v} />
             if (k === "derive" && isObj(v)) return <DeriveSection key={k} d={v} />
-            if (k === "validate" && isObj(v)) return <ValidateSection key={k} d={v} />
+            if (k === "validate" && isObj(v)) return <ValidateSection key={k} batch={batch} d={v} />
             return (
               <Section key={k} title={humanize(k)} runAt={isObj(v) ? v.run_at : undefined}>
                 {isObj(v) ? <KeyValues data={v} /> : <KeyValues data={{ [k]: v }} />}
