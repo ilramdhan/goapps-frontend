@@ -27,6 +27,8 @@ export enum EventType {
   EVENT_TYPE_DELETE = 10,
   EVENT_TYPE_EXPORT = 11,
   EVENT_TYPE_IMPORT = 12,
+  EVENT_TYPE_EMAIL_VERIFIED = 13,
+  EVENT_TYPE_EMAIL_VERIFICATION_SENT = 14,
   UNRECOGNIZED = -1,
 }
 
@@ -71,6 +73,12 @@ export function eventTypeFromJSON(object: any): EventType {
     case 12:
     case "EVENT_TYPE_IMPORT":
       return EventType.EVENT_TYPE_IMPORT;
+    case 13:
+    case "EVENT_TYPE_EMAIL_VERIFIED":
+      return EventType.EVENT_TYPE_EMAIL_VERIFIED;
+    case 14:
+    case "EVENT_TYPE_EMAIL_VERIFICATION_SENT":
+      return EventType.EVENT_TYPE_EMAIL_VERIFICATION_SENT;
     case -1:
     case "UNRECOGNIZED":
     default:
@@ -106,6 +114,10 @@ export function eventTypeToJSON(object: EventType): string {
       return "EVENT_TYPE_EXPORT";
     case EventType.EVENT_TYPE_IMPORT:
       return "EVENT_TYPE_IMPORT";
+    case EventType.EVENT_TYPE_EMAIL_VERIFIED:
+      return "EVENT_TYPE_EMAIL_VERIFIED";
+    case EventType.EVENT_TYPE_EMAIL_VERIFICATION_SENT:
+      return "EVENT_TYPE_EMAIL_VERIFICATION_SENT";
     case EventType.UNRECOGNIZED:
     default:
       return "UNRECOGNIZED";

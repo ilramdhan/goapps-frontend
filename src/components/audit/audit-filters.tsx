@@ -39,6 +39,8 @@ const EVENT_TYPE_OPTIONS = [
     { value: "10", label: "Delete" },
     { value: "11", label: "Export" },
     { value: "12", label: "Import" },
+    { value: "13", label: "Email Verified" },
+    { value: "14", label: "Email Verification Sent" },
 ]
 
 export function AuditFilters({ filters, onFilterChange }: AuditFiltersProps) {
