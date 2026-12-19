@@ -47,7 +47,7 @@ describe("ShadeCombobox", () => {
     const list = screen.getByRole("listbox")
     fireEvent.click(within(list).getByText("Ocean Blue"))
 
-    expect(onSelect).toHaveBeenCalledWith("BLU02", "Ocean Blue")
+    expect(onSelect).toHaveBeenCalledWith("BLU02", "Ocean Blue", 2)
   })
 
   it("keeps showing a legacy code/name pair that has no match in the master list", () => {

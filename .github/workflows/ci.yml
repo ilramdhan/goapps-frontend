@@ -40,6 +40,9 @@ jobs:
         if: github.event_name != 'push'
         run: npx tsc --noEmit
       
+      - name: Unit tests
+        run: npm run test:run
+
       - name: Build
         run: npm run build
       
