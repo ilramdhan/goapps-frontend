@@ -10,7 +10,7 @@ const nextConfig: NextConfig = {
   },
 
   // Prevent webpack/turbopack from bundling native Node.js modules
-  serverExternalPackages: ["@grpc/grpc-js", "@grpc/proto-loader"],
+  serverExternalPackages: ["@grpc/grpc-js", "@grpc/proto-loader", "exceljs"],
 
   // Image optimization settings
   images: {
