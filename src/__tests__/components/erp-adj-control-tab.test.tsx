@@ -31,7 +31,7 @@ describe("AdjControlTab", () => {
     expect(screen.getByTestId("adj-control-totals")).toHaveTextContent("NOT_COVERED")
     expect(screen.getAllByText("NOT_COVERED").length).toBeGreaterThan(1) // card + badge
     expect(screen.getByText("POSTED", { selector: "[data-slot=badge]" })).toBeInTheDocument()
-    expect(screen.getByText("1,23456".replace(",", ","))).toBeInTheDocument()
+    expect(screen.getByText("1,23456")).toBeInTheDocument()
     expect(screen.getByText("Export XLSX")).toBeInTheDocument()
     expect(screen.getByText(/Validasi sebelum menjalankan VALUATE/)).toBeInTheDocument()
   })
