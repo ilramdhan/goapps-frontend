@@ -9,6 +9,10 @@ on:
 permissions:
   contents: read
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 env:
   NODE_VERSION: '24'
 
@@ -29,9 +33,11 @@ jobs:
         run: npm ci
       
       - name: Lint
+        if: github.event_name != 'push'
         run: npm run lint
       
       - name: Type check
+        if: github.event_name != 'push'
         run: npx tsc --noEmit
       
       - name: Build
@@ -84,30 +90,3 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
-
-  deploy-staging:
-    name: Deploy to Staging
-    runs-on: ubuntu-latest  # echo-only; self-hosted kept free for kubectl jobs
-    needs: docker
-    environment:
-      name: staging
-      url: https://staging-goapps.mutugading.com
-    steps:
-      - name: Notify ArgoCD
-        run: |
-          echo "Frontend staging deployment triggered"
-          echo "Image: ghcr.io/mutugading/goapps-frontend:${{ github.sha }}"
-
-  deploy-production:
-    name: Deploy to Production
-    runs-on: ubuntu-latest  # echo-only; self-hosted kept free for kubectl jobs
-    needs: deploy-staging
-    environment:
-      name: production
-      url: https://goapps.mutugading.com
-    steps:
-      - name: Deploy via ArgoCD
-        run: |
-          echo "Frontend production deployment triggered"
-          echo "Image: ghcr.io/mutugading/goapps-frontend:${{ github.sha }}"
-
