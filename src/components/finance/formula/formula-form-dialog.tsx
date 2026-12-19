@@ -216,7 +216,6 @@ export function FormulaFormDialog({
     ...(rateParamData?.data || []),
   ].sort((a, b) => (a.paramCode || "").localeCompare(b.paramCode || "")), [calculatedParamData, rateParamData])
 
-  const calculatedParams = useMemo(() => calculatedParamData?.data || [], [calculatedParamData])
   // Input picker = INPUT + RATE + CALCULATED + MASTER_LOOKUP. A CALCULATED param IS a valid
   // input to a *downstream* formula (formula chaining) — this is what enables
   // multi-level calc engines (e.g. COST_CONVERSION uses COST_ELEC + COST_LABOR_FULL).

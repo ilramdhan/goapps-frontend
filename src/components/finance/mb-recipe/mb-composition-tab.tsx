@@ -32,7 +32,7 @@ export function MbCompositionTab({ mbhId, entryStatus }: Props) {
   const [editTarget, setEditTarget] = useState<MbComposition | null>(null)
   const [deleteTarget, setDeleteTarget] = useState<MbComposition | null>(null)
 
-  const items = data ?? []
+  const items = useMemo(() => data ?? [], [data])
   const { hasPermission } = usePermissionContext()
   // Composition writes map to finance.mb.head.update (auth_interceptor.go MbCompositionService),
   // so read-only roles (approver/validator) get the table without the edit controls.

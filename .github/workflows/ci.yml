@@ -34,7 +34,7 @@ jobs:
       
       - name: Lint
         if: github.event_name != 'push'
-        run: npm run lint
+        run: npm run lint -- --max-warnings=0
       
       - name: Type check
         if: github.event_name != 'push'

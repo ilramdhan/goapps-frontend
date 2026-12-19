@@ -22,6 +22,7 @@ export function showChatNotification(
   })
   notification.onclick = () => {
     window.focus()
+    // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- no router in a Notification callback
     window.location.href = "/chat"
     notification.close()
   }

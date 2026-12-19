@@ -4,7 +4,7 @@
 
 import { NextResponse } from "next/server"
 import type { NextRequest } from "next/server"
-import { AUTH_COOKIES, AUTH_ROUTES, PUBLIC_ROUTES } from "@/lib/auth/config"
+import { AUTH_COOKIES, PUBLIC_ROUTES } from "@/lib/auth/config"
 
 // Default export is required for Next.js 16 proxy
 export default function proxy(request: NextRequest) {

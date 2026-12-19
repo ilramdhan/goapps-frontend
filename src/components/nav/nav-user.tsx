@@ -54,6 +54,7 @@ export function NavUser({ user }: NavUserProps) {
 
     const handleLogout = async () => {
         await logout()
+        // eslint-disable-next-line @next/next/no-location-assign-relative-destination -- full reload after logout clears client state
         window.location.href = "/login"
     }
 
