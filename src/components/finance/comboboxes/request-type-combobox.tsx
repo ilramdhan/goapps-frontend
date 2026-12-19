@@ -22,7 +22,7 @@ interface Props {
 export function RequestTypeCombobox({ value, onChange, placeholder = "Select request type…", disabled, className }: Props) {
   const [open, setOpen] = useState(false)
   const { data, isLoading } = useCostRequestTypes()
-  const items = data ?? []
+  const items = useMemo(() => data ?? [], [data])
   const selected = useMemo(() => items.find((t) => t.typeId === value), [items, value])
 
   return (

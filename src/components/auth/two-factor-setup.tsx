@@ -201,6 +201,7 @@ export function TwoFactorSetup({ open, onOpenChange, onSuccess }: TwoFactorSetup
                         <div className="space-y-4 py-4">
                             {/* QR Code */}
                             <div className="flex justify-center p-4 bg-white rounded-lg">
+                                {/* eslint-disable-next-line @next/next/no-img-element -- setup QR is a runtime data/remote URL; next/image unsuitable */}
                                 <img
                                     src={setupData.qrCodeUrl}
                                     alt="2FA QR Code"

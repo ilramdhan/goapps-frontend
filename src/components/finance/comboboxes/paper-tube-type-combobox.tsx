@@ -21,7 +21,7 @@ interface Props {
 export function PaperTubeTypeCombobox({ value, onChange, placeholder = "Select paper tube…", disabled, className }: Props) {
   const [open, setOpen] = useState(false)
   const { data, isLoading } = useCostPaperTubeTypes()
-  const items = data ?? []
+  const items = useMemo(() => data ?? [], [data])
   const selected = useMemo(() => items.find((t) => t.paperTubeTypeId === value), [items, value])
 
   return (

@@ -104,7 +104,6 @@ export function useBreadcrumbOverride(label: string | null) {
             ctx.setTailLabel(null)
         }
         // We intentionally re-run when label changes
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [label])
     return setTailLabel
 }
@@ -131,7 +130,6 @@ export function useBreadcrumbTrail(items: BreadcrumbItemType[] | null) {
         return () => {
             ctx.setItems(null)
         }
-        // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [key])
 }
 

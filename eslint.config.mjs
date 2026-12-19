@@ -5,6 +5,20 @@ import nextTs from "eslint-config-next/typescript";
 const eslintConfig = defineConfig([
   ...nextVitals,
   ...nextTs,
+  {
+    // react-hook-form watch() / TanStack Table are intentional; the Compiler just skips memoizing those
+    // components (no runtime effect), so the advisory is noise.
+    rules: { "react-hooks/incompatible-library": "off" },
+  },
+  {
+    // `_`-prefixed names are intentionally unused (interface-conforming args, destructure-to-omit).
+    rules: {
+      "@typescript-eslint/no-unused-vars": [
+        "warn",
+        { argsIgnorePattern: "^_", varsIgnorePattern: "^_", destructuredArrayIgnorePattern: "^_", caughtErrorsIgnorePattern: "^_" },
+      ],
+    },
+  },
   // Override default ignores of eslint-config-next.
   globalIgnores([
     // Default ignores of eslint-config-next:

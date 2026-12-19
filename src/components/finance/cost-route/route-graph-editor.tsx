@@ -127,7 +127,7 @@ export function RouteGraphEditor({ headId }: Props) {
 
   const graph = working ?? persisted ?? null
   const head = graph?.head ?? null
-  const seqs = graph?.seqs ?? []
+  const seqs = useMemo(() => graph?.seqs ?? [], [graph])
   const locked = head?.routingStatus === "LOCKED"
   const complete = head?.routingStatus === "COMPLETE"
   // Any status past DRAFT (COMPLETE or LOCKED) is "settled enough" to show the
@@ -268,7 +268,7 @@ export function RouteGraphEditor({ headId }: Props) {
   // ---------- rm actions ----------
   // Callers may omit `uid` — a fresh client uid is always stamped here so the
   // new RM is immediately clickable/editable and delete targets exactly one.
-  const addRm = (seqIdx: number, rm: Omit<CostRouteRm, "uid"> & { uid?: string }) => {
+  const addRm = useCallback((seqIdx: number, rm: Omit<CostRouteRm, "uid"> & { uid?: string }) => {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
@@ -288,7 +288,7 @@ export function RouteGraphEditor({ headId }: Props) {
       return { ...base, seqs: updatedSeqs }
     })
     setDirty(true)
-  }
+  }, [persisted])
 
   const setHeadNotes = (notes: string) => {
     setWorking((prev) => {
