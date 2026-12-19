@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react"
 import { Skeleton } from "@/components/ui/skeleton"
 import { Alert, AlertDescription } from "@/components/ui/alert"
-import { AlertCircle, Monitor, Globe, LogIn, LogOut, Key, Shield } from "lucide-react"
+import { AlertCircle, Monitor, Globe, LogIn, LogOut, Key, Shield, Mail } from "lucide-react"
 import { formatDistanceToNow } from "date-fns"
 
 interface AuditLog {
@@ -28,9 +28,12 @@ const EVENT_TYPES: Record<number, { label: string; icon: React.ElementType; colo
     1: { label: "Login", icon: LogIn, color: "text-green-600" },
     2: { label: "Logout", icon: LogOut, color: "text-gray-600" },
     3: { label: "Failed Login", icon: LogIn, color: "text-red-600" },
-    4: { label: "Password Changed", icon: Key, color: "text-blue-600" },
-    5: { label: "2FA Enabled", icon: Shield, color: "text-green-600" },
-    6: { label: "2FA Disabled", icon: Shield, color: "text-amber-600" },
+    4: { label: "Password Reset", icon: Key, color: "text-blue-600" },
+    5: { label: "Password Changed", icon: Key, color: "text-blue-600" },
+    6: { label: "2FA Enabled", icon: Shield, color: "text-green-600" },
+    7: { label: "2FA Disabled", icon: Shield, color: "text-amber-600" },
+    13: { label: "Email Verified", icon: Mail, color: "text-green-600" },
+    14: { label: "Verification Email Sent", icon: Mail, color: "text-gray-600" },
 }
 
 interface ActivityLogInlineProps {

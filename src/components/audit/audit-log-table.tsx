@@ -28,6 +28,8 @@ const EVENT_TYPES: Record<number, { label: string; color: string }> = {
     10: { label: "Delete", color: "destructive" },
     11: { label: "Export", color: "outline" },
     12: { label: "Import", color: "outline" },
+    13: { label: "Email Verified", color: "default" },
+    14: { label: "Email Verification Sent", color: "outline" },
 }
 
 interface AuditLog {
