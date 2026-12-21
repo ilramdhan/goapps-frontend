@@ -1,0 +1,269 @@
+{
+ "revision_id": "1",
+ "kyp_id": "1",
+ "kyp_name": "HELIOS-2",
+ "rev_no": 0,
+ "status": "KYP_REVISION_STATUS_DRAFT",
+ "header": {
+  "classification_code": "DOPEDYED",
+  "classification_name": "Dopedyed",
+  "development_date": "2026-11-02",
+  "product_description": "TTM 5400 HELIOS-2",
+  "product_desc_display": "",
+  "sr_no": "",
+  "customer_code": "",
+  "customer_name": ""
+ },
+ "materials": [
+  {
+   "material_id": "7",
+   "ref_key": "POY1",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 72,
+   "luster": "DSD- ALIMA GY 7347-03",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "",
+   "item_code": "A1F2AC9",
+   "sort_order": 1,
+   "material_display_name": "BASE POY 500/72 DSD- ALIMA GY 7347-03",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": []
+  },
+  {
+   "material_id": "8",
+   "ref_key": "POY2",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 72,
+   "luster": "DSD-GUNMETAL GY 7467-01",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "",
+   "item_code": "A1F2R22",
+   "sort_order": 2,
+   "material_display_name": "BASE POY 500/72 DSD-GUNMETAL GY 7467-01",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": []
+  },
+  {
+   "material_id": "9",
+   "ref_key": "POY3",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 72,
+   "luster": "DSD-JET BLACK Z114S",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "",
+   "item_code": "78K4U01",
+   "sort_order": 3,
+   "material_display_name": "BASE POY 500/72 DSD-JET BLACK Z114S",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": []
+  },
+  {
+   "material_id": "10",
+   "ref_key": "ATY1",
+   "group_no": 1,
+   "material_type_code": "ATY",
+   "material_type_name": "ATY",
+   "suitable_line": "",
+   "denier": 1800,
+   "filament": 432,
+   "luster": "ALIMA GY + GUNMETAL GY",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "SR 326",
+   "item_code": "",
+   "sort_order": 4,
+   "material_display_name": "ATY 1800/432 ALIMA GY + GUNMETAL GY",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": [
+    {
+     "source_ref": "POY1",
+     "ends": 3,
+     "sort_order": 1
+    },
+    {
+     "source_ref": "POY2",
+     "ends": 3,
+     "sort_order": 2
+    }
+   ]
+  },
+  {
+   "material_id": "11",
+   "ref_key": "ATY2",
+   "group_no": 1,
+   "material_type_code": "ATY",
+   "material_type_name": "ATY",
+   "suitable_line": "",
+   "denier": 1800,
+   "filament": 432,
+   "luster": "GUNMETAL GY + JET BLACK",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "SR 327",
+   "item_code": "",
+   "sort_order": 5,
+   "material_display_name": "ATY 1800/432 GUNMETAL GY + JET BLACK",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": [
+    {
+     "source_ref": "POY2",
+     "ends": 3,
+     "sort_order": 1
+    },
+    {
+     "source_ref": "POY3",
+     "ends": 3,
+     "sort_order": 2
+    }
+   ]
+  },
+  {
+   "material_id": "12",
+   "ref_key": "ATY3",
+   "group_no": 1,
+   "material_type_code": "ATY",
+   "material_type_name": "ATY",
+   "suitable_line": "",
+   "denier": 1800,
+   "filament": 432,
+   "luster": "JET BLACK + ALIMA GY",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "SR 328",
+   "item_code": "",
+   "sort_order": 6,
+   "material_display_name": "ATY 1800/432 JET BLACK + ALIMA GY",
+   "position_x": 0,
+   "position_y": 0,
+   "sources": [
+    {
+     "source_ref": "POY3",
+     "ends": 3,
+     "sort_order": 1
+    },
+    {
+     "source_ref": "POY1",
+     "ends": 3,
+     "sort_order": 2
+    }
+   ]
+  }
+ ],
+ "steps": [
+  {
+   "step_id": "7",
+   "label": "B",
+   "process_type_code": "CABLING",
+   "process_type_name": "Cabling",
+   "sort_order": 1,
+   "output_text": "TCY 3600/864-210",
+   "tpm": "210",
+   "twist_direction": "KYP_TWIST_DIRECTION_S",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "ATY1",
+     "position": "KYP_INPUT_POSITION_TOP",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "ATY2",
+     "position": "KYP_INPUT_POSITION_BOTTOM",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "8",
+   "label": "C",
+   "process_type_code": "CABLING",
+   "process_type_name": "Cabling",
+   "sort_order": 2,
+   "output_text": "TCY 5400/1296-210",
+   "tpm": "210",
+   "twist_direction": "KYP_TWIST_DIRECTION_S",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "ATY3",
+     "position": "KYP_INPUT_POSITION_TOP",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "B",
+     "position": "KYP_INPUT_POSITION_BOTTOM",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "9",
+   "label": "D",
+   "process_type_code": "SUPERBA_HEATSET",
+   "process_type_name": "Superba Heatset",
+   "sort_order": 3,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Mesin: TVP-3 (belum ada di master mesin)",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "C",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "packing": {
+  "final_description": "",
+  "packing_weight_kg": "2",
+  "position_x": 0,
+  "position_y": 0
+ },
+ "notes": "HELIOS-2 version KD-11: ATY is a material made from POY (X3 each); the processes start at cabling.",
+ "released_at": "",
+ "released_by": ""
+}

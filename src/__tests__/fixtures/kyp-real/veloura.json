@@ -1,0 +1,329 @@
+{
+ "revision_id": "10",
+ "kyp_id": "11",
+ "kyp_name": "VELOURA",
+ "rev_no": 0,
+ "status": "KYP_REVISION_STATUS_DRAFT",
+ "header": {
+  "classification_code": "HANK_SPACEDYED",
+  "classification_name": "Hank Spacedyed",
+  "development_date": "2026-09-04",
+  "product_description": "PTH 2400 VELOURA",
+  "product_desc_display": "",
+  "sr_no": "",
+  "customer_code": "",
+  "customer_name": "INTESA"
+ },
+ "materials": [
+  {
+   "material_id": "25",
+   "ref_key": "POY1",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 96,
+   "luster": "SD",
+   "shade_name": "",
+   "cross_section": "RND",
+   "trial_code": "",
+   "item_code": "",
+   "sort_order": 1,
+   "material_display_name": "BASE POY 500/96 SD",
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "steps": [
+  {
+   "step_id": "90",
+   "label": "A1",
+   "process_type_code": "DTY",
+   "process_type_name": "DTY (Texturing)",
+   "sort_order": 1,
+   "output_text": "DTY 300/96/4 SD DH NI 2Z2S",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Denier 300/4, filament 96/4. Shade name SD, cross section RND. Kode item 1P15X0129",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "POY1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "91",
+   "label": "B",
+   "process_type_code": "AUTOCLAVE",
+   "process_type_name": "Autoclave",
+   "sort_order": 2,
+   "output_text": "HEATSET BOBBIN 95/45",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Hasil = DTY 300/96/4 SD ACDH NI",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "92",
+   "label": "C",
+   "process_type_code": "PLY",
+   "process_type_name": "Ply",
+   "sort_order": 3,
+   "output_text": "PTY 2400/768 HIM",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "DTY 300/96/4 SD ACDH NI X1 + DTY 300/96/4 SD DH NI X1. MAKE HIM",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "B",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "93",
+   "label": "D",
+   "process_type_code": "HANK_WINDER",
+   "process_type_name": "Hank Winder",
+   "sort_order": 4,
+   "output_text": "PTY 2400/768 HIM",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "@1KG/HANK",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "C",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "WINDER SPEED MAX",
+     "value": "250",
+     "unit": "MPM",
+     "sort_order": 1
+    },
+    {
+     "label": "BERAT PER HANK",
+     "value": "1",
+     "unit": "KG",
+     "sort_order": 2
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "94",
+   "label": "E",
+   "process_type_code": "SPACE_DYEING",
+   "process_type_name": "Space Dyeing",
+   "sort_order": 5,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WEAVETEX HANK SPACEDYING. PRINTING",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "D",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "95",
+   "label": "F",
+   "process_type_code": "COLOR_FIXING",
+   "process_type_name": "Color Fixing",
+   "sort_order": 6,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "BLUEMOON",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "E",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "TEMP",
+     "value": "125",
+     "unit": "°C",
+     "sort_order": 1
+    },
+    {
+     "label": "CYCLE TIME",
+     "value": "45",
+     "unit": "MINUTE",
+     "sort_order": 2
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "96",
+   "label": "G",
+   "process_type_code": "WASHING_SOFTENING",
+   "process_type_name": "Washing + Softening",
+   "sort_order": 7,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WASHING + SOFTENING",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "F",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "97",
+   "label": "H",
+   "process_type_code": "HIDRO_EXTRACT",
+   "process_type_name": "Hidro Extract",
+   "sort_order": 8,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WITH JAITEX HIDRO EXTRACTION",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "G",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "98",
+   "label": "I",
+   "process_type_code": "DRYING",
+   "process_type_name": "Drying",
+   "sort_order": 9,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WITH JAITEX HANK DRYER",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "H",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "99",
+   "label": "J",
+   "process_type_code": "HANK_TO_CONE",
+   "process_type_name": "Hank to Cone",
+   "sort_order": 10,
+   "output_text": "PTY 2400/768 HIM",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "I",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "AMX SPEED",
+     "value": "250",
+     "unit": "MPM",
+     "sort_order": 1
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "packing": {
+  "final_description": "",
+  "packing_weight_kg": "2",
+  "position_x": 0,
+  "position_y": 0
+ },
+ "notes": "Klasifikasi di PDF: HANK SPACEDYED, kolom CUSTOMER REF. berisi TYF.",
+ "released_at": "",
+ "released_by": ""
+}

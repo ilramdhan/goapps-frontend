@@ -34,6 +34,8 @@ import {
   BiUploadServiceDefinition,
 } from "@/types/generated/finance/v1/bi"
 import { UOMCategoryServiceDefinition } from "@/types/generated/finance/v1/uom_category"
+import { KypMasterServiceDefinition } from "@/types/generated/finance/v1/kyp_master"
+import { KypServiceDefinition } from "@/types/generated/finance/v1/kyp"
 import { RMCategoryServiceDefinition } from "@/types/generated/finance/v1/rm_category"
 import { SpinFixedCostServiceDefinition } from "@/types/generated/finance/v1/spin_fixed_cost"
 import { ParameterServiceDefinition } from "@/types/generated/finance/v1/parameter"
@@ -301,6 +303,18 @@ export function getBiUploadClient() {
 export function getUomCategoryClient() {
   return getOrCreate("uomCategory", () =>
     createServiceClient(UOMCategoryServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getKypMasterClient() {
+  return getOrCreate("kypMaster", () =>
+    createServiceClient(KypMasterServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
+  )
+}
+
+export function getKypClient() {
+  return getOrCreate("kyp", () =>
+    createServiceClient(KypServiceDefinition, SERVICE_ADDRESSES.finance, insecure, CHANNEL_OPTIONS)
   )
 }
 

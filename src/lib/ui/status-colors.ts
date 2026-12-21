@@ -13,6 +13,7 @@ export type StatusType =
   | "ppcDemand"
   | "ppcPlan"
   | "ppcWo"
+  | "kyp"
   | "generic";
 
 // Base shadcn badge variants + two semantic extensions (success, warning) that
@@ -144,6 +145,12 @@ export const statusRegistry: Record<StatusType, Record<string, StatusDisplay>> =
     CLOSED: { variant: "outline", label: "Closed" },
     REJECTED: { variant: "destructive", label: "Rejected" },
     CANCELLED: { variant: "outline", label: "Cancelled" },
+  },
+  // KYP revision lifecycle (KD-03).
+  kyp: {
+    DRAFT: { variant: "secondary", label: "Draft" },
+    RELEASED: { variant: "success", label: "Released" },
+    SUPERSEDED: { variant: "outline", label: "Superseded" },
   },
   // ⭐ DITAMBAHKAN 2026-08-31 (P7-T2) — MB Spin's LDR tri-state (mbs_ldr_type),
   // used by StatusBadge in mb-spin-form-dialog.tsx's "Status LDR" badge. Kept

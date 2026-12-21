@@ -29,6 +29,8 @@ export {
   getBiJobClient,
   getBiUploadClient,
   getUomCategoryClient,
+  getKypMasterClient,
+  getKypClient,
   getRmCategoryClient,
   getSpinFixedCostClient,
   getParameterClient,

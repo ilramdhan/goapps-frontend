@@ -1,0 +1,337 @@
+{
+ "revision_id": "9",
+ "kyp_id": "10",
+ "kyp_name": "STAGE",
+ "rev_no": 0,
+ "status": "KYP_REVISION_STATUS_DRAFT",
+ "header": {
+  "classification_code": "MELANGE_DOPEDYED",
+  "classification_name": "Melange Dopedyed",
+  "development_date": "2026-09-17",
+  "product_description": "TCM 1800 STAGE",
+  "product_desc_display": "",
+  "sr_no": "",
+  "customer_code": "",
+  "customer_name": "BROTHER"
+ },
+ "materials": [
+  {
+   "material_id": "23",
+   "ref_key": "POY1",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 96,
+   "luster": "DBR-GORDIN BN BR 6358-01",
+   "shade_name": "",
+   "cross_section": "TBL",
+   "trial_code": "",
+   "item_code": "",
+   "sort_order": 1,
+   "material_display_name": "BASE POY 500/96 DBR-GORDIN BN BR 6358-01",
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "material_id": "24",
+   "ref_key": "POY2",
+   "group_no": 2,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 96,
+   "luster": "DBR-DELMORA BG BR",
+   "shade_name": "",
+   "cross_section": "TBL",
+   "trial_code": "",
+   "item_code": "",
+   "sort_order": 2,
+   "material_display_name": "BASE POY 500/96 DBR-DELMORA BG BR",
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "steps": [
+  {
+   "step_id": "83",
+   "label": "A1",
+   "process_type_code": "DTY",
+   "process_type_name": "DTY (Texturing)",
+   "sort_order": 1,
+   "output_text": "DTY 300/96 DBR SH NI S GORDIN BN BR",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Type of tex di tabel PDF: DBR DH NI S (flow chart: SH NI S). Shade name DBR-GORDIN BN BR 6358-01, cross section TBL",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "POY1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "84",
+   "label": "A2",
+   "process_type_code": "DTY",
+   "process_type_name": "DTY (Texturing)",
+   "sort_order": 2,
+   "output_text": "DTY 300/96 DBR SH NI S DELMORA BG BR",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Type of tex di tabel PDF: DBR DH NI S (flow chart: SH NI S). Shade name DBR-DELMORA BG BR, cross section TBL",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "POY2",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "85",
+   "label": "B",
+   "process_type_code": "AUTOCLAVE",
+   "process_type_name": "Autoclave",
+   "sort_order": 3,
+   "output_text": "HEATSET BOBBIN 110/60",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Hasil autoclave = DTY ACSH (GORDIN dan DELMORA)",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A2",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "86",
+   "label": "C1",
+   "process_type_code": "PLY",
+   "process_type_name": "Ply",
+   "sort_order": 4,
+   "output_text": "900/288 HIM GORDIN BN BR",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "(GORDIN BN BR) DTY 300/96 DBR SH NI S X2 + DTY 300/96 DBR ACSH NI S X1. MAKE HIM",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 2,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "B",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "87",
+   "label": "C2",
+   "process_type_code": "PLY",
+   "process_type_name": "Ply",
+   "sort_order": 5,
+   "output_text": "900/288 HIM DELMORA BG BR",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "(DELMORA BG BR) DTY 300/96 DBR SH NI S X2 + DTY 300/96 DBR ACSH NI S X1. MAKE HIM",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A2",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 2,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "B",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "88",
+   "label": "D",
+   "process_type_code": "CABLING",
+   "process_type_name": "Cabling",
+   "sort_order": 6,
+   "output_text": "TCY 1800/576-250",
+   "tpm": "250",
+   "twist_direction": "KYP_TWIST_DIRECTION_S",
+   "notes": "TOP: 900/288 HIM GORDIN BN BR; BOTTOM: 900/288 HIM DELMORA BG BR. Blok proses PDF menulis CABLING 100, flow chart CABLING 80",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "C1",
+     "position": "KYP_INPUT_POSITION_TOP",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "C2",
+     "position": "KYP_INPUT_POSITION_BOTTOM",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "89",
+   "label": "E",
+   "process_type_code": "MEERABAH_HEATSET",
+   "process_type_name": "Meerabah Heatset",
+   "sort_order": 7,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "D",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "PRIMARY TEMPERATURE",
+     "value": "115",
+     "unit": "°C",
+     "sort_order": 1
+    },
+    {
+     "label": "SECONDARY TEMPERATURE T1",
+     "value": "160",
+     "unit": "°C",
+     "sort_order": 2
+    },
+    {
+     "label": "SECONDARY TEMPERATURE T2",
+     "value": "160",
+     "unit": "°C",
+     "sort_order": 3
+    },
+    {
+     "label": "YARN/COILER SPEED",
+     "value": "200",
+     "unit": "Mpm",
+     "sort_order": 4
+    },
+    {
+     "label": "YARN CRAWL (BELT) SPEED/LAYING",
+     "value": "100",
+     "unit": "Mpm",
+     "sort_order": 5
+    },
+    {
+     "label": "CYCLE TIME (T1 START - T2 END)",
+     "value": "68",
+     "unit": "%",
+     "sort_order": 6
+    },
+    {
+     "label": "WINDER TENSION",
+     "value": "-",
+     "unit": "",
+     "sort_order": 7
+    },
+    {
+     "label": "DOFFING TIME",
+     "value": "-",
+     "unit": "",
+     "sort_order": 8
+    },
+    {
+     "label": "DELAY TIME",
+     "value": "-",
+     "unit": "",
+     "sort_order": 9
+    },
+    {
+     "label": "STEAM PRESSURE",
+     "value": "-",
+     "unit": "",
+     "sort_order": 10
+    },
+    {
+     "label": "POSISI/TRACK",
+     "value": "10",
+     "unit": "POSISI",
+     "sort_order": 11
+    },
+    {
+     "label": "PACKAGE WEIGHT",
+     "value": "2.0",
+     "unit": "KG",
+     "sort_order": 12
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "packing": {
+  "final_description": "",
+  "packing_weight_kg": "2.5",
+  "position_x": 0,
+  "position_y": 0
+ },
+ "notes": "Berat packing: flow chart 2.5 KG, parameter MERAABAH 2.0 KG. Customer ref. BROTHER.",
+ "released_at": "",
+ "released_by": ""
+}

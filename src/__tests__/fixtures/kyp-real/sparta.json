@@ -1,0 +1,457 @@
+{
+ "revision_id": "8",
+ "kyp_id": "9",
+ "kyp_name": "SPARTA",
+ "rev_no": 0,
+ "status": "KYP_REVISION_STATUS_DRAFT",
+ "header": {
+  "classification_code": "HANK_SPACEDYED",
+  "classification_name": "Hank Spacedyed",
+  "development_date": "2026-08-19",
+  "product_description": "TTH 1800 SPARTA",
+  "product_desc_display": "",
+  "sr_no": "",
+  "customer_code": "",
+  "customer_name": "KARMEN INTESA"
+ },
+ "materials": [
+  {
+   "material_id": "21",
+   "ref_key": "POY1",
+   "group_no": 1,
+   "material_type_code": "BASE_POY",
+   "material_type_name": "BASE POY",
+   "suitable_line": "",
+   "denier": 500,
+   "filament": 144,
+   "luster": "BR",
+   "shade_name": "",
+   "cross_section": "TBL",
+   "trial_code": "",
+   "item_code": "",
+   "sort_order": 1,
+   "material_display_name": "BASE POY 500/144 BR",
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "material_id": "22",
+   "ref_key": "CDTY1",
+   "group_no": 2,
+   "material_type_code": "CATIONIC_DTY",
+   "material_type_name": "CATIONIC DTY",
+   "suitable_line": "",
+   "denier": 150,
+   "filament": 144,
+   "luster": "BRIGHT RW SIM",
+   "shade_name": "BR",
+   "cross_section": "",
+   "trial_code": "",
+   "item_code": "RMT0000032",
+   "sort_order": 2,
+   "material_display_name": "CATIONIC DTY 150/144 BRIGHT RW SIM BR",
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "steps": [
+  {
+   "step_id": "69",
+   "label": "A1",
+   "process_type_code": "DTY",
+   "process_type_name": "DTY (Texturing)",
+   "sort_order": 1,
+   "output_text": "DTY 300/144/3 BR DH LIM SZS",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "Denier 300/3, filament 144/3. Shade name BR, cross section TBL. Trial SR-IN 36",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "POY1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "70",
+   "label": "B",
+   "process_type_code": "TFO",
+   "process_type_name": "TFO",
+   "sort_order": 2,
+   "output_text": "TTY 900/432-250",
+   "tpm": "250",
+   "twist_direction": "KYP_TWIST_DIRECTION_S",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "A1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "71",
+   "label": "C",
+   "process_type_code": "PLY",
+   "process_type_name": "Ply",
+   "sort_order": 3,
+   "output_text": "150/144 CATIONIC RW SIM X 6 LIM",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "HANYA MENYATUKAN",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_MATERIAL",
+     "source_ref": "CDTY1",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 6,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "72",
+   "label": "D",
+   "process_type_code": "TFO",
+   "process_type_name": "TFO",
+   "sort_order": 4,
+   "output_text": "TTY 900/864-100",
+   "tpm": "100",
+   "twist_direction": "KYP_TWIST_DIRECTION_S",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "C",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "73",
+   "label": "E",
+   "process_type_code": "ASSEMBLY_WINDER",
+   "process_type_name": "Assembly Winder",
+   "sort_order": 5,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "TTY 900/432-250 TPM \"S\" X1 + BOTT TTY 900/864-100 TPM \"S\" X1",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "B",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    },
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "D",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 2
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "74",
+   "label": "F",
+   "process_type_code": "CABLING",
+   "process_type_name": "Cabling",
+   "sort_order": 6,
+   "output_text": "TTY 1800/1296-60",
+   "tpm": "60",
+   "twist_direction": "KYP_TWIST_DIRECTION_Z",
+   "notes": "CABLING (SINGLE TWIST)",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "E",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "75",
+   "label": "G",
+   "process_type_code": "HANK_WINDER",
+   "process_type_name": "Hank Winder",
+   "sort_order": 7,
+   "output_text": "TTY 1800/1296-60",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "@1KG/HANK",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "F",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "WINDER SPEED MAX",
+     "value": "250",
+     "unit": "MPM",
+     "sort_order": 1
+    },
+    {
+     "label": "BERAT PER HANK",
+     "value": "1",
+     "unit": "KG",
+     "sort_order": 2
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "76",
+   "label": "H",
+   "process_type_code": "PRE_HEATSET",
+   "process_type_name": "Pre-Heatset",
+   "sort_order": 8,
+   "output_text": "TTY 1800/1296-60",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "AUTOCLAVE",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "G",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "TEMP",
+     "value": "95",
+     "unit": "°C",
+     "sort_order": 1
+    },
+    {
+     "label": "CYCLE TIME",
+     "value": "45",
+     "unit": "MINUTE",
+     "sort_order": 2
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "77",
+   "label": "I",
+   "process_type_code": "SPACE_DYEING",
+   "process_type_name": "Space Dyeing",
+   "sort_order": 9,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "PRINTING. CATIONIC + POLYESTER",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "H",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "78",
+   "label": "J",
+   "process_type_code": "COLOR_FIXING",
+   "process_type_name": "Color Fixing",
+   "sort_order": 10,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "BLUEMOON",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "I",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "TEMP",
+     "value": "125",
+     "unit": "°C",
+     "sort_order": 1
+    },
+    {
+     "label": "CYCLE TIME",
+     "value": "45",
+     "unit": "MINUTE",
+     "sort_order": 2
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "79",
+   "label": "K",
+   "process_type_code": "WASHING_SOFTENING",
+   "process_type_name": "Washing + Softening",
+   "sort_order": 11,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WASHING (PDF: tanpa softening)",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "J",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "80",
+   "label": "L",
+   "process_type_code": "HIDRO_EXTRACT",
+   "process_type_name": "Hidro Extract",
+   "sort_order": 12,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WITH JAITEX HIDRO EXTRACTION",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "K",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "81",
+   "label": "M",
+   "process_type_code": "DRYING",
+   "process_type_name": "Drying",
+   "sort_order": 13,
+   "output_text": "",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "WITH JAITEX HANK DRYER",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "L",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [],
+   "position_x": 0,
+   "position_y": 0
+  },
+  {
+   "step_id": "82",
+   "label": "N",
+   "process_type_code": "HANK_TO_CONE",
+   "process_type_name": "Hank to Cone",
+   "sort_order": 14,
+   "output_text": "TTY 1800/1296-60",
+   "tpm": "",
+   "twist_direction": "KYP_TWIST_DIRECTION_UNSPECIFIED",
+   "notes": "",
+   "inputs": [
+    {
+     "source_type": "KYP_SOURCE_TYPE_STEP",
+     "source_ref": "M",
+     "position": "KYP_INPUT_POSITION_UNSPECIFIED",
+     "ends": 1,
+     "sort_order": 1
+    }
+   ],
+   "machines": [],
+   "params": [
+    {
+     "label": "AMX SPEED",
+     "value": "250",
+     "unit": "MPM",
+     "sort_order": 1
+    }
+   ],
+   "position_x": 0,
+   "position_y": 0
+  }
+ ],
+ "packing": {
+  "final_description": "",
+  "packing_weight_kg": "2",
+  "position_x": 0,
+  "position_y": 0
+ },
+ "notes": "",
+ "released_at": "",
+ "released_by": ""
+}

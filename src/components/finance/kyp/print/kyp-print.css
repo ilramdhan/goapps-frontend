@@ -1,0 +1,116 @@
+/* KYP print page (K009, KD-06): one revision on A4 landscape, laid out like the legacy KYP sheet.
+   The same file is inlined into the static preview (k009-preview), so keep it free of Tailwind/theme tokens. */
+@page kyp { size: A4 landscape; margin: 8mm; }
+
+/* On body, not the sheet: named pages ignore position:absolute boxes, and the sheet is absolute in print. */
+body:has(.kyp-print-sheet) { page: kyp; }
+
+.kyp-print-sheet, .kyp-print-sheet * { box-sizing: border-box; }
+.kyp-print-sheet {
+  position: relative; width: 297mm; max-width: none; margin: 0 auto; padding: 8mm;
+  background: #fff; color: #000; font-family: Arial, Helvetica, sans-serif; font-size: 8.5px; line-height: 1.18;
+  -webkit-print-color-adjust: exact; print-color-adjust: exact;
+}
+.kyp-print-scroll { overflow-x: auto; }
+
+.kyp-print-sheet .kyp-box { border: 1px solid #000; }
+.kyp-print-sheet .kyp-bar { background: #e6e9ef; border: 1px solid #1e3a5f; padding: 1px 4px; font-weight: 700; text-transform: uppercase; }
+
+/* Everything runs the full sheet width, top to bottom (K019): no side column. */
+.kyp-print-sheet .kyp-top { display: block; }
+
+/* Header (K018): title strip, big product name + customer, info grid. */
+.kyp-print-sheet .kyp-head { border: 1.5px solid #1e3a5f; border-radius: 3px; overflow: hidden; }
+.kyp-print-sheet .kyp-title { display: grid; grid-template-columns: 1fr auto; align-items: center; background: #1e3a5f; color: #fff; font-weight: 700; letter-spacing: 1.5px; }
+.kyp-print-sheet .kyp-title > span:first-child { padding: 2px 8px; }
+.kyp-print-sheet .kyp-rev { background: #fff; color: #1e3a5f; border: 1.5px solid #1e3a5f; padding: 1px 8px; letter-spacing: 0; font-style: normal; white-space: nowrap; }
+.kyp-print-sheet .kyp-rev.is-draft { color: #b00020; border-color: #b00020; }
+.kyp-print-sheet .kyp-hero { display: grid; grid-template-columns: 1fr 38%; border-bottom: 1px solid #1e3a5f; }
+.kyp-print-sheet .kyp-hero-name { padding: 2px 8px 3px; background: #fff7c2; border-right: 1px solid #1e3a5f; }
+.kyp-print-sheet .kyp-label { font-size: 7px; text-transform: uppercase; letter-spacing: 0.8px; color: #444; }
+.kyp-print-sheet .kyp-name { font-size: 21px; line-height: 1.05; font-weight: 800; letter-spacing: 0.5px; text-transform: uppercase; }
+.kyp-print-sheet .kyp-cust { padding: 2px 8px 3px; }
+.kyp-print-sheet .kyp-cust b { display: block; font-size: 13px; line-height: 1.2; text-transform: uppercase; min-height: 1.2em; }
+.kyp-print-sheet dl.kyp-kv { display: grid; grid-template-columns: repeat(6, 1fr); margin: 0; }
+/* Row 1: classification, development date, SR.No (two columns each); row 2: the two descriptions (three columns each). */
+.kyp-print-sheet .kyp-cell { grid-column: span 2; padding: 1px 8px 2px; border-left: 1px solid #c3cad6; border-top: 1px solid #c3cad6; min-width: 0; }
+.kyp-print-sheet .kyp-cell.is-wide { grid-column: span 3; }
+.kyp-print-sheet .kyp-cell:nth-child(-n+3) { border-top: 0; }
+.kyp-print-sheet .kyp-cell:nth-child(1), .kyp-print-sheet .kyp-cell:nth-child(4) { border-left: 0; }
+.kyp-print-sheet .kyp-cell dt { font-size: 7px; text-transform: uppercase; letter-spacing: 0.8px; color: #555; margin: 0; }
+.kyp-print-sheet .kyp-cell dd { margin: 0; font-weight: 700; font-size: 9.5px; text-transform: uppercase; min-height: 1.25em; overflow-wrap: anywhere; }
+
+/* Raw material: one block per group, one sub-table per run of the same material type (amber). */
+.kyp-print-sheet .kyp-rm { display: flex; border: 1.5px solid #8a5a00; border-radius: 3px; margin-top: 1mm; overflow: hidden; }
+.kyp-print-sheet .kyp-vert { writing-mode: vertical-rl; transform: rotate(180deg); text-align: center; font-weight: 700; text-transform: uppercase; background: #8a5a00; color: #fff; padding: 2px 3px; white-space: nowrap; font-size: 7px; letter-spacing: 0.2px; }
+.kyp-print-sheet .kyp-rm-types { flex: 1; min-width: 0; }
+.kyp-print-sheet .kyp-rm-type { display: flex; }
+.kyp-print-sheet .kyp-rm-type + .kyp-rm-type { border-top: 1.5px solid #8a5a00; }
+.kyp-print-sheet .kyp-rm-type .kyp-vert { background: #f1d9a0; color: #4d3300; border-right: 1px solid #8a5a00; }
+.kyp-print-sheet table.kyp-mt { flex: 1; min-width: 0; width: 100%; border-collapse: collapse; table-layout: auto; }
+.kyp-print-sheet .kyp-mt th, .kyp-print-sheet .kyp-mt td { border: 1px solid #d9c9a3; padding: 1px 4px; text-align: center; vertical-align: middle; font-weight: 400; }
+.kyp-print-sheet .kyp-mt th { background: #fdf0d0; font-weight: 700; text-transform: uppercase; font-size: 7.5px; color: #4d3300; }
+.kyp-print-sheet .kyp-mt tbody tr:nth-child(even) td { background: #fbf6ea; }
+.kyp-print-sheet .kyp-mt td.kyp-mt-name { text-align: left; font-weight: 700; }
+.kyp-print-sheet .kyp-mt td.kyp-mt-name .kyp-mt-from { display: block; font-weight: 400; font-size: 7.5px; color: #6b5a33; }
+.kyp-print-sheet .kyp-mt tr { break-inside: avoid; }
+
+/* Processes (blue): numbered, with a chip for the process type. */
+.kyp-print-sheet .kyp-step { break-inside: avoid; margin-top: 1mm; border: 1.5px solid #1e4a8f; border-radius: 3px; overflow: hidden; }
+.kyp-print-sheet .kyp-bar.kyp-step-bar { display: flex; align-items: center; gap: 6px; background: #e3edfb; border: 0; border-bottom: 1px solid #1e4a8f; padding: 0 4px 0 2px; color: #14305e; }
+.kyp-print-sheet .kyp-step-no { display: inline-flex; align-items: center; justify-content: center; min-width: 13px; height: 13px; border-radius: 7px; background: #1e4a8f; color: #fff; font-size: 8.5px; font-weight: 700; }
+.kyp-print-sheet .kyp-chip { display: inline-block; margin-left: 2px; padding: 0 6px; border: 1px solid #1e4a8f; border-radius: 8px; background: #fff; font-size: 7.5px; letter-spacing: 0.6px; }
+.kyp-print-sheet .kyp-step-body { padding: 0 4px 1px 8px; position: relative; border-left: 4px solid #1e4a8f; }
+.kyp-print-sheet .kyp-io { display: grid; grid-template-columns: minmax(0, 1fr) 10px minmax(0, 0.8fr); align-items: center; column-gap: 4px; }
+.kyp-print-sheet .kyp-in { display: grid; grid-template-columns: 44px minmax(0, 1fr) auto; column-gap: 4px; }
+.kyp-print-sheet .kyp-in .kyp-pos { text-transform: uppercase; }
+.kyp-print-sheet .kyp-in .kyp-ends { font-weight: 700; color: #b00020; }
+.kyp-print-sheet .kyp-in .kyp-ref { color: #555; }
+.kyp-print-sheet .kyp-brace { align-self: stretch; margin: 2px 0; border: 1px solid #1e4a8f; border-left: 0; }
+.kyp-print-sheet .kyp-out { font-weight: 700; padding-left: 4px; }
+.kyp-print-sheet .kyp-machines { font-weight: 700; }
+.kyp-print-sheet .kyp-params { display: grid; grid-template-columns: max-content 1fr; column-gap: 8px; margin: 0; }
+.kyp-print-sheet .kyp-params dt { font-weight: 700; text-transform: uppercase; margin: 0; }
+.kyp-print-sheet .kyp-params dd { margin: 0; font-weight: 700; }
+.kyp-print-sheet .kyp-step-note { font-style: italic; color: #333; }
+.kyp-print-sheet .kyp-final { break-inside: avoid; margin-top: 1mm; border: 1.5px solid #1b6b3a; border-radius: 3px; overflow: hidden; }
+.kyp-print-sheet .kyp-bar.kyp-final-bar { background: #dcf3e4; color: #0f4a28; border: 0; border-bottom: 1px solid #1b6b3a; }
+.kyp-print-sheet .kyp-final-body { padding: 2px 8px; font-weight: 700; display: flex; gap: 16px; border-left: 4px solid #1b6b3a; }
+
+/* Revision notes (K019): one full-width block after the product info, only printed when there is text. */
+.kyp-print-sheet .kyp-notes { display: grid; grid-template-columns: auto 1fr; align-items: baseline; column-gap: 8px; margin-top: 1mm; border: 1.5px solid #1e3a5f; border-radius: 3px; padding: 1px 8px 2px; background: #fafbfc; break-inside: avoid; }
+.kyp-print-sheet .kyp-notes-label { font-size: 7px; letter-spacing: 0.8px; text-transform: uppercase; color: #555; }
+.kyp-print-sheet .kyp-notes-text { font-weight: 700; font-size: 10px; white-space: pre-wrap; overflow-wrap: anywhere; }
+
+/* Flow chart: a static SVG scaled to the page width. A long chain (K018, see measureKypPrintFlow) gets page 2 to itself,
+   laid out in rows and scaled to fill the A4 landscape page. */
+.kyp-print-sheet .kyp-flow { margin-top: 1.5mm; break-inside: avoid; border: 1.5px solid #1e3a5f; border-radius: 3px; overflow: hidden; }
+.kyp-print-sheet .kyp-flow > .kyp-bar { border: 0; border-bottom: 1px solid #1e3a5f; text-align: center; }
+.kyp-print-sheet .kyp-flow svg { display: block; width: 100%; height: auto; max-height: 52mm; margin: 0 auto; font-family: Arial, Helvetica, sans-serif; }
+.kyp-print-sheet .kyp-flow.is-own-page { break-before: page; page-break-before: always; margin-top: 0; }
+.kyp-print-sheet .kyp-flow.is-own-page svg { height: 168mm; max-height: none; }
+.kyp-print-sheet .kyp-flow { position: relative; }
+.kyp-print-sheet .kyp-legend { position: absolute; right: 6px; top: 1px; display: flex; gap: 12px; padding: 0; font-size: 7.5px; color: #1e3a5f; text-transform: none; }
+.kyp-print-sheet .kyp-sw { display: inline-block; width: 9px; height: 7px; margin-right: 3px; border: 1.2px solid; vertical-align: -1px; }
+.kyp-print-sheet .kyp-sw.is-material { background: #fdf0d0; border-color: #8a5a00; border-radius: 1px; }
+.kyp-print-sheet .kyp-sw.is-step { background: #e3edfb; border-color: #1e4a8f; border-radius: 4px; }
+.kyp-print-sheet .kyp-sw.is-packing { background: #dcf3e4; border-color: #1b6b3a; border-width: 2.2px; }
+
+.kyp-print-sheet .kyp-foot { margin-top: 1mm; display: flex; justify-content: space-between; font-size: 8px; color: #444; }
+
+/* DRAFT: repeated on every printed page (position: fixed prints on each page). */
+.kyp-print-sheet .kyp-watermark {
+  position: fixed; left: 0; right: 0; top: 38%; z-index: 5; pointer-events: none; text-align: center;
+  font-size: 150px; font-weight: 700; letter-spacing: 12px; color: rgba(176, 0, 32, 0.13); transform: rotate(-22deg);
+}
+.kyp-print-sheet .kyp-draft-banner { background: #b00020; color: #fff; font-weight: 700; text-align: center; padding: 0 4px; margin-bottom: 1.5mm; }
+
+@media print {
+  [data-slot="sidebar-container"], [data-slot="sidebar-gap"], [data-slot="sidebar-inset"] > header, [data-slot="sidebar-inset"] footer,
+  .kyp-no-print { display: none !important; }
+  body:has(.kyp-print-sheet) * { visibility: hidden; }
+  /* :has() carries its argument's specificity: the hiding rule is (0,1,1), so the visible rule needs (0,2,1) to win. */
+  body:has(.kyp-print-sheet) .kyp-print-sheet, body:has(.kyp-print-sheet) .kyp-print-sheet * { visibility: visible; }
+  .kyp-print-scroll { overflow: visible; }
+  .kyp-print-sheet { position: absolute; left: 0; top: 0; width: 100%; padding: 0; }
+}
