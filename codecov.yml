@@ -1,0 +1,12 @@
+ignore:
+  - "src/types/generated/**"
+
+coverage:
+  status:
+    # Informational until there is a baseline on main; then set real thresholds.
+    project:
+      default:
+        informational: true
+    patch:
+      default:
+        informational: true

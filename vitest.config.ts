@@ -12,12 +12,15 @@ export default defineConfig({
     exclude: ["node_modules", ".next", "src/types/generated/**"],
     coverage: {
       provider: "v8",
-      reporter: ["text", "json", "html"],
+      reporter: ["text-summary", "json", "html", "lcov"],
+      // Without include, files that no test imports are left out and the total is inflated.
+      include: ["src/**/*.{ts,tsx}"],
       exclude: [
         "node_modules/**",
         ".next/**",
         "src/types/generated/**",
         "src/__tests__/**",
+        "**/*.{test,spec}.{ts,tsx}",
         "**/*.d.ts",
         "**/*.config.*",
       ],
