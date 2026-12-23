@@ -38,6 +38,8 @@ async function fetchList(params: ListCostProductMastersParams) {
     qs.set("productTypeIds", params.productTypeIds.join(","))
   }
   if (params.shadeCode) qs.set("shadeCode", params.shadeCode)
+  if (params.shadeCodes?.length) qs.set("shadeCodes", params.shadeCodes.join(","))
+  if (params.rmGroupCodes?.length) qs.set("rmGroupCodes", params.rmGroupCodes.join(","))
   if (params.activeFilter) qs.set("activeFilter", params.activeFilter)
   if (params.sortBy) qs.set("sortBy", params.sortBy)
   if (params.sortOrder) qs.set("sortOrder", params.sortOrder)
