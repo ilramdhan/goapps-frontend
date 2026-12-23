@@ -123,7 +123,7 @@ export async function updateMBSpin({ mbsId, ...body }: UpdateMBSpinInput): Promi
   })
   const json = (await res.json()) as BFFEnvelope<MBSpin> & RawMBSpinDuplicateImpact
   if (json.base?.isSuccess === false) {
-    throw new Error(json.base.message || "Failed to update MB Spin")
+    throw new Error(buildBaseErrorMessage(json.base, "Failed to update MB Spin"))
   }
   return {
     spin: json.data as MBSpin,
