@@ -148,12 +148,13 @@ describe("product master list transport", () => {
     const fetchMock = vi.fn().mockResolvedValue({ json: async () => ({ data: [] }) })
     vi.stubGlobal("fetch", fetchMock)
     const client = new QueryClient()
-    renderHook(() => useCostProductMasters({ shadeCodes: ["S1", "S2"], rmGroupCodes: ["G1"] }), {
+    renderHook(() => useCostProductMasters({ search: " a ", shadeCodes: ["S1", "S2"], rmGroupCodes: ["G1"] }), {
       wrapper: ({ children }: { children: ReactNode }) => createElement(QueryClientProvider, { client }, children),
     })
     await waitFor(() => expect(fetchMock).toHaveBeenCalled())
     const qs = new URL(fetchMock.mock.calls[0][0], "http://x").searchParams
     expect([qs.get("shadeCodes"), qs.get("rmGroupCodes")]).toEqual(["S1,S2", "G1"])
+    expect(qs.get("search")).toBe("a")
     vi.unstubAllGlobals()
   })
 
