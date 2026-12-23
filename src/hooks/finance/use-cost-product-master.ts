@@ -32,12 +32,16 @@ const CPP_KEY = ["finance", "cost-product-parameter"] as const
 
 async function fetchList(params: ListCostProductMastersParams) {
   const qs = new URLSearchParams()
-  if (params.search) qs.set("search", params.search)
+  // Trimmed like filterToSyncScope, so the sync scope always equals the list.
+  const search = params.search?.trim()
+  if (search) qs.set("search", search)
   if (params.productTypeId) qs.set("productTypeId", String(params.productTypeId))
   if (params.productTypeIds && params.productTypeIds.length > 0) {
     qs.set("productTypeIds", params.productTypeIds.join(","))
   }
   if (params.shadeCode) qs.set("shadeCode", params.shadeCode)
+  if (params.shadeCodes?.length) qs.set("shadeCodes", params.shadeCodes.join(","))
+  if (params.rmGroupCodes?.length) qs.set("rmGroupCodes", params.rmGroupCodes.join(","))
   if (params.activeFilter) qs.set("activeFilter", params.activeFilter)
   if (params.sortBy) qs.set("sortBy", params.sortBy)
   if (params.sortOrder) qs.set("sortOrder", params.sortOrder)

@@ -45,6 +45,10 @@ export interface LookupSyncProductFilter {
   productTypeIds: number[];
   shadeCode: string;
   activeFilter: string;
+  /** Unioned with shade_code (empty = no filter). */
+  shadeCodes: string[];
+  /** GROUP raw materials on the product's own route (empty = no filter). */
+  rmGroupCodes: string[];
 }
 
 /**
@@ -382,7 +386,7 @@ export const LookupSyncProductIDs: MessageFns<LookupSyncProductIDs> = {
 };
 
 function createBaseLookupSyncProductFilter(): LookupSyncProductFilter {
-  return { search: "", productTypeIds: [], shadeCode: "", activeFilter: "" };
+  return { search: "", productTypeIds: [], shadeCode: "", activeFilter: "", shadeCodes: [], rmGroupCodes: [] };
 }
 
 export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
@@ -402,6 +406,12 @@ export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
     }
     if (message.activeFilter !== "") {
       writer.uint32(34).string(message.activeFilter);
+    }
+    for (const v of message.shadeCodes) {
+      writer.uint32(42).string(v!);
+    }
+    for (const v of message.rmGroupCodes) {
+      writer.uint32(50).string(v!);
     }
     return writer;
   },
@@ -461,6 +471,22 @@ export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
             message.activeFilter = reader.string();
             continue;
           }
+          case 5: {
+            if (tag !== 42) {
+              break;
+            }
+
+            message.shadeCodes.push(reader.string());
+            continue;
+          }
+          case 6: {
+            if (tag !== 50) {
+              break;
+            }
+
+            message.rmGroupCodes.push(reader.string());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -491,6 +517,16 @@ export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
         : isSet(object.active_filter)
         ? globalThis.String(object.active_filter)
         : "",
+      shadeCodes: globalThis.Array.isArray(object?.shadeCodes)
+        ? object.shadeCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.shade_codes)
+        ? object.shade_codes.map((e: any) => globalThis.String(e))
+        : [],
+      rmGroupCodes: globalThis.Array.isArray(object?.rmGroupCodes)
+        ? object.rmGroupCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.rm_group_codes)
+        ? object.rm_group_codes.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -508,6 +544,12 @@ export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
     if (message.activeFilter !== "") {
       obj.activeFilter = message.activeFilter;
     }
+    if (message.shadeCodes?.length) {
+      obj.shadeCodes = message.shadeCodes;
+    }
+    if (message.rmGroupCodes?.length) {
+      obj.rmGroupCodes = message.rmGroupCodes;
+    }
     return obj;
   },
 
@@ -520,6 +562,8 @@ export const LookupSyncProductFilter: MessageFns<LookupSyncProductFilter> = {
     message.productTypeIds = object.productTypeIds?.map((e) => e) || [];
     message.shadeCode = object.shadeCode ?? "";
     message.activeFilter = object.activeFilter ?? "";
+    message.shadeCodes = object.shadeCodes?.map((e) => e) || [];
+    message.rmGroupCodes = object.rmGroupCodes?.map((e) => e) || [];
     return message;
   },
 };

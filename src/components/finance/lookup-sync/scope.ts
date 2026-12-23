@@ -14,11 +14,14 @@ export function productIdsScope(productSysIds: number[]): LookupSyncScope {
 export function filterToSyncScope(f: ListCostProductMastersParams): LookupSyncScope {
   const types = new Set<number>(f.productTypeIds ?? [])
   if (f.productTypeId) types.add(f.productTypeId)
-  const filter: { search?: string; productTypeIds?: number[]; shadeCode?: string; activeFilter?: string } = {}
+  const filter: Extract<LookupSyncScope, { filter: unknown }>["filter"] = {}
   const search = f.search?.trim()
   if (search) filter.search = search
   if (types.size > 0) filter.productTypeIds = [...types]
   if (f.shadeCode) filter.shadeCode = f.shadeCode
+  // Every list filter must be here: a dropped one syncs more products than shown.
+  if (f.shadeCodes?.length) filter.shadeCodes = f.shadeCodes
+  if (f.rmGroupCodes?.length) filter.rmGroupCodes = f.rmGroupCodes
   if (f.activeFilter) filter.activeFilter = f.activeFilter
   return { filter }
 }

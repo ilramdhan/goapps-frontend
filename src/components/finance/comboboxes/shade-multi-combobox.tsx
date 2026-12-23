@@ -29,6 +29,8 @@ interface ShadeMultiComboboxProps {
   onChange: (shadeCodes: string[]) => void
   placeholder?: string
   className?: string
+  /** Offer typed codes that are not in the shade master (some products use such codes). */
+  allowCustom?: boolean
 }
 
 export function ShadeMultiCombobox({
@@ -36,6 +38,7 @@ export function ShadeMultiCombobox({
   onChange,
   placeholder = "All shades",
   className,
+  allowCustom = false,
 }: ShadeMultiComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -54,6 +57,15 @@ export function ShadeMultiCombobox({
     () => (value.length === 1 ? shades.find((s) => s.shadeCode === value[0]) : undefined),
     [shades, value],
   )
+
+  // Commas separate codes (the URL stores them as CSV), so "A,B" adds two codes.
+  const customCodes = allowCustom && !isLoading
+    ? [...new Set(search.split(",").map((s) => s.trim().toUpperCase()).filter(Boolean))].filter(
+        (c) => !value.includes(c) && !shades.some((s) => s.shadeCode.toUpperCase() === c),
+      )
+    : []
+  // Selected codes outside the current results, so they can still be unticked.
+  const hiddenSelected = allowCustom ? value.filter((c) => !shades.some((s) => s.shadeCode === c)) : []
 
   function toggleShade(shadeCode: string) {
     onChange(value.includes(shadeCode) ? value.filter((c) => c !== shadeCode) : [...value, shadeCode])
@@ -103,6 +115,29 @@ export function ShadeMultiCombobox({
               </div>
             )}
             <CommandEmpty>No shade matches.</CommandEmpty>
+            {customCodes.length > 0 && (
+              <CommandGroup>
+                <CommandItem
+                  value="__custom__"
+                  onSelect={() => {
+                    onChange([...value, ...customCodes])
+                    setSearch("")
+                  }}
+                >
+                  <span className="truncate">Use {customCodes.map((c) => `"${c}"`).join(", ")}</span>
+                </CommandItem>
+              </CommandGroup>
+            )}
+            {hiddenSelected.length > 0 && (
+              <CommandGroup heading="Selected">
+                {hiddenSelected.map((c) => (
+                  <CommandItem key={c} value={`__selected__${c}`} onSelect={() => toggleShade(c)}>
+                    <Check className="mr-2 h-4 w-4" />
+                    <span className="truncate font-mono text-xs">{c}</span>
+                  </CommandItem>
+                ))}
+              </CommandGroup>
+            )}
             <CommandGroup>
               {shades.map((s) => (
                 <CommandItem

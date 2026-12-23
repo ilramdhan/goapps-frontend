@@ -11,6 +11,14 @@ function parseProductTypeIds(raw: string): number[] {
     .filter((n) => Number.isInteger(n) && n > 0)
 }
 
+/** Parses a CSV of codes; trims and drops empties. */
+function parseCodes(raw: string): string[] {
+  return raw
+    .split(",")
+    .map((s) => s.trim())
+    .filter(Boolean)
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = new URL(request.url)
@@ -25,6 +33,9 @@ export async function GET(request: NextRequest) {
           searchParams.get("productTypeIds") || searchParams.get("product_type_ids") || "",
         ),
         shadeCode: searchParams.get("shadeCode") || searchParams.get("shade_code") || "",
+        // Always arrays: this message is encoded without fromPartial.
+        shadeCodes: parseCodes(searchParams.get("shadeCodes") || searchParams.get("shade_codes") || ""),
+        rmGroupCodes: parseCodes(searchParams.get("rmGroupCodes") || searchParams.get("rm_group_codes") || ""),
         activeFilter: searchParams.get("activeFilter") || searchParams.get("active_filter") || "",
         sortBy: searchParams.get("sortBy") || searchParams.get("sort_by") || "",
         sortOrder: searchParams.get("sortOrder") || searchParams.get("sort_order") || "",

@@ -1,8 +1,8 @@
 "use client"
 
-import { CheckCircle2, ChevronDown, FileSpreadsheet, Package, PauseCircle, Plus, Upload } from "lucide-react"
+import { CheckCircle2, ChevronDown, FileSpreadsheet, Package, PauseCircle, Plus, Upload, X } from "lucide-react"
 import { useEffect, useState } from "react"
-import { useRouter, useSearchParams } from "next/navigation"
+import { usePathname, useRouter, useSearchParams } from "next/navigation"
 import { useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
@@ -33,7 +33,11 @@ import {
 } from "@/components/finance/cost-product-master"
 import { BulkImportDialog } from "@/components/finance/costing/bulk-import-dialog"
 import { ImportDialog } from "@/components/finance/costing/import-dialog"
-import { ProductTypeMultiCombobox } from "@/components/finance/comboboxes"
+import {
+  ProductTypeMultiCombobox,
+  RmGroupMultiCombobox,
+  ShadeMultiCombobox,
+} from "@/components/finance/comboboxes"
 import { ColumnVisibilityMenu, DataTablePagination } from "@/components/shared"
 import { filterToSyncScope } from "@/components/finance/lookup-sync/scope"
 import { useCostProductMasterCounts, useCostProductMasters, costProductMasterKeys } from "@/hooks/finance/use-cost-product-master"
@@ -48,6 +52,8 @@ import type { BulkParamJobInfo } from "@/types/finance/cost-product-param-bulk"
 const defaultFilters: ListCostProductMastersParams = {
   search: "",
   productTypeIds: [],
+  shadeCodes: [],
+  rmGroupCodes: [],
   activeFilter: "active",
   // sortBy/sortOrder must be listed here — useUrlState only tracks keys present in defaultValues.
   sortBy: "",
@@ -59,12 +65,10 @@ const defaultFilters: ListCostProductMastersParams = {
 type FilterKey = keyof ListCostProductMastersParams
 type FilterValue = ListCostProductMastersParams[FilterKey]
 
-// Custom URL (de)serialization so productTypeIds appears as CSV (?productTypeIds=1,2,3)
-// instead of JSON, and is omitted entirely when empty.
+// Custom URL (de)serialization so array filters appear as CSV (?productTypeIds=1,2,3)
+// instead of JSON, and are omitted entirely when empty.
 function serializeFilters(key: FilterKey, value: FilterValue): string | undefined {
-  if (key === "productTypeIds") {
-    return Array.isArray(value) && value.length > 0 ? value.join(",") : undefined
-  }
+  if (Array.isArray(value)) return value.length > 0 ? value.join(",") : undefined
   if (value === undefined || value === null || value === "") return undefined
   return String(value)
 }
@@ -76,6 +80,13 @@ function deserializeFilters(key: FilterKey, value: string | null, defaultValue: 
       .split(",")
       .map((s) => Number(s.trim()))
       .filter((n) => Number.isInteger(n) && n > 0)
+  }
+  if (key === "shadeCodes" || key === "rmGroupCodes") {
+    if (!value) return defaultValue
+    return value
+      .split(",")
+      .map((s) => s.trim())
+      .filter(Boolean)
   }
   if (value === null) return defaultValue
   if (typeof defaultValue === "number") {
@@ -96,6 +107,7 @@ export default function ProductMasterPageClient() {
   const queryClient = useQueryClient()
   const router = useRouter()
   const searchParams = useSearchParams()
+  const pathname = usePathname()
 
   const { columns, visibility, toggle, setAll, reset } = useProductMasterTableColumns()
 
@@ -122,10 +134,17 @@ export default function ProductMasterPageClient() {
   const { exportEntity, loading: exportLoading } = useExportData()
 
   // Deep links from ERP coverage: ?erpItemCode=<code> prefills search, ?createFromErp=<code> opens create.
+  // erpItemCode is consumed once (moved into search) so a reload or Clear is not overwritten.
   const erpItemCodeParam = searchParams?.get("erpItemCode") ?? ""
   const createFromErpParam = searchParams?.get("createFromErp") ?? ""
   useEffect(() => {
-    if (erpItemCodeParam) setFilters({ ...filters, search: erpItemCodeParam, page: 1 })
+    if (!erpItemCodeParam) return
+    // Built by hand: setFilters preserves unmanaged params, so it cannot drop erpItemCode.
+    const params = new URLSearchParams(searchParams.toString())
+    params.delete("erpItemCode")
+    params.delete("page")
+    params.set("search", erpItemCodeParam)
+    router.replace(`${pathname}?${params.toString()}`, { scroll: false })
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [erpItemCodeParam])
   useEffect(() => {
@@ -209,8 +228,15 @@ export default function ProductMasterPageClient() {
   async function handleBulkExport() {
     setBulkExportLoading(true)
     try {
-      const isFiltered = !!filters.search || (filters.productTypeIds?.length ?? 0) > 0
+      const isFiltered = hasNarrowingFilter
       const visibleItems = data?.items ?? []
+      // The backend reads an empty id list as "export everything".
+      if (isFiltered && (isLoading || visibleItems.length === 0)) {
+        toast.error("Tidak ada produk yang tampil untuk diexport", {
+          description: "Tunggu data selesai dimuat atau ubah filter.",
+        })
+        return
+      }
       const productSysIds = isFiltered ? visibleItems.map((p) => p.productSysId) : undefined
       const result = await exportBulkProductRouting({ productSysIds })
       toast.success(`Export dijadwalkan — Job #${result.jobId}`, {
@@ -231,7 +257,25 @@ export default function ProductMasterPageClient() {
   const items = data?.items ?? []
   const pagination = data?.pagination
   const totalItems = Number(pagination?.totalItems ?? 0)
-  const selectedTypeCount = filters.productTypeIds?.length ?? 0
+  // Filters that narrow the result set; status is excluded (bulk export has always ignored it).
+  const hasNarrowingFilter =
+    !!filters.search ||
+    !!filters.productTypeIds?.length ||
+    !!filters.shadeCodes?.length ||
+    !!filters.rmGroupCodes?.length
+  const canClear = hasNarrowingFilter || (filters.activeFilter || "active") !== "active"
+
+  function clearFilters() {
+    setFilters({
+      ...filters,
+      search: "",
+      productTypeIds: [],
+      shadeCodes: [],
+      rmGroupCodes: [],
+      activeFilter: "active",
+      page: 1,
+    })
+  }
 
   return (
     <div className="space-y-6">
@@ -305,26 +349,38 @@ export default function ProductMasterPageClient() {
         <KpiCard title="Inactive" value={counts?.inactive ?? 0} icon={PauseCircle} loading={countsLoading} />
       </KpiGrid>
 
-      {/* Filter toolbar — equal h-9 controls; the 260px cell hosts the multi-select type combobox. */}
-      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-[minmax(0,1fr)_260px_170px_auto] lg:items-center">
+      {/* Filter toolbar — one control per row on mobile, equal h-9 controls. */}
+      <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         <DebouncedSearchInput
           value={filters.search || ""}
           onValueChange={(search) => setFilters({ ...filters, search, page: 1 })}
-          placeholder="Search by code, name, or ERP item…"
-          containerClassName="min-w-0 sm:col-span-2 lg:col-span-1"
+          placeholder="Search code, name, Left No, item code, or shade…"
+          aria-label="Search products"
+          containerClassName="min-w-0 sm:col-span-2 lg:col-span-4"
           className="h-9"
         />
         <ProductTypeMultiCombobox
           value={filters.productTypeIds ?? []}
           onChange={(productTypeIds) => setFilters({ ...filters, productTypeIds, page: 1 })}
           placeholder="All product types"
-          className="h-9"
+          className="h-9 min-w-0 overflow-hidden"
+        />
+        <ShadeMultiCombobox
+          allowCustom
+          value={filters.shadeCodes ?? []}
+          onChange={(shadeCodes) => setFilters({ ...filters, shadeCodes, page: 1 })}
+          className="h-9 min-w-0 overflow-hidden"
+        />
+        <RmGroupMultiCombobox
+          value={filters.rmGroupCodes ?? []}
+          onChange={(rmGroupCodes) => setFilters({ ...filters, rmGroupCodes, page: 1 })}
+          className="h-9 min-w-0 overflow-hidden"
         />
         <Select
           value={filters.activeFilter || "active"}
           onValueChange={(v) => setFilters({ ...filters, activeFilter: v as "all" | "active" | "inactive", page: 1 })}
         >
-          <SelectTrigger className="h-9">
+          <SelectTrigger className="h-9 w-full min-w-0" aria-label="Status">
             <SelectValue />
           </SelectTrigger>
           <SelectContent>
@@ -333,7 +389,13 @@ export default function ProductMasterPageClient() {
             <SelectItem value="all">All</SelectItem>
           </SelectContent>
         </Select>
-        <div className="flex items-center justify-end">
+        <div className="flex flex-wrap items-center justify-end gap-2 sm:col-span-2 lg:col-span-4">
+          {canClear && (
+            <Button type="button" variant="ghost" className="h-9" onClick={clearFilters}>
+              <X className="h-4 w-4" />
+              Clear
+            </Button>
+          )}
           <ColumnVisibilityMenu
             columns={columns}
             visibility={visibility}
@@ -344,19 +406,6 @@ export default function ProductMasterPageClient() {
           />
         </div>
       </div>
-
-      {selectedTypeCount > 0 ? (
-        <div className="text-xs text-muted-foreground">
-          Filtering by {selectedTypeCount} {selectedTypeCount === 1 ? "product type" : "product types"}.{" "}
-          <button
-            type="button"
-            className="font-medium underline underline-offset-2 hover:text-foreground"
-            onClick={() => setFilters({ ...filters, productTypeIds: [], page: 1 })}
-          >
-            Clear
-          </button>
-        </div>
-      ) : null}
 
       <BulkEditParamsToolbar selectedCount={selectedIds.size} selectedIds={[...selectedIds]} onOpen={() => setBulkEditOpen(true)} />
 
