@@ -55,7 +55,7 @@ export function MBDozingImpactPanel({ mbsId, limit, autoLoad = true, spinLabel }
         <div>
           <h4 className="text-sm font-medium">Affected Products</h4>
           <p className="text-muted-foreground text-xs">
-            Preview only — changing dozing here does not update these products.
+            Preview only. Product costs are NOT recalculated automatically when this spin is saved.
           </p>
         </div>
         <Button

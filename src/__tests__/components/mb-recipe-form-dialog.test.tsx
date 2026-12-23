@@ -29,6 +29,9 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────
 
+const toastError = vi.fn()
+vi.mock("sonner", () => ({ toast: { error: (...args: unknown[]) => toastError(...args), success: vi.fn() } }))
+
 const createMutateAsync = vi.fn().mockResolvedValue({ base: { isSuccess: true } })
 const updateMutateAsync = vi.fn().mockResolvedValue({ base: { isSuccess: true } })
 
@@ -505,5 +508,15 @@ describe("MBRecipeFormDialog — MB name equals costing", () => {
     const data = updateMutateAsync.mock.calls[0][0].data
     expect(data.mbhMbCosting).toBe("MBH-RENAMED-7")
     expect(data.mbhMgtName).toBe(data.mbhMbCosting)
+  })
+})
+
+describe("MBRecipeFormDialog invalid submit", () => {
+  it("shows the hidden Shade Name error and names it in a toast", async () => {
+    renderDialog({ ...BASE_ROW, shadeName: "" })
+    await submit()
+    expect(await screen.findByText(/Shade Name is required\. Pick a shade/)).toBeTruthy()
+    expect(toastError.mock.calls[0][1].description).toContain("Shade Name: Shade Name is required")
+    expect(updateMutateAsync).not.toHaveBeenCalled()
   })
 })

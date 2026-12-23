@@ -64,6 +64,7 @@ import {
 } from "@/components/finance/mb-recipe/fields"
 import { MBFinalProductCombobox } from "@/components/finance/comboboxes/mb-final-product-combobox"
 import { ShadeCombobox } from "@/components/finance/shade/shade-combobox"
+import { toastInvalidForm } from "@/lib/ui/toast-invalid-form"
 
 import type { MBHead } from "@/types/finance/mb-head"
 import { useCreateMBHead, useUpdateMBHead } from "@/hooks/finance/use-mb-head"
@@ -117,6 +118,29 @@ const formSchema = z.object({
 })
 
 type FormValues = z.infer<typeof formSchema>
+
+const FIELD_LABELS: Record<keyof FormValues, string> = {
+  mbhMbCosting: "MB Costing Code",
+  mbhOracleSysId: "Oracle SYS ID",
+  mbhOrionItemCode: "Orion Item Code",
+  mbhDenier: "Denier",
+  mbhFilament: "Filaments",
+  mbhDozing: "Dozing %",
+  mbhStatus: "Status",
+  mbhLdrPrsn: "LDR %",
+  mbhRunLdrPct: "LDR Actual (%)",
+  mbhFinalProduct: "FG (Final Product)",
+  mbhCode: "Shade",
+  mbhIsBoughtout: "Bought-out",
+  mbhDevCode: "Dev No",
+  mbhShadeCode: "Legacy Shade Code",
+  mbhShadeName: "Shade Name",
+  mbhCrossSection: "Cross Section",
+  mbhVsNumber: "VS Number",
+  mbhNoOfProcess: "Number of Process",
+  additionalShades: "Additional Shades",
+  mbhIsActive: "Active",
+}
 
 const EMPTY_VALUES: FormValues = {
   mbhMbCosting: "",
@@ -300,14 +324,16 @@ export function MBRecipeFormDialog({ open, onOpenChange, mbHead, onSuccess }: MB
         </ScrollableDialogHeader>
 
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 flex-1 flex-col">
+          <form
+            onSubmit={form.handleSubmit(onSubmit, (errors) => toastInvalidForm(errors, FIELD_LABELS))} className="flex min-h-0 flex-1 flex-col">
             <ScrollableDialogBody>
               {isEditing && Number(mbHead?.costProductId ?? 0) > 0 && (
                 <Alert className="mb-4" data-testid="mb-recipe-cascade-warning">
                   <AlertDescription>
-                    Changes will be applied to all MB Spins of this recipe, the MB product (parameters are re-frozen when the machine changes)
-                    and the yarn products that use those spins (lookups sync in the background). Manual entries in
-                    MB Spin will be overwritten.
+                    MB costing and shade changes are applied to all MB Spins of this recipe and overwrite manual entries
+                    there. The MB product (parameters are re-frozen when the machine changes) and the yarn products that
+                    use those spins also follow (lookups sync in the background). Denier, filament, dozing and FG in MB
+                    Spin are not overwritten.
                   </AlertDescription>
                 </Alert>
               )}
@@ -437,6 +463,12 @@ export function MBRecipeFormDialog({ open, onOpenChange, mbHead, onSuccess }: MB
                             />
                           </FormControl>
                           <FormMessage />
+                          {/* Shade Name has no input of its own; without this its error is invisible. */}
+                          {form.formState.errors.mbhShadeName && (
+                            <p role="alert" data-invalid-field className="text-destructive text-sm">
+                              {form.formState.errors.mbhShadeName.message}. Pick a shade that has a name.
+                            </p>
+                          )}
                         </FormItem>
                       )}
                     />
@@ -525,6 +557,12 @@ export function MBRecipeFormDialog({ open, onOpenChange, mbHead, onSuccess }: MB
                       )}
                     />
                   </div>
+                  {isEditing && (
+                    <p className="text-muted-foreground text-xs">
+                      Denier and filament changes here do not update existing MB Spins. Edit denier, filament
+                      and dozing in MB Spin.
+                    </p>
+                  )}
                   {/*
                     ⛔ Not rendered but KEPT in schema/state/payload so they round-trip:
                     mbhRunLdrPct (moved to MB Spin level), mbhDozing (D30), mbhShadeCode,

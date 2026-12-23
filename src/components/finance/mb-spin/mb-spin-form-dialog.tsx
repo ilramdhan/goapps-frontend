@@ -41,8 +41,10 @@ import {
 } from "@/components/ui/select"
 import { Switch } from "@/components/ui/switch"
 import { StatusBadge } from "@/components/common/status-badge"
+import { toastInvalidForm } from "@/lib/ui/toast-invalid-form"
 
 import { MBDozingImpactPanel } from "./mb-dozing-impact-panel"
+import { LdrRecalcPanel, useLdrRecalc } from "./mb-spin-ldr-recalc"
 // ⭐ DIPERBARUI 2026-08-31 (P4-T2) — the R81/R1 Calculator button (which lived next
 // to "LDR Actual (%)"/mbsRunLdrPct, imported from mb-recipe) was removed together
 // with the two legacy LDR field blocks below. Its output was always an ABSOLUTE
@@ -64,12 +66,14 @@ const formSchema = z.object({
   mbhId: z.string().min(1, "Master Product Type MB is required"),
   mbsMgtName: z.string().min(1, "Mgt name is required").max(100),
   mbsOracleSysId: z.string().max(100).optional(),
-  mbsDenier: z.coerce.number().positive().optional().or(z.literal("")),
-  mbsFilament: z.coerce.number().int().positive().optional().or(z.literal("")),
+  // The "" (and null) branch MUST come before the coercion, otherwise an empty
+  // input coerces to 0 and a fake 0 is saved.
+  mbsDenier: z.union([z.literal(""), z.coerce.number().positive()], "Must be a number greater than 0").optional(),
+  mbsFilament: z.union([z.literal(""), z.coerce.number().int().positive()], "Must be a whole number greater than 0").optional(),
   // D30: mbsDozing is a retired, contaminated legacy column — kept in the schema so the
   // value round-trips untouched, but deliberately NOT rendered in the form. Do not "fix" this.
-  mbsDozing: z.coerce.number().min(0).max(100).optional().or(z.literal("")),
-  mbsMbCosting: z.string().max(50).optional(),
+  mbsDozing: z.union([z.literal(""), z.null(), z.coerce.number().min(0).max(100)], "Must be between 0 and 100").optional(),
+  mbsMbCosting: z.string().max(100).optional(),
   mbsCc: z.string().max(100).optional(),
   // ⭐ DITAMBAHKAN 2026-08-31 (P4-T1) — display-only, inherited from the MB Recipe.
   // MBSpin.mbsShadeName has no counterpart on CreateMBSpinRequest/UpdateMBSpinRequest
@@ -78,20 +82,52 @@ const formSchema = z.object({
   // the schema only so the readonly Input can bind to it via react-hook-form, same as
   // mbsMgtName/mbsFinalProduct below.
   mbsShadeName: z.string().max(200).optional(),
-  mbsCostRateMkt: z.coerce.number().min(0).optional().nullable(),
+  mbsCostRateMkt: z.union([z.literal(""), z.null(), z.coerce.number().min(0)], "Must be 0 or greater").optional(),
   mbsStatus: z.string().max(100).optional(),
-  mbsLdrPrsn: z.coerce.number().min(0).optional().nullable(),
-  mbsRunLdrPct: z.coerce.number().min(0).optional().nullable(),
+  mbsLdrPrsn: z.union([z.literal(""), z.null(), z.coerce.number().min(0)], "Must be 0 or greater").optional(),
+  mbsRunLdrPct: z.union([z.literal(""), z.null(), z.coerce.number().min(0)], "Must be 0 or greater").optional(),
   mbsFinalProduct: z.string().max(200).optional(),
   mbsIsActive: z.boolean(),
   // ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment write-side (Task E backend, sudah selesai).
   // mbsLdrAdjustmentPct is a manual add-on on top of the system-calculated mbsLdrCalculatedPct
   // (read-only, not in this schema — displayed via the read-only breakdown panel below).
-  mbsLdrAdjustmentPct: z.coerce.number().optional().nullable(),
+  mbsLdrAdjustmentPct: z.union([z.literal(""), z.null(), z.coerce.number()], "Must be a number").optional(),
   mbsLdrLockActual: z.boolean().default(false),
 })
 
 type FormValues = z.infer<typeof formSchema>
+
+const FIELD_LABELS: Record<keyof FormValues, string> = {
+  mbhId: "Master Product Type MB",
+  mbsMgtName: "Mgt Name",
+  mbsOracleSysId: "Oracle SYS ID",
+  mbsDenier: "Denier",
+  mbsFilament: "Filaments",
+  mbsDozing: "Dozing %",
+  mbsMbCosting: "MB Costing",
+  mbsCc: "Shade Code",
+  mbsShadeName: "Shade Name",
+  mbsCostRateMkt: "MB Rate MKT (USD/kg)",
+  mbsStatus: "Status",
+  mbsLdrPrsn: "LDR Plan (%)",
+  mbsRunLdrPct: "LDR Actual (%)",
+  mbsFinalProduct: "FG from Recipe",
+  mbsIsActive: "Active",
+  mbsLdrAdjustmentPct: "Penyesuaian LDR (%)",
+  mbsLdrLockActual: "Kunci LDR ke Nilai Aktual",
+}
+
+// The backend reads an absent denier/filament as "unchanged", so clearing a saved
+// value would report a false success. Reject it instead.
+function schemaFor(mbSpin?: MBSpin | null) {
+  return formSchema.superRefine((values, ctx) => {
+    for (const name of ["mbsDenier", "mbsFilament"] as const) {
+      if (mbSpin?.[name] != null && values[name] === "") {
+        ctx.addIssue({ code: "custom", path: [name], message: "Cannot be cleared. Enter a value." })
+      }
+    }
+  })
+}
 
 interface MBSpinFormDialogProps {
   open: boolean
@@ -160,7 +196,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
   }
 
   const form = useForm<FormValues>({
-    resolver: zodResolver(formSchema) as never,
+    resolver: zodResolver(schemaFor(mbSpin)) as never,
     defaultValues: {
       mbhId: headId || "", mbsMgtName: "", mbsOracleSysId: "",
       mbsDenier: "", mbsFilament: "", mbsDozing: "", mbsMbCosting: "", mbsCc: "", mbsShadeName: "", mbsCostRateMkt: null,
@@ -202,8 +238,17 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
 
   const onSubmit = async (values: FormValues) => {
     try {
-      const toOptNum = (v: unknown) => (v === "" || v === undefined ? undefined : Number(v))
+      const toOptNum = (v: unknown) => (v === "" || v === undefined || v === null ? undefined : Number(v))
       if (isEditing && mbSpin) {
+        const recalculate = recalc.needsChoice && recalc.choice === "recalc"
+        if (recalc.needsChoice && (!recalc.choice || (recalculate && recalc.newLdr === undefined))) {
+          recalc.requireChoice()
+          toastInvalidForm(
+            { ldr: { type: "custom", message: "Choose how to handle the locked LDR" } },
+            { ldr: "LDR" }
+          )
+          return
+        }
         const result = await updateMutation.mutateAsync({
           mbhId: mbSpin.mbsMbhId,
           mbsId: mbSpin.mbsId,
@@ -213,16 +258,21 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
           mbsDozing: toOptNum(values.mbsDozing),
           mbsMbCosting: values.mbsMbCosting || undefined,
           mbsCc: values.mbsCc || undefined,
-          mbsCostRateMkt: values.mbsCostRateMkt ?? undefined,
+          mbsCostRateMkt: toOptNum(values.mbsCostRateMkt),
           mbsStatus: values.mbsStatus || undefined,
-          mbsLdrPrsn: values.mbsLdrPrsn ?? undefined,
-          mbsRunLdrPct: values.mbsRunLdrPct ?? undefined,
+          mbsLdrPrsn: toOptNum(values.mbsLdrPrsn),
+          // Unlocked spins send the stored value: the server does the rescale.
+          mbsRunLdrPct: recalculate ? recalc.newLdr : toOptNum(values.mbsRunLdrPct),
           mbsFinalProduct: values.mbsFinalProduct || undefined,
           mbsIsActive: values.mbsIsActive,
           // ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment write-side. Edit-only: there is
           // nothing to lock/adjust on a brand-new spin, so these are absent from the create
           // payload below (confirmed CreateMBSpinRequest has no such fields on the generated type).
-          mbsLdrAdjustmentPct: values.mbsLdrAdjustmentPct ?? undefined,
+          // Only when changed: the backend rejects any adjustment on a locked spin.
+          mbsLdrAdjustmentPct:
+            toOptNum(values.mbsLdrAdjustmentPct) === (mbSpin.mbsLdrAdjustmentPct ?? undefined)
+              ? undefined
+              : toOptNum(values.mbsLdrAdjustmentPct),
           mbsLdrLockActual: values.mbsLdrLockActual,
         })
 
@@ -246,10 +296,10 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
           mbsDozing: toOptNum(values.mbsDozing),
           mbsMbCosting: values.mbsMbCosting || undefined,
           mbsCc: values.mbsCc || undefined,
-          mbsCostRateMkt: values.mbsCostRateMkt ?? undefined,
+          mbsCostRateMkt: toOptNum(values.mbsCostRateMkt),
           mbsStatus: values.mbsStatus || undefined,
-          mbsLdrPrsn: values.mbsLdrPrsn ?? undefined,
-          mbsRunLdrPct: values.mbsRunLdrPct ?? undefined,
+          mbsLdrPrsn: toOptNum(values.mbsLdrPrsn),
+          mbsRunLdrPct: toOptNum(values.mbsRunLdrPct),
           mbsFinalProduct: values.mbsFinalProduct || undefined,
         })
       }
@@ -323,6 +373,12 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
   // the user hasn't (yet) flipped the switch to unlock in this session. The instant they unlock,
   // it's editable — matching what the backend will actually accept.
   const ldrAdjustmentDisabled = isPending || (mbSpin?.mbsLdrIsActual === true && watchedLdrLockActual === true)
+  const recalc = useLdrRecalc(mbSpin, {
+    denier: watchedDenier,
+    filament: watchedFilament,
+    adjustment: watchedLdrAdjustmentPct,
+    locked: watchedLdrLockActual,
+  })
   const dozingFieldsTouched =
     isEditing &&
     !!mbSpin &&
@@ -341,7 +397,8 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
 
         {!cascadeSummary && (
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
+          <form
+            onSubmit={form.handleSubmit(onSubmit, (errors) => toastInvalidForm(errors, FIELD_LABELS))} className="flex min-h-0 min-w-0 flex-1 flex-col">
             <ScrollableDialogBody className="space-y-4">
             {!headId && !isEditing && (
               <FormField
@@ -566,6 +623,8 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
             </div>
             </section>
 
+            <LdrRecalcPanel recalc={recalc} disabled={isPending} />
+
             {/*
               ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment UI (write side "Task E" already
               live on the backend). Provenance model: mbsLdrCalculatedPct is the read-only,
@@ -725,7 +784,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
               <Alert>
                 <AlertTitle>MB Spin updated</AlertTitle>
                 <AlertDescription>
-                  &quot;{mbSpin?.mbsMgtName}&quot; was saved. Preview only — nothing below was recalculated.
+                  &quot;{mbSpin?.mbsMgtName}&quot; was saved. Product costs are NOT recalculated automatically.
                 </AlertDescription>
               </Alert>
 
@@ -741,6 +800,17 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 )}
                 {cascadeSummary.impactTruncated && <Badge variant="outline">List truncated</Badge>}
               </div>
+
+              {cascadeSummary.impactPreview.length > 0 && (
+                <ul className="list-disc space-y-0.5 pl-5 text-sm">
+                  {cascadeSummary.impactPreview.map((row) => (
+                    <li key={row.cpmProductSysId}>
+                      {row.cpmProductCode} — {row.cpmProductName}
+                      {row.cpmIsLocked && <span className="text-muted-foreground text-xs"> (locked)</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {cascadeSummary.skipped.length > 0 && (
                 <div className="space-y-1">
