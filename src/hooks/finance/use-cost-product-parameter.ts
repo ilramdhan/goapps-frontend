@@ -3,6 +3,7 @@
 import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query"
 import { toast } from "sonner"
 
+import { costProductMasterKeys } from "@/hooks/finance/use-cost-product-master"
 import {
   normalizeRequiredEntry,
   normalizeMissingParam,
@@ -119,6 +120,8 @@ export function useRemoveApplicableParam() {
     },
     onSuccess: (_data, vars) => {
       toast.success("Parameter removed")
+      // Product list/detail show itemCode, derived from the ORION_ITEM param value.
+      qc.invalidateQueries({ queryKey: costProductMasterKeys.all })
       qc.invalidateQueries({ queryKey: cppKeys.product(vars.productSysId) })
       qc.invalidateQueries({ queryKey: cppKeys.missing(vars.productSysId) })
       qc.invalidateQueries({ queryKey: cppKeys.available(vars.productSysId) })
@@ -189,6 +192,8 @@ export function useUpsertProductParamValuesBatch() {
       } else {
         toast.success(`Saved ${data.upsertedCount} parameter values`)
       }
+      // Product list/detail show itemCode, derived from the ORION_ITEM param value.
+      qc.invalidateQueries({ queryKey: costProductMasterKeys.all })
       qc.invalidateQueries({ queryKey: cppKeys.product(vars.productSysId) })
       qc.invalidateQueries({ queryKey: cppKeys.missing(vars.productSysId) })
     },

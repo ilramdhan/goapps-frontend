@@ -51,7 +51,14 @@ export interface CostProductMaster {
   /** COALESCE(product override, product type mode); read-only. */
   effectiveRmRatioMode: string;
   /** Fixed-cost floor per kg (migration 000615): unset = auto (machine default), 0 = off, > 0 = floor. */
-  fixcostMinThreshold?: number | undefined;
+  fixcostMinThreshold?:
+    | number
+    | undefined;
+  /**
+   * Item code for display, from the ORION_ITEM param; read-only. Empty when the param has no value,
+   * except MB products, which fall back to erp_item_code. erp_item_code stays the ERP link key.
+   */
+  itemCode: string;
 }
 
 export interface CreateCostProductMasterRequest {
@@ -491,6 +498,7 @@ function createBaseCostProductMaster(): CostProductMaster {
     rmRatioModeOverride: "",
     effectiveRmRatioMode: "",
     fixcostMinThreshold: undefined,
+    itemCode: "",
   };
 }
 
@@ -585,6 +593,9 @@ export const CostProductMaster: MessageFns<CostProductMaster> = {
     }
     if (message.fixcostMinThreshold !== undefined) {
       writer.uint32(241).double(message.fixcostMinThreshold);
+    }
+    if (message.itemCode !== "") {
+      writer.uint32(250).string(message.itemCode);
     }
     return writer;
   },
@@ -842,6 +853,14 @@ export const CostProductMaster: MessageFns<CostProductMaster> = {
             message.fixcostMinThreshold = reader.double();
             continue;
           }
+          case 31: {
+            if (tag !== 250) {
+              break;
+            }
+
+            message.itemCode = reader.string();
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -994,6 +1013,11 @@ export const CostProductMaster: MessageFns<CostProductMaster> = {
         : isSet(object.fixcost_min_threshold)
         ? globalThis.Number(object.fixcost_min_threshold)
         : undefined,
+      itemCode: isSet(object.itemCode)
+        ? globalThis.String(object.itemCode)
+        : isSet(object.item_code)
+        ? globalThis.String(object.item_code)
+        : "",
     };
   },
 
@@ -1089,6 +1113,9 @@ export const CostProductMaster: MessageFns<CostProductMaster> = {
     if (message.fixcostMinThreshold !== undefined) {
       obj.fixcostMinThreshold = floatToJson(message.fixcostMinThreshold);
     }
+    if (message.itemCode !== "") {
+      obj.itemCode = message.itemCode;
+    }
     return obj;
   },
 
@@ -1129,6 +1156,7 @@ export const CostProductMaster: MessageFns<CostProductMaster> = {
     message.rmRatioModeOverride = object.rmRatioModeOverride ?? "";
     message.effectiveRmRatioMode = object.effectiveRmRatioMode ?? "";
     message.fixcostMinThreshold = object.fixcostMinThreshold ?? undefined;
+    message.itemCode = object.itemCode ?? "";
     return message;
   },
 };

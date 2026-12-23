@@ -366,9 +366,9 @@ export function ProductMasterFormDialog({ open, onOpenChange, product, onSuccess
                 <div className="mt-3 space-y-3">
                   {isEditing && (
                     <div className="space-y-1">
-                      <p className="text-xs text-muted-foreground">ERP item code</p>
-                      <p className="font-mono text-sm">{product?.erpItemCode || "-"}</p>
-                      <p className="text-xs text-muted-foreground">Linked via ERP Integration (item + product shade)</p>
+                      <p className="text-xs text-muted-foreground">Item code</p>
+                      <p className="font-mono text-sm">{product?.itemCode || "-"}</p>
+                      <p className="text-xs text-muted-foreground">From the Item Code parameter; edit it in the Parameters tab</p>
                     </div>
                   )}
                   <div className={GRID}>
