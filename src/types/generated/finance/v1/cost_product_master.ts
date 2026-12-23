@@ -177,7 +177,7 @@ export interface UnlockCostProductMasterResponse {
 }
 
 export interface ListCostProductMastersRequest {
-  /** matches product_code OR product_name OR erp_item_code OR oracle sys id (flex_02) */
+  /** matches product code, name, item code, oracle sys id (flex_02), shade code or shade name */
   search: string;
   productTypeId: number;
   shadeCode: string;
@@ -187,6 +187,13 @@ export interface ListCostProductMastersRequest {
   sortOrder: string;
   /** additional type filter, unioned with product_type_id */
   productTypeIds: number[];
+  /** Shade code multi-select filter, unioned with shade_code (empty = no filter). */
+  shadeCodes: string[];
+  /**
+   * RM group multi-select filter (empty = no filter). A product matches when a
+   * GROUP raw material on its own route uses one of these group codes.
+   */
+  rmGroupCodes: string[];
 }
 
 export interface ListCostProductMastersResponse {
@@ -3036,6 +3043,8 @@ function createBaseListCostProductMastersRequest(): ListCostProductMastersReques
     sortBy: "",
     sortOrder: "",
     productTypeIds: [],
+    shadeCodes: [],
+    rmGroupCodes: [],
   };
 }
 
@@ -3068,6 +3077,12 @@ export const ListCostProductMastersRequest: MessageFns<ListCostProductMastersReq
         writer.int32(v);
       }
       writer.join();
+    }
+    for (const v of message.shadeCodes) {
+      writer.uint32(74).string(v!);
+    }
+    for (const v of message.rmGroupCodes) {
+      writer.uint32(82).string(v!);
     }
     return writer;
   },
@@ -3159,6 +3174,22 @@ export const ListCostProductMastersRequest: MessageFns<ListCostProductMastersReq
 
             break;
           }
+          case 9: {
+            if (tag !== 74) {
+              break;
+            }
+
+            message.shadeCodes.push(reader.string());
+            continue;
+          }
+          case 10: {
+            if (tag !== 82) {
+              break;
+            }
+
+            message.rmGroupCodes.push(reader.string());
+            continue;
+          }
         }
         if ((tag & 7) === 4 || tag === 0) {
           break;
@@ -3205,6 +3236,16 @@ export const ListCostProductMastersRequest: MessageFns<ListCostProductMastersReq
         : globalThis.Array.isArray(object?.product_type_ids)
         ? object.product_type_ids.map((e: any) => globalThis.Number(e))
         : [],
+      shadeCodes: globalThis.Array.isArray(object?.shadeCodes)
+        ? object.shadeCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.shade_codes)
+        ? object.shade_codes.map((e: any) => globalThis.String(e))
+        : [],
+      rmGroupCodes: globalThis.Array.isArray(object?.rmGroupCodes)
+        ? object.rmGroupCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.rm_group_codes)
+        ? object.rm_group_codes.map((e: any) => globalThis.String(e))
+        : [],
     };
   },
 
@@ -3234,6 +3275,12 @@ export const ListCostProductMastersRequest: MessageFns<ListCostProductMastersReq
     if (message.productTypeIds?.length) {
       obj.productTypeIds = message.productTypeIds.map((e) => Math.round(e));
     }
+    if (message.shadeCodes?.length) {
+      obj.shadeCodes = message.shadeCodes;
+    }
+    if (message.rmGroupCodes?.length) {
+      obj.rmGroupCodes = message.rmGroupCodes;
+    }
     return obj;
   },
 
@@ -3252,6 +3299,8 @@ export const ListCostProductMastersRequest: MessageFns<ListCostProductMastersReq
     message.sortBy = object.sortBy ?? "";
     message.sortOrder = object.sortOrder ?? "";
     message.productTypeIds = object.productTypeIds?.map((e) => e) || [];
+    message.shadeCodes = object.shadeCodes?.map((e) => e) || [];
+    message.rmGroupCodes = object.rmGroupCodes?.map((e) => e) || [];
     return message;
   },
 };
