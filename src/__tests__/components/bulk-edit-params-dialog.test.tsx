@@ -378,4 +378,46 @@ describe("BulkEditParamsDialog", () => {
       skipMissingApplicable: false,
     })
   })
+
+  it("does not fetch per-product params until the Remove picker is opened", async () => {
+    const user = userEvent.setup()
+    renderDialog()
+    expect(global.fetch).not.toHaveBeenCalled()
+
+    await openRemovePicker(user)
+    expect(global.fetch).toHaveBeenCalledTimes(3)
+  })
+
+  it.each([
+    [500, false],
+    [501, true],
+  ])("with %i selected products, over-limit = %s", async (count, over) => {
+    const user = userEvent.setup()
+    const ids = Array.from({ length: count }, (_, i) => i + 1)
+    renderWithQuery(<BulkEditParamsDialog open onOpenChange={vi.fn()} productSysIds={ids} onQueued={vi.fn()} />)
+
+    await openSetValuePicker(user)
+    await user.click(screen.getByText("Temperature"))
+    await user.type(screen.getByPlaceholderText("Numeric value"), "1")
+    await user.click(screen.getByRole("button", { name: /^add$/i }))
+
+    const submit = screen.getByRole("button", { name: new RegExp(`apply to ${count} products`, "i") })
+    expect(submit).toHaveProperty("disabled", over)
+    expect(screen.queryByText(/limited to 500 products/i) !== null).toBe(over)
+  })
+
+  it("sends TEXT values trimmed", async () => {
+    const user = userEvent.setup()
+    mutateAsync.mockResolvedValue({ jobId: "job-3" })
+    renderDialog()
+
+    await openSetValuePicker(user)
+    await user.click(screen.getByText("Grade"))
+    await user.type(screen.getByPlaceholderText("Text value"), "  00123  ")
+    await user.click(screen.getByRole("button", { name: /^add$/i }))
+    await user.click(screen.getByRole("button", { name: /apply to 3 products/i }))
+
+    expect(mutateAsync.mock.calls[0][0].operations[0].upsertValue.valueText).toBe("00123")
+  })
 })
+

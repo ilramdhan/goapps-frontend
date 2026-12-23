@@ -214,7 +214,8 @@ export function BulkParamMultiCombobox({
 }: BulkParamMultiComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
-  const { items: allItems, isLoading } = useBulkRemovablePickableParams(productSysIds, search)
+  // One request per product — don't fan out until the picker is actually opened.
+  const { items: allItems, isLoading } = useBulkRemovablePickableParams(open ? productSysIds : [], search)
   const selectedIds = useMemo(() => new Set(value.map((p) => p.paramId)), [value])
   const externallyExcluded = useMemo(() => new Set(excludeParamIds ?? []), [excludeParamIds])
   const items = useMemo(

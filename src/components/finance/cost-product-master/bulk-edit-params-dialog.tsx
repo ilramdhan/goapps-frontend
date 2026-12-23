@@ -41,6 +41,9 @@ import type { Parameter } from "@/types/finance/parameter"
 import type { BulkParamJobInfo } from "@/types/finance/cost-product-param-bulk"
 import type { BulkParamOperation } from "@/types/generated/finance/v1/cost_product_param_bulk"
 
+/** Backend limit: BulkEditProductParams rejects more products than this. */
+const BULK_EDIT_MAX_PRODUCTS = 500
+
 interface Props {
   open: boolean
   onOpenChange: (open: boolean) => void
@@ -130,7 +133,7 @@ function BulkEditParamsDialogContent({
       key: `${draftParam.paramId}-${Date.now()}`,
       param: draftParam,
       valueNumeric: draftParam.dataType === DataType.DATA_TYPE_NUMBER ? draftValueNumeric : undefined,
-      valueText: draftParam.dataType === DataType.DATA_TYPE_TEXT ? draftValueText : undefined,
+      valueText: draftParam.dataType === DataType.DATA_TYPE_TEXT ? draftValueText.trim() : undefined,
       valueFlag: draftParam.dataType === DataType.DATA_TYPE_BOOLEAN ? draftValueFlag : undefined,
     }
     setSetRows((prev) => [...prev, row])
@@ -172,10 +175,13 @@ function BulkEditParamsDialogContent({
       (draftParam.dataType === DataType.DATA_TYPE_TEXT && draftValueText.trim() !== "") ||
       draftParam.dataType === DataType.DATA_TYPE_BOOLEAN)
 
+  const overLimit = productSysIds.length > BULK_EDIT_MAX_PRODUCTS
+
   const canSubmit =
     (setRows.length > 0 || removeParams.length > 0) &&
     !hasConflict &&
     productSysIds.length > 0 &&
+    !overLimit &&
     !mutation.isPending
 
   return (
@@ -192,6 +198,19 @@ function BulkEditParamsDialogContent({
         </ScrollableDialogHeader>
 
         <ScrollableDialogBody className="space-y-6">
+          {overLimit && (
+            <div
+              role="alert"
+              className="flex items-start gap-2 rounded-md border border-destructive/40 bg-destructive/5 p-3 text-sm text-destructive"
+            >
+              <AlertTriangle className="mt-0.5 h-4 w-4 shrink-0" />
+              <span>
+                Bulk edit is limited to {BULK_EDIT_MAX_PRODUCTS} products at a time. You selected{" "}
+                {productSysIds.length}; reduce the selection to continue.
+              </span>
+            </div>
+          )}
+
           {/* Section 1 — Set parameter value */}
           <div className="space-y-3">
             <div>
@@ -293,6 +312,7 @@ function BulkEditParamsDialogContent({
               value={removeParams}
               onChange={setRemoveParams}
               productSysIds={productSysIds}
+              disabled={overLimit}
               placeholder="Select parameters to remove…"
             />
           </div>
