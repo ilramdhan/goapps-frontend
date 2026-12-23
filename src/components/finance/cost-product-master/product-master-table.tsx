@@ -24,6 +24,8 @@ export const PRODUCT_MASTER_TABLE_ID = "finance-product-master"
 export const PRODUCT_MASTER_COLUMNS: ColumnDef<CostProductMaster>[] = [
   { id: "product_code",      header: "Product code",     canHide: false },
   { id: "product_name",      header: "Name" },
+  // Not sortable: the backend has no item_code sort key.
+  { id: "item_code",         header: "Item Code" },
   { id: "product_type_code", header: "Type" },
   { id: "shade_code",        header: "Shade Code" },
   // Not sortable: the backend's cpmSortColumn map (cost_product_master_repository.go)
@@ -107,6 +109,9 @@ export function ProductMasterTable({
               {show("product_name") && (
                 <SortableHeader label="Name" sortKey="product_name" {...sortProps} />
               )}
+              {show("item_code") && (
+                <TableHead className="w-32 text-xs font-medium text-muted-foreground">Item Code</TableHead>
+              )}
               {show("product_type_code") && (
                 <SortableHeader label="Type" sortKey="product_type_code" className="w-32" {...sortProps} />
               )}
@@ -138,6 +143,7 @@ export function ProductMasterTable({
                   {selectable && <TableCell className="pl-4"><Skeleton className="h-4 w-4" /></TableCell>}
                   {show("product_code") && <TableCell className={selectable ? "" : "pl-4"}><Skeleton className="h-4 w-32" /></TableCell>}
                   {show("product_name") && <TableCell><Skeleton className="h-4 w-48" /></TableCell>}
+                  {show("item_code") && <TableCell><Skeleton className="h-4 w-24" /></TableCell>}
                   {show("product_type_code") && <TableCell><Skeleton className="h-4 w-16" /></TableCell>}
                   {show("shade_code") && <TableCell><Skeleton className="h-4 w-14" /></TableCell>}
                   {show("shade_name") && <TableCell><Skeleton className="h-4 w-20" /></TableCell>}
@@ -180,6 +186,7 @@ export function ProductMasterTable({
                   </TableCell>
                 )}
                 {show("product_name") && <TableCell>{p.productName}</TableCell>}
+                {show("item_code") && <TableCell className="font-mono text-xs">{p.itemCode || "—"}</TableCell>}
                 {show("product_type_code") && (
                   <TableCell className="text-xs">
                     {p.productTypeCode ? (

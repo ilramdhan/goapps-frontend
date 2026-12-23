@@ -112,4 +112,17 @@ describe("ProductDetailDrawer — MB-generated product identity (P3-T3)", () => 
 
     expect(screen.queryByText("Type Label")).not.toBeInTheDocument()
   })
+
+  it("shows Item Code from itemCode, not erpItemCode", () => {
+    mockUseCostProductMaster.mockReturnValue({
+      data: { productSysId: 3, productCode: "P-3", productName: "Coded", itemCode: "0012345", erpItemCode: "ERP-KEY" },
+      isLoading: false,
+      isError: false,
+    })
+
+    render(<ProductDetailDrawer productSysId={3} open={true} onOpenChange={() => {}} />)
+
+    expect(screen.getByText("Item Code").parentElement?.querySelector("dd")).toHaveTextContent("0012345")
+    expect(screen.queryByText("ERP-KEY")).not.toBeInTheDocument()
+  })
 })

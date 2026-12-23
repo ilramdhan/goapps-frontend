@@ -177,6 +177,7 @@ export default function ProductMasterDetailClient({ productSysId, initialTab, hi
           <CardContent className="grid grid-cols-2 md:grid-cols-4 gap-3 text-sm">
             <Field label="Code" value={product.productCode} mono />
             <Field label="Name" value={product.productName} />
+            <Field label="Item Code" value={product.itemCode || "—"} mono />
             <div>
               <div className="text-[10px] uppercase tracking-wide text-muted-foreground">Type</div>
               <div className="text-sm">

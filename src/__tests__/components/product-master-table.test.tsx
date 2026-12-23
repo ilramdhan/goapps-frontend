@@ -29,6 +29,8 @@ const items: CostProductMaster[] = [
     shadeCode: "SH1",
     shadeName: "Midnight Blue",
     gradeCode: "GR1",
+    itemCode: "0012345",
+    erpItemCode: "ERP-KEY",
     isActive: true,
   } as CostProductMaster,
 ]
@@ -75,6 +77,16 @@ describe("ProductMasterTable columns", () => {
 
     onSort.mockClear()
     screen.getByText("Shade Name").click()
+    expect(onSort).not.toHaveBeenCalled()
+  })
+})
+
+describe("ProductMasterTable Item Code column", () => {
+  it("shows itemCode (not the ERP link key) and is not sortable", () => {
+    const onSort = renderTable()
+    expect(screen.getByText("0012345")).toBeInTheDocument()
+    expect(screen.queryByText("ERP-KEY")).not.toBeInTheDocument()
+    screen.getByText("Item Code").click()
     expect(onSort).not.toHaveBeenCalled()
   })
 })

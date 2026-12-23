@@ -108,7 +108,7 @@ function DetailsSection({
             <Field label="Grade">{product.gradeCode || "—"}</Field>
             <Field label="ERP Compound Key" mono>{product.flex01 || "—"}</Field>
             <Field label="Oracle Sys ID" mono>{product.flex02 || "—"}</Field>
-            <Field label="ERP Item Code" mono>{product.erpItemCode || "—"}</Field>
+            <Field label="Item Code" mono>{product.itemCode || "—"}</Field>
             <Field label="ERP FG Type" mono>{product.erpFgType || "—"}</Field>
             <Field label="ERP CHP Item Code" mono>{product.erpChpItemCode || "—"}</Field>
             <Field label="ERP MS Batch Item" mono>{product.erpMsBatchItem || "—"}</Field>
