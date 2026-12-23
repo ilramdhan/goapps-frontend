@@ -45,6 +45,10 @@ export interface ListCostProductMastersParams {
   /** Multi-select type filter; unioned with productTypeId server-side. Empty = no filter. */
   productTypeIds?: number[]
   shadeCode?: string
+  /** Multi-select shade filter; unioned with shadeCode server-side. Empty = no filter. */
+  shadeCodes?: string[]
+  /** Products with a direct GROUP raw material in any of these RM groups. Empty = no filter. */
+  rmGroupCodes?: string[]
   activeFilter?: "all" | "active" | "inactive" | ""
   sortBy?: string
   sortOrder?: "asc" | "desc"

@@ -5,7 +5,16 @@
 export type LookupSyncScope =
   | { masterRef: { lookupMasterCode: string; masterKey: string } }
   | { productIds: { productSysIds: number[] } }
-  | { filter: { search?: string; productTypeIds?: number[]; shadeCode?: string; activeFilter?: string } }
+  | {
+      filter: {
+        search?: string
+        productTypeIds?: number[]
+        shadeCode?: string
+        activeFilter?: string
+        shadeCodes?: string[]
+        rmGroupCodes?: string[]
+      }
+    }
 
 export type LookupSyncSkipReason = "" | "LOCKED" | "KEY_EMPTY" | "KEY_NOT_FOUND" | "MB_SPIN_AMBIGUOUS" | "MB_HEAD_AMBIGUOUS" | "MB_SPIN_NAME_AMBIGUOUS"
 
