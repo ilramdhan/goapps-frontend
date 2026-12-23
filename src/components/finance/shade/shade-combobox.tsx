@@ -96,7 +96,7 @@ export function ShadeCombobox({
   const hasValue = Boolean(code || name)
 
   return (
-    <div className="flex items-center gap-1">
+    <div className="flex w-full min-w-0 items-center gap-1">
     <Popover
       open={open}
       onOpenChange={(o) => {
@@ -111,7 +111,7 @@ export function ShadeCombobox({
           role="combobox"
           aria-expanded={open}
           disabled={disabled}
-          className={cn("w-full justify-between font-normal", className)}
+          className={cn("w-full min-w-0 shrink justify-between font-normal", className)}
         >
           {hasValue ? (
             <span className="truncate">

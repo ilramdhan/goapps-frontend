@@ -10,8 +10,9 @@ import { zodResolver } from "@hookform/resolvers/zod"
 
 import { Button } from "@/components/ui/button"
 import {
-  Dialog, DialogContent, DialogDescription, DialogFooter, DialogHeader, DialogTitle,
-} from "@/components/ui/dialog"
+  ScrollableDialogBody, ScrollableDialogContent, ScrollableDialogFooter, ScrollableDialogHeader,
+} from "@/components/common/scrollable-dialog"
+import { Dialog, DialogDescription, DialogTitle } from "@/components/ui/dialog"
 import { Form, FormControl, FormDescription, FormField, FormItem, FormLabel, FormMessage } from "@/components/ui/form"
 import { Input } from "@/components/ui/input"
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select"
@@ -19,6 +20,7 @@ import { Textarea } from "@/components/ui/textarea"
 import { ProductTypeCombobox } from "@/components/finance/comboboxes"
 import { ShadeCombobox } from "@/components/finance/shade"
 import { useCreateCostProductMaster, useUpdateCostProductMaster } from "@/hooks/finance/use-cost-product-master"
+import { cn } from "@/lib/utils"
 import type { CostProductMaster } from "@/types/finance/cost-product-master"
 
 const schema = z.object({
@@ -44,6 +46,15 @@ const schema = z.object({
 })
 
 const FOLLOW_TYPE = "__follow_type__"
+
+// Mobile: one field per row. Desktop: every row adds up to 12 spans.
+const GRID = "grid grid-cols-1 items-start gap-x-4 gap-y-4 sm:grid-cols-6 lg:grid-cols-12"
+// grid-cols-1 = minmax(0,1fr): long values truncate instead of widening the field.
+const FULL = "grid-cols-1 sm:col-span-6 lg:col-span-12"
+const WIDE = "grid-cols-1 sm:col-span-4 lg:col-span-8"
+const HALF = "grid-cols-1 sm:col-span-3 lg:col-span-6"
+const THIRD = "grid-cols-1 sm:col-span-2 lg:col-span-4"
+const SECTION_TITLE = "text-muted-foreground text-xs font-semibold uppercase tracking-wide"
 
 type FormValues = z.infer<typeof schema>
 
@@ -142,290 +153,300 @@ export function ProductMasterFormDialog({ open, onOpenChange, product, onSuccess
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
-      <DialogContent className="max-w-xl">
-        <DialogHeader>
+      <ScrollableDialogContent className="sm:max-w-[calc(100%-2rem)] lg:max-w-4xl">
+        <ScrollableDialogHeader>
           <DialogTitle>{isEditing ? "Edit product" : "New product"}</DialogTitle>
           <DialogDescription>
             {isEditing
               ? `Editing ${product?.productCode}. Product code and type are immutable.`
               : "Product code will be auto-generated as CST + type_code + YYMM + 6-digit sequence."}
           </DialogDescription>
-        </DialogHeader>
+        </ScrollableDialogHeader>
         <Form {...form}>
-          <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
-            {!isEditing && (
-              <FormField
-                control={form.control}
-                name="productTypeId"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Product type *</FormLabel>
-                    <FormControl>
-                      <ProductTypeCombobox
-                        value={field.value || undefined}
-                        onChange={(typeId) => field.onChange(typeId)}
-                        // Guard E2: MB products are never created by hand — they
-                        // are born from an MB Recipe only.
-                        excludeTypeCodes={["MB"]}
-                      />
-                    </FormControl>
-                    <FormDescription>The product code prefix derives from the selected type.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-            <FormField
-              control={form.control}
-              name="productName"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Product name *</FormLabel>
-                  <FormControl>
-                    <Input {...field} placeholder="Example: POY 75/72 SD BRIGHT" />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            <div className="grid grid-cols-2 gap-4 items-start">
-              <FormField
-                control={form.control}
-                name="shadeCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Shade</FormLabel>
-                    <FormControl>
-                      <ShadeCombobox
-                        allowCreate
-                        allowClear
-                        onClear={() => field.onChange("")}
-                        code={field.value || undefined}
-                        name={product?.shadeCode && product.shadeCode === field.value ? product.shadeName : undefined}
-                        onSelect={(shadeCode) => field.onChange(shadeCode)}
-                      />
-                    </FormControl>
-                    <FormDescription>Optional master shade reference. MB SP Code & Dye will be filled automatically from this shade (if found in MB Spin or Superba Cost SP).</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-              <FormField
-                control={form.control}
-                name="gradeCode"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Grade</FormLabel>
-                    <FormControl>
-                      <Input {...field} placeholder="AX" />
-                    </FormControl>
-                    <FormDescription>Default AX.</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            </div>
-            <FormField
-              control={form.control}
-              name="description"
-              render={({ field }) => (
-                <FormItem>
-                  <FormLabel>Description</FormLabel>
-                  <FormControl>
-                    <Textarea {...field} rows={3} />
-                  </FormControl>
-                  <FormMessage />
-                </FormItem>
-              )}
-            />
-            {isEditing && (
-              <FormField
-                control={form.control}
-                name="rmRatioModeOverride"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Mode Rasio RM</FormLabel>
-                    <Select
-                      value={field.value || FOLLOW_TYPE}
-                      onValueChange={(v) => field.onChange(v === FOLLOW_TYPE ? "" : v)}
-                    >
-                      <FormControl>
-                        <SelectTrigger aria-label="Mode Rasio RM">
-                          <SelectValue />
-                        </SelectTrigger>
-                      </FormControl>
-                      <SelectContent>
-                        <SelectItem value={FOLLOW_TYPE}>Ikut tipe product</SelectItem>
-                        <SelectItem value="INPUT">INPUT</SelectItem>
-                        <SelectItem value="DENIER">DENIER</SelectItem>
-                      </SelectContent>
-                    </Select>
-                    <FormDescription>
-                      Khusus product ini. &quot;Ikut tipe product&quot; memakai mode bawaan tipe product.
-                    </FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-            {isEditing && (
-              <FormField
-                control={form.control}
-                name="fixcostMinThreshold"
-                render={({ field }) => (
-                  <FormItem>
-                    <FormLabel>Min Fixed Cost Threshold (/kg)</FormLabel>
-                    <FormControl>
-                      <Input
-                        {...field}
-                        value={field.value ?? ""}
-                        type="number"
-                        min={0}
-                        max={1}
-                        step={0.000001}
-                        placeholder="Auto (by machine)"
-                      />
-                    </FormControl>
-                    <FormDescription>0 = off. Empty = Auto (machine default).</FormDescription>
-                    <FormMessage />
-                  </FormItem>
-                )}
-              />
-            )}
-            <details className="rounded border p-3 text-sm">
-              <summary className="cursor-pointer select-none font-medium text-muted-foreground">
-                Legacy / Import identifiers (optional)
-              </summary>
-              <div className="mt-3 space-y-3">
-                <FormField
-                  control={form.control}
-                  name="flex02"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Oracle Sys ID</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. 2512" />
-                      </FormControl>
-                      <FormDescription>Legacy Oracle integer sys_id (legacy_oracle_sys_id).</FormDescription>
-                      <FormMessage />
-                    </FormItem>
+          <form onSubmit={form.handleSubmit(onSubmit)} className="flex min-h-0 min-w-0 flex-1 flex-col">
+            <ScrollableDialogBody className="space-y-6">
+              <section className="space-y-3">
+                <h3 className={SECTION_TITLE}>Identity</h3>
+                <div className={GRID}>
+                  {!isEditing && (
+                    <FormField
+                      control={form.control}
+                      name="productTypeId"
+                      render={({ field }) => (
+                        <FormItem className={FULL}>
+                          <FormLabel>Product type *</FormLabel>
+                          <FormControl>
+                            <ProductTypeCombobox
+                              value={field.value || undefined}
+                              onChange={(typeId) => field.onChange(typeId)}
+                              // Guard E2: MB products are never created by hand — they
+                              // are born from an MB Recipe only.
+                              excludeTypeCodes={["MB"]}
+                            />
+                          </FormControl>
+                          <FormDescription>The product code prefix derives from the selected type.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   )}
-                />
-                <FormField
-                  control={form.control}
-                  name="flex01"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>ERP Compound Key</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. INV.FG.001" />
-                      </FormControl>
-                      <FormDescription>Legacy ERP compound key (legacy_erp_compound_key).</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="flex03"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Type Label</FormLabel>
-                      <FormControl>
-                        <Input {...field} placeholder="e.g. FINISH" />
-                      </FormControl>
-                      <FormDescription>Legacy product type label (legacy_type_label).</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </details>
-            <details className="rounded border p-3 text-sm">
-              <summary className="cursor-pointer select-none font-medium text-muted-foreground">
-                ERP attributes (optional)
-              </summary>
-              <div className="mt-3 space-y-3">
-                {isEditing && (
-                  <div className="space-y-1">
-                    <p className="text-xs text-muted-foreground">ERP item code</p>
-                    <p className="font-mono text-sm">{product?.erpItemCode || "-"}</p>
-                    <p className="text-xs text-muted-foreground">Linked via ERP Integration (item + product shade)</p>
+                  <FormField
+                    control={form.control}
+                    name="productName"
+                    render={({ field }) => (
+                      <FormItem className={FULL}>
+                        <FormLabel>Product name *</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="Example: POY 75/72 SD BRIGHT" />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="shadeCode"
+                    render={({ field }) => (
+                      <FormItem className={WIDE}>
+                        <FormLabel>Shade</FormLabel>
+                        <FormControl>
+                          <ShadeCombobox
+                            allowCreate
+                            allowClear
+                            onClear={() => field.onChange("")}
+                            code={field.value || undefined}
+                            name={product?.shadeCode && product.shadeCode === field.value ? product.shadeName : undefined}
+                            onSelect={(shadeCode) => field.onChange(shadeCode)}
+                          />
+                        </FormControl>
+                        <FormDescription>Optional master shade reference. MB SP Code & Dye will be filled automatically from this shade (if found in MB Spin or Superba Cost SP).</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="gradeCode"
+                    render={({ field }) => (
+                      <FormItem className={THIRD}>
+                        <FormLabel>Grade</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="AX" />
+                        </FormControl>
+                        <FormDescription>Default AX.</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="description"
+                    render={({ field }) => (
+                      <FormItem className={FULL}>
+                        <FormLabel>Description</FormLabel>
+                        <FormControl>
+                          <Textarea {...field} rows={3} />
+                        </FormControl>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </section>
+              {isEditing && (
+                <section className="space-y-3">
+                  <h3 className={SECTION_TITLE}>Costing</h3>
+                  <div className={GRID}>
+                    <FormField
+                      control={form.control}
+                      name="rmRatioModeOverride"
+                      render={({ field }) => (
+                        <FormItem className={HALF}>
+                          <FormLabel>Mode Rasio RM</FormLabel>
+                          <Select
+                            value={field.value || FOLLOW_TYPE}
+                            onValueChange={(v) => field.onChange(v === FOLLOW_TYPE ? "" : v)}
+                          >
+                            <FormControl>
+                              <SelectTrigger aria-label="Mode Rasio RM" className="h-9">
+                                <SelectValue />
+                              </SelectTrigger>
+                            </FormControl>
+                            <SelectContent>
+                              <SelectItem value={FOLLOW_TYPE}>Ikut tipe product</SelectItem>
+                              <SelectItem value="INPUT">INPUT</SelectItem>
+                              <SelectItem value="DENIER">DENIER</SelectItem>
+                            </SelectContent>
+                          </Select>
+                          <FormDescription>
+                            Khusus product ini. &quot;Ikut tipe product&quot; memakai mode bawaan tipe product.
+                          </FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="fixcostMinThreshold"
+                      render={({ field }) => (
+                        <FormItem className={HALF}>
+                          <FormLabel>Min Fixed Cost Threshold (/kg)</FormLabel>
+                          <FormControl>
+                            <Input
+                              {...field}
+                              value={field.value ?? ""}
+                              type="number"
+                              min={0}
+                              max={1}
+                              step={0.000001}
+                              placeholder="Auto (by machine)"
+                            />
+                          </FormControl>
+                          <FormDescription>0 = off. Empty = Auto (machine default).</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
                   </div>
-                )}
-                <FormField
-                  control={form.control}
-                  name="erpFgType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>FG Type</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormDescription>Max 15.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
+                </section>
+              )}
+              <details className="rounded border p-3 text-sm">
+                <summary className="cursor-pointer select-none font-medium text-muted-foreground">
+                  Legacy / Import identifiers (optional)
+                </summary>
+                <div className={cn("mt-3", GRID)}>
+                  <FormField
+                    control={form.control}
+                    name="flex02"
+                    render={({ field }) => (
+                      <FormItem className="grid-cols-1 sm:col-span-3 lg:col-span-3">
+                        <FormLabel>Oracle Sys ID</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="e.g. 2512" />
+                        </FormControl>
+                        <FormDescription>Legacy Oracle integer sys_id (legacy_oracle_sys_id).</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="flex01"
+                    render={({ field }) => (
+                      <FormItem className="grid-cols-1 sm:col-span-3 lg:col-span-6">
+                        <FormLabel>ERP Compound Key</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="e.g. INV.FG.001" />
+                        </FormControl>
+                        <FormDescription>Legacy ERP compound key (legacy_erp_compound_key).</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                  <FormField
+                    control={form.control}
+                    name="flex03"
+                    render={({ field }) => (
+                      <FormItem className="grid-cols-1 sm:col-span-6 lg:col-span-3">
+                        <FormLabel>Type Label</FormLabel>
+                        <FormControl>
+                          <Input {...field} placeholder="e.g. FINISH" />
+                        </FormControl>
+                        <FormDescription>Legacy product type label (legacy_type_label).</FormDescription>
+                        <FormMessage />
+                      </FormItem>
+                    )}
+                  />
+                </div>
+              </details>
+              <details className="rounded border p-3 text-sm">
+                <summary className="cursor-pointer select-none font-medium text-muted-foreground">
+                  ERP attributes (optional)
+                </summary>
+                <div className="mt-3 space-y-3">
+                  {isEditing && (
+                    <div className="space-y-1">
+                      <p className="text-xs text-muted-foreground">ERP item code</p>
+                      <p className="font-mono text-sm">{product?.erpItemCode || "-"}</p>
+                      <p className="text-xs text-muted-foreground">Linked via ERP Integration (item + product shade)</p>
+                    </div>
                   )}
-                />
-                <FormField
-                  control={form.control}
-                  name="erpChpItemCode"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>CHP Item Code</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormDescription>Max 50.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="erpMsBatchItem"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>MS Batch Item</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormDescription>Max 12.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="erpItemType"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Item Type</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormDescription>Max 20.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-                <FormField
-                  control={form.control}
-                  name="erpPrdPerDay"
-                  render={({ field }) => (
-                    <FormItem>
-                      <FormLabel>Production per day</FormLabel>
-                      <FormControl>
-                        <Input {...field} value={field.value ?? ""} />
-                      </FormControl>
-                      <FormDescription>Decimal, max 5 decimals.</FormDescription>
-                      <FormMessage />
-                    </FormItem>
-                  )}
-                />
-              </div>
-            </details>
-            <DialogFooter>
+                  <div className={GRID}>
+                    <FormField
+                      control={form.control}
+                      name="erpFgType"
+                      render={({ field }) => (
+                        <FormItem className={THIRD}>
+                          <FormLabel>FG Type</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormDescription>Max 15.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="erpChpItemCode"
+                      render={({ field }) => (
+                        <FormItem className={WIDE}>
+                          <FormLabel>CHP Item Code</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormDescription>Max 50.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="erpMsBatchItem"
+                      render={({ field }) => (
+                        <FormItem className={THIRD}>
+                          <FormLabel>MS Batch Item</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormDescription>Max 12.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="erpItemType"
+                      render={({ field }) => (
+                        <FormItem className={THIRD}>
+                          <FormLabel>Item Type</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormDescription>Max 20.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                    <FormField
+                      control={form.control}
+                      name="erpPrdPerDay"
+                      render={({ field }) => (
+                        <FormItem className={THIRD}>
+                          <FormLabel>Production per day</FormLabel>
+                          <FormControl>
+                            <Input {...field} value={field.value ?? ""} />
+                          </FormControl>
+                          <FormDescription>Decimal, max 5 decimals.</FormDescription>
+                          <FormMessage />
+                        </FormItem>
+                      )}
+                    />
+                  </div>
+                </div>
+              </details>
+            </ScrollableDialogBody>
+            <ScrollableDialogFooter>
               <Button type="button" variant="outline" onClick={() => onOpenChange(false)}>
                 Cancel
               </Button>
@@ -433,10 +454,10 @@ export function ProductMasterFormDialog({ open, onOpenChange, product, onSuccess
                 {submitting && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
                 {isEditing ? "Save changes" : "Create"}
               </Button>
-            </DialogFooter>
+            </ScrollableDialogFooter>
           </form>
         </Form>
-      </DialogContent>
+      </ScrollableDialogContent>
     </Dialog>
   )
 }
