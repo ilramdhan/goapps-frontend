@@ -44,6 +44,7 @@ import { StatusBadge } from "@/components/common/status-badge"
 import { toastInvalidForm } from "@/lib/ui/toast-invalid-form"
 
 import { MBDozingImpactPanel } from "./mb-dozing-impact-panel"
+import { LdrRecalcPanel, useLdrRecalc } from "./mb-spin-ldr-recalc"
 // ⭐ DIPERBARUI 2026-08-31 (P4-T2) — the R81/R1 Calculator button (which lived next
 // to "LDR Actual (%)"/mbsRunLdrPct, imported from mb-recipe) was removed together
 // with the two legacy LDR field blocks below. Its output was always an ABSOLUTE
@@ -239,6 +240,15 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
     try {
       const toOptNum = (v: unknown) => (v === "" || v === undefined || v === null ? undefined : Number(v))
       if (isEditing && mbSpin) {
+        const recalculate = recalc.needsChoice && recalc.choice === "recalc"
+        if (recalc.needsChoice && (!recalc.choice || (recalculate && recalc.newLdr === undefined))) {
+          recalc.requireChoice()
+          toastInvalidForm(
+            { ldr: { type: "custom", message: "Choose how to handle the locked LDR" } },
+            { ldr: "LDR" }
+          )
+          return
+        }
         const result = await updateMutation.mutateAsync({
           mbhId: mbSpin.mbsMbhId,
           mbsId: mbSpin.mbsId,
@@ -251,7 +261,8 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
           mbsCostRateMkt: toOptNum(values.mbsCostRateMkt),
           mbsStatus: values.mbsStatus || undefined,
           mbsLdrPrsn: toOptNum(values.mbsLdrPrsn),
-          mbsRunLdrPct: toOptNum(values.mbsRunLdrPct),
+          // Unlocked spins send the stored value: the server does the rescale.
+          mbsRunLdrPct: recalculate ? recalc.newLdr : toOptNum(values.mbsRunLdrPct),
           mbsFinalProduct: values.mbsFinalProduct || undefined,
           mbsIsActive: values.mbsIsActive,
           // ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment write-side. Edit-only: there is
@@ -362,6 +373,12 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
   // the user hasn't (yet) flipped the switch to unlock in this session. The instant they unlock,
   // it's editable — matching what the backend will actually accept.
   const ldrAdjustmentDisabled = isPending || (mbSpin?.mbsLdrIsActual === true && watchedLdrLockActual === true)
+  const recalc = useLdrRecalc(mbSpin, {
+    denier: watchedDenier,
+    filament: watchedFilament,
+    adjustment: watchedLdrAdjustmentPct,
+    locked: watchedLdrLockActual,
+  })
   const dozingFieldsTouched =
     isEditing &&
     !!mbSpin &&
@@ -606,6 +623,8 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
             </div>
             </section>
 
+            <LdrRecalcPanel recalc={recalc} disabled={isPending} />
+
             {/*
               ⭐ DITAMBAHKAN 2026-08-28 — LDR lock/adjustment UI (write side "Task E" already
               live on the backend). Provenance model: mbsLdrCalculatedPct is the read-only,
@@ -765,7 +784,7 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
               <Alert>
                 <AlertTitle>MB Spin updated</AlertTitle>
                 <AlertDescription>
-                  &quot;{mbSpin?.mbsMgtName}&quot; was saved. Preview only — nothing below was recalculated.
+                  &quot;{mbSpin?.mbsMgtName}&quot; was saved. Product costs are NOT recalculated automatically.
                 </AlertDescription>
               </Alert>
 
@@ -781,6 +800,17 @@ export function MBSpinFormDialog({ open, onOpenChange, mbSpin, headId, onSuccess
                 )}
                 {cascadeSummary.impactTruncated && <Badge variant="outline">List truncated</Badge>}
               </div>
+
+              {cascadeSummary.impactPreview.length > 0 && (
+                <ul className="list-disc space-y-0.5 pl-5 text-sm">
+                  {cascadeSummary.impactPreview.map((row) => (
+                    <li key={row.cpmProductSysId}>
+                      {row.cpmProductCode} — {row.cpmProductName}
+                      {row.cpmIsLocked && <span className="text-muted-foreground text-xs"> (locked)</span>}
+                    </li>
+                  ))}
+                </ul>
+              )}
 
               {cascadeSummary.skipped.length > 0 && (
                 <div className="space-y-1">

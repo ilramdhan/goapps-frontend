@@ -25,6 +25,7 @@ import {
 } from "@/components/ui/alert-dialog"
 import { ldrFinal, type NormalizedUnsupersedeResult } from "@/types/finance/mb-spin"
 import { useMBSpinDetail, useMBSpinSiblings, useUnsupersedeMBSpin } from "@/hooks/finance/use-mb-spin"
+import { useLookupSyncAfterSave } from "@/hooks/finance/use-lookup-sync-after-save"
 import { MBSpinDeleteDialog, MBSpinDuplicateDialog, MBSpinFormDialog, MBSpinReplaceDialog, MBSpinFgEditDialog } from "@/components/finance/mb-spin"
 
 interface Props {
@@ -38,6 +39,7 @@ export default function MbSpinDetailClient({ id }: Props) {
   const { hasPermission } = usePermissionContext()
   const { data: siblingSpins } = useMBSpinSiblings(mbSpin?.mbsMbhId)
   const [editOpen, setEditOpen] = useState(false)
+  const { onSaved: onLookupSaved, notice: lookupSyncNotice } = useLookupSyncAfterSave("MB_SPIN")
   const [deleteOpen, setDeleteOpen] = useState(false)
   const [duplicateOpen, setDuplicateOpen] = useState(false)
   const [fgEditOpen, setFgEditOpen] = useState(false)
@@ -99,6 +101,8 @@ export default function MbSpinDetailClient({ id }: Props) {
           Back to MB Spin list
         </Link>
       </Button>
+
+      {lookupSyncNotice}
 
       <div className="flex flex-wrap items-start justify-between gap-3">
         <PageHeader
@@ -309,7 +313,12 @@ export default function MbSpinDetailClient({ id }: Props) {
         </CardContent>
       </Card>
 
-      <MBSpinFormDialog open={editOpen} onOpenChange={setEditOpen} mbSpin={mbSpin} />
+      <MBSpinFormDialog
+        open={editOpen}
+        onOpenChange={setEditOpen}
+        mbSpin={mbSpin}
+        onSuccess={() => onLookupSaved(mbSpin.mbsId)}
+      />
       {canEditFg && <MBSpinFgEditDialog open={fgEditOpen} onOpenChange={setFgEditOpen} mbSpin={mbSpin} />}
       <MBSpinDeleteDialog
         open={deleteOpen}
