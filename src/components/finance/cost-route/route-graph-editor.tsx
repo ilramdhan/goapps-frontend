@@ -1500,7 +1500,7 @@ export function AddRmDialog({
               >
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
               </Button>
-              <Button onClick={handleAttachConfirm} disabled={picker.isGraphLoading}>
+              <Button onClick={handleAttachConfirm} disabled={picker.isGraphLoading || !picker.sourceGraph}>
                 Attach route
               </Button>
             </>

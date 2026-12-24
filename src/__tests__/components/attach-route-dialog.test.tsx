@@ -159,8 +159,16 @@ describe("AttachRouteDialog", () => {
     expect(screen.getByRole("button", { name: /attach route/i })).toBeEnabled()
   })
 
+  it("blocks attaching while the source graph is not loaded", async () => {
+    routesData = { items: [baseHead()] }
+    renderDialog()
+    await userEvent.click(screen.getByText("SRC-A"))
+    expect(await screen.findByRole("button", { name: /attach route/i })).toBeDisabled()
+  })
+
   it("submits the attach with source head id, target product, and linked request id", async () => {
     routesData = { items: [baseHead()] }
+    graphData = { head: baseHead(), seqs: [] }
     attachMutateAsync.mockResolvedValue({ newHeadId: 999 })
     const { onAttached } = renderDialog()
 
@@ -179,6 +187,7 @@ describe("AttachRouteDialog", () => {
 
   it("shows an inline conflict notice instead of a raw error when the target already has a route", async () => {
     routesData = { items: [baseHead()] }
+    graphData = { head: baseHead(), seqs: [] }
     attachMutateAsync.mockRejectedValue(
       new AttachRouteConflictError("Product B already has an active route."),
     )
