@@ -246,6 +246,31 @@ export interface DuplicateProductResponse {
   newProductCode: string;
 }
 
+/** CopyProductParamsRequest copies params from source_product_sys_id onto product_sys_id (the target). */
+export interface CopyProductParamsRequest {
+  productSysId: number;
+  sourceProductSysId: number;
+}
+
+/** CopyProductParamsResponse reports how many params and values were written on the target. */
+export interface CopyProductParamsResponse {
+  base: BaseResponse | undefined;
+  applicableCount: number;
+  valueCount: number;
+  /** Param codes left untouched on the target (item code; MB params when the shades differ). */
+  skippedParamCodes: string[];
+}
+
+/** DeleteCostProductMasterRequest identifies the product to delete permanently. */
+export interface DeleteCostProductMasterRequest {
+  productSysId: number;
+}
+
+/** DeleteCostProductMasterResponse is the result of a permanent delete. */
+export interface DeleteCostProductMasterResponse {
+  base: BaseResponse | undefined;
+}
+
 /** RMDenierOverride is a per-product denier override for one RM (product or group). */
 export interface RMDenierOverride {
   id: number;
@@ -4223,6 +4248,372 @@ export const DuplicateProductResponse: MessageFns<DuplicateProductResponse> = {
   },
 };
 
+function createBaseCopyProductParamsRequest(): CopyProductParamsRequest {
+  return { productSysId: 0, sourceProductSysId: 0 };
+}
+
+export const CopyProductParamsRequest: MessageFns<CopyProductParamsRequest> = {
+  encode(message: CopyProductParamsRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.productSysId !== 0) {
+      writer.uint32(8).int64(message.productSysId);
+    }
+    if (message.sourceProductSysId !== 0) {
+      writer.uint32(16).int64(message.sourceProductSysId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CopyProductParamsRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCopyProductParamsRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.productSysId = longToNumber(reader.int64());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.sourceProductSysId = longToNumber(reader.int64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): CopyProductParamsRequest {
+    return {
+      productSysId: isSet(object.productSysId)
+        ? globalThis.Number(object.productSysId)
+        : isSet(object.product_sys_id)
+        ? globalThis.Number(object.product_sys_id)
+        : 0,
+      sourceProductSysId: isSet(object.sourceProductSysId)
+        ? globalThis.Number(object.sourceProductSysId)
+        : isSet(object.source_product_sys_id)
+        ? globalThis.Number(object.source_product_sys_id)
+        : 0,
+    };
+  },
+
+  toJSON(message: CopyProductParamsRequest): unknown {
+    const obj: any = {};
+    if (message.productSysId !== 0) {
+      obj.productSysId = Math.round(message.productSysId);
+    }
+    if (message.sourceProductSysId !== 0) {
+      obj.sourceProductSysId = Math.round(message.sourceProductSysId);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<CopyProductParamsRequest>): CopyProductParamsRequest {
+    return CopyProductParamsRequest.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<CopyProductParamsRequest>): CopyProductParamsRequest {
+    const message = createBaseCopyProductParamsRequest();
+    message.productSysId = object.productSysId ?? 0;
+    message.sourceProductSysId = object.sourceProductSysId ?? 0;
+    return message;
+  },
+};
+
+function createBaseCopyProductParamsResponse(): CopyProductParamsResponse {
+  return { base: undefined, applicableCount: 0, valueCount: 0, skippedParamCodes: [] };
+}
+
+export const CopyProductParamsResponse: MessageFns<CopyProductParamsResponse> = {
+  encode(message: CopyProductParamsResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.base !== undefined) {
+      BaseResponse.encode(message.base, writer.uint32(10).fork()).join();
+    }
+    if (message.applicableCount !== 0) {
+      writer.uint32(16).int32(message.applicableCount);
+    }
+    if (message.valueCount !== 0) {
+      writer.uint32(24).int32(message.valueCount);
+    }
+    for (const v of message.skippedParamCodes) {
+      writer.uint32(34).string(v!);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): CopyProductParamsResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseCopyProductParamsResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.base = BaseResponse.decode(reader, reader.uint32());
+            continue;
+          }
+          case 2: {
+            if (tag !== 16) {
+              break;
+            }
+
+            message.applicableCount = reader.int32();
+            continue;
+          }
+          case 3: {
+            if (tag !== 24) {
+              break;
+            }
+
+            message.valueCount = reader.int32();
+            continue;
+          }
+          case 4: {
+            if (tag !== 34) {
+              break;
+            }
+
+            message.skippedParamCodes.push(reader.string());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): CopyProductParamsResponse {
+    return {
+      base: isSet(object.base) ? BaseResponse.fromJSON(object.base) : undefined,
+      applicableCount: isSet(object.applicableCount)
+        ? globalThis.Number(object.applicableCount)
+        : isSet(object.applicable_count)
+        ? globalThis.Number(object.applicable_count)
+        : 0,
+      valueCount: isSet(object.valueCount)
+        ? globalThis.Number(object.valueCount)
+        : isSet(object.value_count)
+        ? globalThis.Number(object.value_count)
+        : 0,
+      skippedParamCodes: globalThis.Array.isArray(object?.skippedParamCodes)
+        ? object.skippedParamCodes.map((e: any) => globalThis.String(e))
+        : globalThis.Array.isArray(object?.skipped_param_codes)
+        ? object.skipped_param_codes.map((e: any) => globalThis.String(e))
+        : [],
+    };
+  },
+
+  toJSON(message: CopyProductParamsResponse): unknown {
+    const obj: any = {};
+    if (message.base !== undefined) {
+      obj.base = BaseResponse.toJSON(message.base);
+    }
+    if (message.applicableCount !== 0) {
+      obj.applicableCount = Math.round(message.applicableCount);
+    }
+    if (message.valueCount !== 0) {
+      obj.valueCount = Math.round(message.valueCount);
+    }
+    if (message.skippedParamCodes?.length) {
+      obj.skippedParamCodes = message.skippedParamCodes;
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<CopyProductParamsResponse>): CopyProductParamsResponse {
+    return CopyProductParamsResponse.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<CopyProductParamsResponse>): CopyProductParamsResponse {
+    const message = createBaseCopyProductParamsResponse();
+    message.base = (object.base !== undefined && object.base !== null)
+      ? BaseResponse.fromPartial(object.base)
+      : undefined;
+    message.applicableCount = object.applicableCount ?? 0;
+    message.valueCount = object.valueCount ?? 0;
+    message.skippedParamCodes = object.skippedParamCodes?.map((e) => e) || [];
+    return message;
+  },
+};
+
+function createBaseDeleteCostProductMasterRequest(): DeleteCostProductMasterRequest {
+  return { productSysId: 0 };
+}
+
+export const DeleteCostProductMasterRequest: MessageFns<DeleteCostProductMasterRequest> = {
+  encode(message: DeleteCostProductMasterRequest, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.productSysId !== 0) {
+      writer.uint32(8).int64(message.productSysId);
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteCostProductMasterRequest {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDeleteCostProductMasterRequest();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 8) {
+              break;
+            }
+
+            message.productSysId = longToNumber(reader.int64());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): DeleteCostProductMasterRequest {
+    return {
+      productSysId: isSet(object.productSysId)
+        ? globalThis.Number(object.productSysId)
+        : isSet(object.product_sys_id)
+        ? globalThis.Number(object.product_sys_id)
+        : 0,
+    };
+  },
+
+  toJSON(message: DeleteCostProductMasterRequest): unknown {
+    const obj: any = {};
+    if (message.productSysId !== 0) {
+      obj.productSysId = Math.round(message.productSysId);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<DeleteCostProductMasterRequest>): DeleteCostProductMasterRequest {
+    return DeleteCostProductMasterRequest.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<DeleteCostProductMasterRequest>): DeleteCostProductMasterRequest {
+    const message = createBaseDeleteCostProductMasterRequest();
+    message.productSysId = object.productSysId ?? 0;
+    return message;
+  },
+};
+
+function createBaseDeleteCostProductMasterResponse(): DeleteCostProductMasterResponse {
+  return { base: undefined };
+}
+
+export const DeleteCostProductMasterResponse: MessageFns<DeleteCostProductMasterResponse> = {
+  encode(message: DeleteCostProductMasterResponse, writer: BinaryWriter = new BinaryWriter()): BinaryWriter {
+    if (message.base !== undefined) {
+      BaseResponse.encode(message.base, writer.uint32(10).fork()).join();
+    }
+    return writer;
+  },
+
+  decode(input: BinaryReader | Uint8Array, length?: number): DeleteCostProductMasterResponse {
+    const reader = input instanceof BinaryReader ? input : new BinaryReader(input);
+    const previousRecursionDepth = (reader as any).__tsProtoDecodeDepth ?? 0;
+    if (previousRecursionDepth >= 100) {
+      throw new globalThis.Error("protobuf decode recursion limit exceeded");
+    }
+    (reader as any).__tsProtoDecodeDepth = previousRecursionDepth + 1;
+    try {
+      const end = length === undefined ? reader.len : reader.pos + length;
+      const message = createBaseDeleteCostProductMasterResponse();
+      while (reader.pos < end) {
+        const tag = reader.uint32();
+        switch (tag >>> 3) {
+          case 1: {
+            if (tag !== 10) {
+              break;
+            }
+
+            message.base = BaseResponse.decode(reader, reader.uint32());
+            continue;
+          }
+        }
+        if ((tag & 7) === 4 || tag === 0) {
+          break;
+        }
+        reader.skip(tag & 7);
+      }
+      return message;
+    } finally {
+      (reader as any).__tsProtoDecodeDepth = previousRecursionDepth;
+    }
+  },
+
+  fromJSON(object: any): DeleteCostProductMasterResponse {
+    return { base: isSet(object.base) ? BaseResponse.fromJSON(object.base) : undefined };
+  },
+
+  toJSON(message: DeleteCostProductMasterResponse): unknown {
+    const obj: any = {};
+    if (message.base !== undefined) {
+      obj.base = BaseResponse.toJSON(message.base);
+    }
+    return obj;
+  },
+
+  create(base?: DeepPartial<DeleteCostProductMasterResponse>): DeleteCostProductMasterResponse {
+    return DeleteCostProductMasterResponse.fromPartial(base ?? {});
+  },
+  fromPartial(object: DeepPartial<DeleteCostProductMasterResponse>): DeleteCostProductMasterResponse {
+    const message = createBaseDeleteCostProductMasterResponse();
+    message.base = (object.base !== undefined && object.base !== null)
+      ? BaseResponse.fromPartial(object.base)
+      : undefined;
+    return message;
+  },
+};
+
 function createBaseRMDenierOverride(): RMDenierOverride {
   return {
     id: 0,
@@ -7970,6 +8361,27 @@ export const CostProductMasterServiceDefinition = {
       requestType: DuplicateProductRequest as typeof DuplicateProductRequest,
       requestStream: false,
       responseType: DuplicateProductResponse as typeof DuplicateProductResponse,
+      responseStream: false,
+      options: {},
+    },
+    /** CopyProductParams copies applicable params and values from another product onto an existing product. */
+    copyProductParams: {
+      name: "CopyProductParams",
+      requestType: CopyProductParamsRequest as typeof CopyProductParamsRequest,
+      requestStream: false,
+      responseType: CopyProductParamsResponse as typeof CopyProductParamsResponse,
+      responseStream: false,
+      options: {},
+    },
+    /**
+     * DeleteCostProductMaster permanently deletes a product that has no cost history and is not used elsewhere.
+     * Products that are in use must be deactivated instead.
+     */
+    deleteCostProductMaster: {
+      name: "DeleteCostProductMaster",
+      requestType: DeleteCostProductMasterRequest as typeof DeleteCostProductMasterRequest,
+      requestStream: false,
+      responseType: DeleteCostProductMasterResponse as typeof DeleteCostProductMasterResponse,
       responseStream: false,
       options: {},
     },
