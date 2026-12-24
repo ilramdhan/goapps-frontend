@@ -5,10 +5,11 @@ import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import { NextRequest } from "next/server"
 import { createElement, type ReactNode } from "react"
 
-const { nav, listSpy, exportSpy, toastError, listRpc } = vi.hoisted(() => ({
+const { nav, listSpy, exportSpy, exportEntitySpy, toastError, listRpc } = vi.hoisted(() => ({
   nav: { query: "", replace: vi.fn(), push: vi.fn() },
   listSpy: vi.fn(),
   exportSpy: vi.fn(),
+  exportEntitySpy: vi.fn(),
   toastError: vi.fn(),
   listRpc: vi.fn(),
 }))
@@ -34,7 +35,7 @@ vi.mock("@/hooks/finance/use-cost-product-master", () => ({
     return { data: { items }, isLoading: false }
   },
 }))
-vi.mock("@/hooks/finance/use-cost-import", () => ({ useExportData: () => ({ exportEntity: vi.fn(), loading: false }) }))
+vi.mock("@/hooks/finance/use-cost-import", () => ({ useExportData: () => ({ exportEntity: exportEntitySpy, loading: false }) }))
 vi.mock("@/hooks/finance/use-shade", () => ({
   useShades: () => ({ data: { data: [{ shadeId: "1", shadeCode: "S1", shadeName: "Red" }] }, isLoading: false }),
 }))
@@ -131,6 +132,14 @@ describe("product master list filters", () => {
     renderPage("shadeCodes=S1")
     await bulkExport()
     await waitFor(() => expect(exportSpy).toHaveBeenLastCalledWith({ productSysIds: [7] }))
+  })
+
+  it("product export follows the search and status filters", async () => {
+    renderPage("search=%20PTY0002498&activeFilter=all")
+    const user = userEvent.setup()
+    await user.click(screen.getByRole("button", { name: "Export" }))
+    await user.click(await screen.findByText("Export Produk"))
+    expect(exportEntitySpy).toHaveBeenCalledWith("product_master", { search: "PTY0002498", activeFilter: "all" })
   })
 
   it("unfiltered bulk export still exports everything", async () => {
