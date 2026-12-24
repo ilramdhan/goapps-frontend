@@ -14,7 +14,7 @@ import {
   type UpsertParamValuePayload,
 } from "@/types/finance/cost-product-parameter"
 
-const cppKeys = {
+export const cppKeys = {
   all: ["finance", "cost-product-parameter"] as const,
   product: (productSysId: number) =>
     ["finance", "cost-product-parameter", "product", productSysId] as const,

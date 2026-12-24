@@ -13,6 +13,11 @@
 import { describe, it, expect, vi } from "vitest"
 import { render, screen } from "@/__tests__/utils"
 
+const hasPermission = vi.fn<(code: string) => boolean>(() => false)
+vi.mock("@/providers/permission-provider", () => ({
+  usePermissionContext: () => ({ hasPermission }),
+}))
+
 import {
   ProductMasterTable,
   PRODUCT_MASTER_COLUMNS,
@@ -35,13 +40,14 @@ const items: CostProductMaster[] = [
   } as CostProductMaster,
 ]
 
-function renderTable(onSort = vi.fn()) {
+function renderTable(onSort = vi.fn(), onDelete = vi.fn(), rows = items) {
   const visibility = Object.fromEntries(PRODUCT_MASTER_COLUMNS.map((c) => [c.id, true]))
   render(
     <ProductMasterTable
-      items={items}
+      items={rows}
       onEdit={vi.fn()}
       onDeactivate={vi.fn()}
+      onDelete={onDelete}
       onView={vi.fn()}
       onDuplicate={vi.fn()}
       onSort={onSort}
@@ -88,5 +94,23 @@ describe("ProductMasterTable Item Code column", () => {
     expect(screen.queryByText("ERP-KEY")).not.toBeInTheDocument()
     screen.getByText("Item Code").click()
     expect(onSort).not.toHaveBeenCalled()
+  })
+})
+
+describe("ProductMasterTable delete action", () => {
+  const name = "Delete P-001 permanently"
+
+  it("is hidden without finance.product.master.delete", () => {
+    hasPermission.mockImplementation(() => false)
+    renderTable()
+    expect(screen.queryByRole("button", { name })).not.toBeInTheDocument()
+  })
+
+  it("is enabled with the permission, also for inactive products", () => {
+    hasPermission.mockImplementation((code) => code === "finance.product.master.delete")
+    const onDelete = vi.fn()
+    renderTable(vi.fn(), onDelete, [{ ...items[0], isActive: false }])
+    screen.getByRole("button", { name }).click()
+    expect(onDelete).toHaveBeenCalledWith(expect.objectContaining({ productSysId: 1 }))
   })
 })

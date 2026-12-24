@@ -180,6 +180,23 @@ export function useDeactivateCostProductMaster() {
   })
 }
 
+export function useDeleteCostProductMaster() {
+  const qc = useQueryClient()
+  return useMutation({
+    mutationFn: async (productSysId: number) => {
+      const res = await fetch(`/api/v1/finance/cost-product-masters/${productSysId}/delete`, { method: "POST" })
+      const json = await res.json()
+      if (!json.base?.isSuccess) throw new Error(json.base?.message || "Failed")
+      return true
+    },
+    onSuccess: () => {
+      toast.success("Product deleted")
+      qc.invalidateQueries({ queryKey: KEYS.all })
+    },
+    onError: (e: Error) => toast.error(e.message),
+  })
+}
+
 export function useUnlockCostProductMaster() {
   const qc = useQueryClient()
   return useMutation({

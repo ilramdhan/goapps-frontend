@@ -24,6 +24,7 @@ import {
   BulkEditParamsToolbar,
   BulkProductParamJobProgressDialog,
   DeactivateProductMasterDialog,
+  DeleteProductMasterDialog,
   DuplicateProductDialog,
   ProductDetailDrawer,
   ProductMasterFormDialog,
@@ -115,6 +116,7 @@ export default function ProductMasterPageClient() {
   const [etlOpen, setEtlOpen] = useState(false)
   const { hasPermission } = usePermissionContext()
   const [deactivateOpen, setDeactivateOpen] = useState(false)
+  const [deleteOpen, setDeleteOpen] = useState(false)
   const [duplicateOpen, setDuplicateOpen] = useState(false)
   const [viewOpen, setViewOpen] = useState(false)
   const [viewId, setViewId] = useState<number | null>(null)
@@ -165,6 +167,18 @@ export default function ProductMasterPageClient() {
   function openDeactivate(p: CostProductMaster) {
     setEditing(p)
     setDeactivateOpen(true)
+  }
+  function openDelete(p: CostProductMaster) {
+    setEditing(p)
+    setDeleteOpen(true)
+  }
+  // A deleted product must not stay targeted by bulk edit.
+  function handleDeleted(id: number) {
+    setSelectedIds((prev) => {
+      const next = new Set(prev)
+      next.delete(id)
+      return next
+    })
   }
   function openDuplicate(p: CostProductMaster) {
     setEditing(p)
@@ -418,6 +432,7 @@ export default function ProductMasterPageClient() {
         isLoading={isLoading}
         onEdit={openEdit}
         onDeactivate={openDeactivate}
+        onDelete={openDelete}
         onView={openView}
         onDuplicate={openDuplicate}
         sortBy={filters.sortBy}
@@ -454,6 +469,12 @@ export default function ProductMasterPageClient() {
         open={deactivateOpen}
         onOpenChange={setDeactivateOpen}
         product={editing}
+      />
+      <DeleteProductMasterDialog
+        open={deleteOpen}
+        onOpenChange={setDeleteOpen}
+        product={editing}
+        onDeleted={handleDeleted}
       />
       <DuplicateProductDialog
         open={duplicateOpen}

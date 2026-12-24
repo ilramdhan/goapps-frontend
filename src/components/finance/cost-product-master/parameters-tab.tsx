@@ -7,7 +7,7 @@
 
 import { useCallback, useMemo, useState, type ReactNode } from "react"
 import { createPortal } from "react-dom"
-import { Loader2, Save, AlertCircle, Plus, Trash2, ArrowUp, Check, ChevronsUpDown } from "lucide-react"
+import { Loader2, Save, AlertCircle, Plus, Trash2, ArrowUp, Check, ChevronsUpDown, Copy } from "lucide-react"
 import { useQueryClient } from "@tanstack/react-query"
 
 import { Badge } from "@/components/ui/badge"
@@ -36,6 +36,7 @@ import { computeLookupFillPatches } from "./lookup-fill"
 import type { LookupFillValuesResponse } from "@/types/finance/yarn-master"
 import type { RemoveApplicablePreview } from "@/types/finance/lookup-master"
 import { AddParameterDialog } from "./add-parameter-dialog"
+import { CopyParamsDialog } from "./copy-params-dialog"
 import { MasterLookupField } from "./master-lookup-field"
 import { ConfirmDialog } from "@/components/shared/confirm-dialog/confirm-dialog"
 import { cn } from "@/lib/utils"
@@ -78,6 +79,7 @@ export function ProductParametersTab({ productSysId, isLocked = false, toolbarSl
   const removeM = useRemoveApplicableParam()
   const qc = useQueryClient()
   const [addOpen, setAddOpen] = useState(false)
+  const [copyOpen, setCopyOpen] = useState(false)
 
   // Remove confirm state — used when removing a MASTER_LOOKUP trigger param.
   const [removePreviewEntry, setRemovePreviewEntry] = useState<RequiredParamEntry | null>(null)
@@ -240,10 +242,16 @@ export function ProductParametersTab({ productSysId, isLocked = false, toolbarSl
           <p className="text-sm text-muted-foreground">
             No parameters are applicable to this product yet.
           </p>
-          <Button onClick={() => setAddOpen(true)} size="sm" disabled={isLocked}>
-            <Plus className="h-4 w-4 mr-1" /> Add parameter
-          </Button>
+          <div className="flex flex-wrap justify-center gap-2">
+            <Button variant="outline" size="sm" onClick={() => setCopyOpen(true)} disabled={isLocked}>
+              <Copy className="h-4 w-4 mr-1" /> Copy from product
+            </Button>
+            <Button onClick={() => setAddOpen(true)} size="sm" disabled={isLocked}>
+              <Plus className="h-4 w-4 mr-1" /> Add parameter
+            </Button>
+          </div>
         </div>
+        {copyOpen && <CopyParamsDialog productSysId={productSysId} onOpenChange={setCopyOpen} />}
         <AddParameterDialog
           productSysId={productSysId}
           open={addOpen}
@@ -269,7 +277,16 @@ export function ProductParametersTab({ productSysId, isLocked = false, toolbarSl
         <span className="text-xs text-orange-600">{dirtyCount} unsaved change(s)</span>
       )}
     </div>
-    <div className="flex items-center gap-2">
+    <div className="flex flex-wrap items-center gap-2">
+      <Button
+        variant="outline"
+        size="sm"
+        onClick={() => setCopyOpen(true)}
+        disabled={isLocked || dirtyCount > 0}
+        title={dirtyCount > 0 ? "Save your unsaved changes first; they would hide the copied values" : undefined}
+      >
+        <Copy className="h-4 w-4 mr-1" /> Copy from product
+      </Button>
       <Button variant="outline" size="sm" onClick={() => setAddOpen(true)} disabled={isLocked}>
         <Plus className="h-4 w-4 mr-1" /> Add parameter
       </Button>
@@ -324,6 +341,8 @@ export function ProductParametersTab({ productSysId, isLocked = false, toolbarSl
         open={addOpen}
         onOpenChange={setAddOpen}
       />
+
+      {copyOpen && <CopyParamsDialog productSysId={productSysId} onOpenChange={setCopyOpen} />}
 
       <ConfirmDialog
         open={!!removePreviewEntry}

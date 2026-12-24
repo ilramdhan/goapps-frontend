@@ -46,6 +46,7 @@ vi.mock("@/components/finance/cost-product-master", () => {
   return {
     BulkEditParamsDialog: Stub, BulkEditParamsToolbar: Stub, BulkProductParamJobProgressDialog: Stub,
     DeactivateProductMasterDialog: Stub, DuplicateProductDialog: Stub, ProductDetailDrawer: Stub,
+    DeleteProductMasterDialog: Stub,
     ProductMasterFormDialog: Stub, ProductMasterTable: Stub, SyncFromMasterButton: Stub,
     useProductMasterTableColumns: () => ({ columns: [], visibility: {}, toggle: vi.fn(), setAll: vi.fn(), reset: vi.fn() }),
   }
