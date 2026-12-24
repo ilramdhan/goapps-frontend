@@ -63,7 +63,7 @@ interface Props {
   locked?: boolean
   onAddStage?: () => void
   /** User clicked the direct "+" affordance on a stage node — opens the Add RM dialog for that seq. */
-  onAddRm?: (seqIdx: number) => void
+  onAddRm?: (seqUid: string) => void
   /** User clicked "Auto-arrange" — recompute every seq/RM position via the shared grid function. */
   onAutoArrange?: () => void
   /** User finished dragging a stage node to (x,y). Keyed on the client uid. */
@@ -96,12 +96,9 @@ type StageNodeData = {
   productCode?: string
   productName?: string
   isFG: boolean
-  /** 0-based index of this seq within `graph.seqs`, threaded through so the
-   * node's own "+" button can call onAddRm(seqIdx) without a closure. */
-  seqIdx: number
   /** Direct "+"-style affordance — opens the Add RM dialog for this seq
    * without going through the side edit panel first (post-ship fix 2). */
-  onAddRm?: (seqIdx: number) => void
+  onAddRm?: (seqUid: string) => void
   /** Set when this stage was spliced in from a nested MB's own route graph
    * (GetRouteGraph?includeNestedMb=true) — renders a "from MB-X" badge. */
   originProductCode?: string
@@ -134,7 +131,7 @@ const StageNode = ({ data }: NodeProps<Node<StageNodeData>>) => {
           aria-label="Add RM"
           onClick={(e) => {
             e.stopPropagation()
-            data.onAddRm?.(data.seqIdx)
+            data.onAddRm?.(data.uid)
           }}
         >
           <Plus className="h-3 w-3" />
@@ -207,7 +204,7 @@ function rmNodeId(rm: CostRouteRm): string {
 // Edge data carries the rm uid so onEdgeClick can dispatch back.
 type EdgeData = { rmUid: string; rmType: "PRODUCT" | "ITEM" | "GROUP" }
 
-function buildFlow(graph: RouteGraph, onAddRm?: (seqIdx: number) => void): { nodes: Node[]; edges: Edge[] } {
+function buildFlow(graph: RouteGraph, onAddRm?: (seqUid: string) => void): { nodes: Node[]; edges: Edge[] } {
   const nodes: Node[] = []
   const edges: Edge[] = []
 
@@ -229,12 +226,6 @@ function buildFlow(graph: RouteGraph, onAddRm?: (seqIdx: number) => void): { nod
       stageIdByProduct.set(s.productSysId, stageNodeId(s))
     }
   }
-
-  // seqIdx map — the index of each seq within graph.seqs, so the node's "+"
-  // button can call onAddRm(seqIdx) exactly like the edit panel's Add RM
-  // button (which addresses seqs by their index in graph.seqs).
-  const seqIdxByUid = new Map<string, number>()
-  graph.seqs.forEach((s, idx) => seqIdxByUid.set(s.uid, idx))
 
   // Bounding boxes of every stage with a PERSISTED (non-zero) position,
   // grouped by level — used by the fallback grid layout below (fix 4b) so a
@@ -292,8 +283,8 @@ function buildFlow(graph: RouteGraph, onAddRm?: (seqIdx: number) => void): { nod
           productCode: s.productCode,
           productName: s.productName,
           isFG: s.routeLevel === 1,
-          seqIdx: seqIdxByUid.get(s.uid) ?? 0,
-          onAddRm,
+          // Spliced-in nested-MB stages are display-only.
+          onAddRm: s.originHeadId ? undefined : onAddRm,
           originProductCode: s.originProductCode,
         } satisfies StageNodeData,
       })

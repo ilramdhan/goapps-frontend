@@ -105,6 +105,7 @@ function json(body: unknown) {
 
 beforeEach(() => {
   vi.clearAllMocks()
+  Element.prototype.scrollIntoView = vi.fn()
   db = serverGraph()
   failSave = null
   saveGate = null
@@ -149,7 +150,7 @@ function renderEditor() {
       <TooltipProvider>{children}</TooltipProvider>
     </QueryClientProvider>
   )
-  return render(<RouteGraphEditor headId={7} />, { wrapper: Wrapper })
+  return { qc, ...render(<RouteGraphEditor headId={7} />, { wrapper: Wrapper }) }
 }
 
 describe("RouteGraphEditor ratio save flow", () => {
@@ -360,5 +361,37 @@ describe("RouteGraphEditor edits during a save", () => {
     await waitFor(() => expect(saves).toHaveLength(2))
     expect(saves[1].seqs.map((s) => [s.productSysId, s.seqId])).toEqual([[100, 10], [400, 50]])
     expect(saves[1].seqs[0].rms[0].routeRmRatio).toBe(2)
+  })
+})
+
+describe("RouteGraphEditor refetch while the Add RM dialog is open", () => {
+  async function openAndPick(user: ReturnType<typeof userEvent.setup>) {
+    db.seqs = [stage(10, 100, 1, 1), stage(11, 200, 2, 1), stage(12, 300, 3, 1)]
+    const { qc } = renderEditor()
+    await user.click(await screen.findByRole("button", { name: "plus P200" }))
+    await user.click(screen.getAllByRole("combobox")[1])
+    await user.click(await screen.findByRole("option", { name: /P300/ }))
+    return () => act(() => qc.invalidateQueries({ queryKey: ["finance", "cost-route", "graph"] }))
+  }
+
+  it("adds the input to the stage it was opened for", async () => {
+    const user = userEvent.setup()
+    const refetch = await openAndPick(user)
+    db.seqs = [db.seqs[1], db.seqs[0], db.seqs[2]] // other order, fresh uids
+    await refetch()
+    await user.click(screen.getByRole("button", { name: /^add input$/i }))
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+    await waitFor(() => expect(saves).toHaveLength(1))
+    expect(saves[0].seqs.filter((s) => s.rms.length > 0).map((s) => s.seqId)).toEqual([11])
+  })
+
+  it("says so when that stage is gone, and changes nothing", async () => {
+    const user = userEvent.setup()
+    const refetch = await openAndPick(user)
+    db.seqs = [db.seqs[0], db.seqs[2]]
+    await refetch()
+    await user.click(screen.getByRole("button", { name: /^add input$/i }))
+    expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/no longer in this route/i))
+    expect(screen.queryByRole("button", { name: /save draft/i })).not.toBeInTheDocument()
   })
 })

@@ -30,8 +30,8 @@ interface SeqPanelProps {
   seq: CostRouteSeq
   locked: boolean
   onClose: () => void
-  onChangeRmRatio: (rmIdx: number, ratio: number) => void
-  onRemoveRm: (rmIdx: number) => void
+  onChangeRmRatio: (rmUid: string, ratio: number) => void
+  onRemoveRm: (rmUid: string) => void
   onAddRm: () => void
   onRemoveStage: () => void
   onOpenInCards: () => void
@@ -41,7 +41,6 @@ interface RmPanelProps {
   mode: "rm"
   seq: CostRouteSeq
   rm: CostRouteRm
-  rmIdx: number
   locked: boolean
   onClose: () => void
   onChangeRatio: (ratio: number) => void
@@ -126,7 +125,7 @@ function SeqBody({
           </div>
         ) : (
           <div className="mt-2 space-y-1">
-            {rms.map((rm, rmIdx) => (
+            {rms.map((rm) => (
               <div
                 key={rm.uid}
                 className="flex items-center gap-2 rounded border bg-muted/20 px-2 py-1.5 text-xs"
@@ -144,7 +143,7 @@ function SeqBody({
                   <RatioInput
                     value={rm.routeRmRatio}
                     disabled={locked}
-                    onCommit={(next) => onChangeRmRatio(rmIdx, next)}
+                    onCommit={(next) => onChangeRmRatio(rm.uid, next)}
                     aria-label={`Ratio for ${rmRefLabel(rm)}`}
                     className="h-7 w-20 text-xs"
                   />
@@ -154,7 +153,7 @@ function SeqBody({
                     size="icon"
                     variant="ghost"
                     className="h-6 w-6 shrink-0 text-red-500"
-                    onClick={() => onRemoveRm(rmIdx)}
+                    onClick={() => onRemoveRm(rm.uid)}
                     title="Remove input"
                   >
                     <X className="h-3 w-3" />
