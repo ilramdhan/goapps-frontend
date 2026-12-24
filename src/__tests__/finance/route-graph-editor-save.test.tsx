@@ -280,6 +280,33 @@ describe("RouteGraphEditor stage replace flow", () => {
     expect(sent[1].rms).toEqual([expect.objectContaining({ rmType: "GROUP", rmGroupCode: "CHIP2" })])
   })
 
+  it("attach reuses a product that already has a stage, and says so", async () => {
+    db.seqs = [
+      stage(10, 100, 1, 1, [{ rmId: 2, seqId: 10, rmType: "PRODUCT", rmProductSysId: 200, routeRmRatio: 1 }]),
+      stage(11, 200, 2, 1, [{ rmId: 3, seqId: 11, rmType: "GROUP", rmGroupCode: "CHIP", routeRmRatio: 1 }]),
+    ]
+    sourceGraph = {
+      head: { headId: 9, productSysId: 300, productCode: "SRC", routingStatus: "COMPLETE" },
+      seqs: [
+        stage(90, 300, 1, 1, [{ rmId: 8, seqId: 90, rmType: "PRODUCT", rmProductSysId: 200, routeRmRatio: 1 }]),
+        stage(91, 200, 2, 1, [{ rmId: 9, seqId: 91, rmType: "GROUP", rmGroupCode: "OTHER", routeRmRatio: 1 }]),
+      ],
+    }
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: "plus P100" }))
+    await user.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    await user.click(await screen.findByText("SRC"))
+    expect(await screen.findByText(/already in this route, so reused/i)).toHaveTextContent("P200")
+    await user.click(screen.getByRole("button", { name: /attach route/i }))
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+
+    await waitFor(() => expect(saves).toHaveLength(1))
+    expect(saves[0].seqs.map((s) => [s.seqId, s.productSysId, s.routeLevel])).toEqual([[10, 100, 1], [11, 200, 3], [0, 300, 2]])
+    expect(saves[0].seqs[1].rms.map((r) => r.rmGroupCode)).toEqual(["CHIP"])
+    expect(saves[0].seqs[0].rms.map((r) => r.rmProductSysId)).toEqual([200, 300])
+  })
+
   it("add stage after removing a sibling takes max routeSeq + 1", async () => {
     db.seqs = [stage(10, 100, 1, 1), stage(11, 200, 2, 1), stage(12, 201, 2, 2)]
     const user = userEvent.setup()

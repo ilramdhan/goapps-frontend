@@ -338,15 +338,15 @@ export function RouteGraphEditor({ headId }: Props) {
       if (!base) return prev
       const targetSeq = base.seqs.find((s) => s.uid === seqUid)
       if (!targetSeq) return base
-      const { clonedSeqs, bridgeRm } = spliceGraph({ sourceGraph, targetSeq, existingSeqs: base.seqs })
+      const { clonedSeqs, existingSeqs, bridgeRm } = spliceGraph({ sourceGraph, targetSeq, existingSeqs: base.seqs })
       const newBridgeRm: CostRouteRm = {
         ...bridgeRm,
         uid: newUid(),
         seqId: targetSeq.seqId,
         parentProductSysId: targetSeq.productSysId,
       }
-      const updatedSeqs = base.seqs.map((s) =>
-        s === targetSeq ? { ...s, rms: [...(s.rms ?? []), newBridgeRm] } : s,
+      const updatedSeqs = existingSeqs.map((s) =>
+        s.uid === seqUid ? { ...s, rms: [...(s.rms ?? []), newBridgeRm] } : s,
       )
       return { ...base, seqs: [...updatedSeqs, ...clonedSeqs] }
     })
@@ -1014,7 +1014,8 @@ export function RouteGraphEditor({ headId }: Props) {
           // Products produced at higher levels are candidates for PRODUCT-type RM:
           upstreamProducts={upstreamProductsForLevel(rmStage?.routeLevel ?? 1)}
           headProductSysId={head?.productSysId ?? 0}
-          stageRms={rmStage?.rms}
+          stage={rmStage}
+          routeSeqs={seqs}
           onAdd={(rm) => {
             if (rmStage) addRm(rmStage.uid, rm)
             closeRmDialog()
@@ -1223,7 +1224,8 @@ export function AddRmDialog({
   stageLevel,
   upstreamProducts,
   headProductSysId,
-  stageRms,
+  stage,
+  routeSeqs,
   onAdd,
   onAttachRoute,
 }: {
@@ -1233,8 +1235,10 @@ export function AddRmDialog({
   upstreamProducts: UpstreamProduct[]
   /** The route's own head product — excluded from the attach picker and used for the self-reference guard. */
   headProductSysId: number
-  /** Current inputs of the receiving stage — blocks attaching the same product twice. */
-  stageRms?: CostRouteRm[]
+  /** The receiving stage. */
+  stage?: CostRouteSeq
+  /** All stages of this route — products they already make are reused on attach. */
+  routeSeqs?: CostRouteSeq[]
   onAdd: (rm: Omit<CostRouteRm, "uid">) => void
   /** B4 — splice mode: caller merges the fetched source graph in as new upstream levels. */
   onAttachRoute: (sourceGraph: RouteGraph) => void
@@ -1252,6 +1256,11 @@ export function AddRmDialog({
   const picker = useRouteSourcePicker(headProductSysId)
   const [attachError, setAttachError] = useState<string | undefined>(undefined)
 
+  const reusedOnAttach =
+    stage && routeSeqs && picker.sourceGraph
+      ? spliceGraph({ sourceGraph: picker.sourceGraph, targetSeq: stage, existingSeqs: routeSeqs }).reusedSeqs
+      : []
+
   const isValid =
     Number(ratio) > 0 &&
     ((rmType === "PRODUCT" && !!productPick) ||
@@ -1268,7 +1277,7 @@ export function AddRmDialog({
     if (!picker.sourceGraph) return
     // Client-side pre-check (incl. the backend's ErrSelfReferencingRoute guard)
     // — fast UX feedback; SaveGraph re-validates server-side regardless.
-    const reason = attachBlockReason(picker.sourceGraph, headProductSysId, stageRms)
+    const reason = attachBlockReason(picker.sourceGraph, headProductSysId, stage, routeSeqs)
     setAttachError(reason)
     if (reason) return
     onAttachRoute(picker.sourceGraph)
@@ -1406,10 +1415,16 @@ export function AddRmDialog({
                   <Alert>
                     <AlertTitle className="text-xs font-semibold">What gets spliced in</AlertTitle>
                     <AlertDescription className="text-xs">
-                      Every stage of the source route is copied in as new upstream levels above this stage
+                      The stages of the source route are copied in as new upstream levels above this stage
                       (shared upstream products, e.g. masterbatch/POY, reference the <strong>same existing
                       products</strong> — not new copies). One new bridge input is added on this stage pointing at
                       the source route&apos;s finished-good product, ratio 1.0 (editable after).
+                      {reusedOnAttach.length > 0 && (
+                        <p>
+                          Already in this route, so reused instead of copied:{" "}
+                          <strong>{reusedOnAttach.map((s) => s.productCode || s.productName).join(", ")}</strong>.
+                        </p>
+                      )}
                     </AlertDescription>
                   </Alert>
 
