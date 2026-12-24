@@ -47,6 +47,11 @@ vi.mock("@/components/finance/cost-route/route-graph-flow", () => ({
     </div>
   ),
 }))
+vi.mock("@/components/finance/comboboxes/product-master-combobox", () => ({
+  ProductMasterCombobox: ({ onChange }: { onChange: (id: number, code: string, name: string) => void }) => (
+    <button onClick={() => onChange(400, "NEW-P", "New product")}>pick product</button>
+  ),
+}))
 vi.mock("@/components/finance/calc-jobs/calculate-button", () => ({ CalculateButton: () => null }))
 vi.mock("@/components/finance/cost-route/linked-requests-sheet", () => ({ LinkedRequestsSheet: () => null }))
 vi.mock("@/components/finance/cost-route/duplicate-route-dialog", () => ({ DuplicateRouteDialog: () => null }))
@@ -79,6 +84,7 @@ function serverGraph(status = "DRAFT"): RawGraph {
 
 let db: RawGraph
 let failSave: string | null
+let sourceGraph: RawGraph
 const saves: RawGraph[] = []
 const completes: number[] = []
 
@@ -107,6 +113,11 @@ beforeEach(() => {
           }
         }
         return json({ base: { isSuccess: true }, data: db })
+      }
+      if (url.includes("/routes/9/graph")) return json({ base: { isSuccess: true }, data: sourceGraph })
+      if (url.includes("status=COMPLETE")) {
+        const head = { ...sourceGraph.head, levelCount: 1, rmCount: 1 }
+        return json({ base: { isSuccess: true }, data: [head] })
       }
       if (url.includes("/graph")) return json({ base: { isSuccess: true }, data: db })
       if (url.includes("/complete")) {
@@ -217,5 +228,63 @@ describe("RouteGraphEditor ratio save flow", () => {
     await user.tab()
     expect(input).toHaveValue(1)
     expect(screen.queryByRole("button", { name: /save draft/i })).not.toBeInTheDocument()
+  })
+})
+
+function stage(seqId: number, productSysId: number, routeLevel: number, routeSeq: number, rms: Record<string, unknown>[] = []) {
+  return { seqId, headId: 7, productSysId, productCode: `P${productSysId}`, routeLevel, routeSeq, rms }
+}
+
+describe("RouteGraphEditor stage replace flow", () => {
+  it("delete the old POY stage, attach another route, save", async () => {
+    db.seqs = [
+      stage(10, 100, 1, 1, [{ rmId: 2, seqId: 10, rmType: "PRODUCT", rmProductSysId: 200, routeRmRatio: 1 }]),
+      stage(11, 200, 2, 1, [{ rmId: 3, seqId: 11, rmType: "GROUP", rmGroupCode: "CHIP", routeRmRatio: 1 }]),
+    ]
+    sourceGraph = {
+      head: { headId: 9, productSysId: 300, productCode: "NEW-POY", routingStatus: "COMPLETE" },
+      seqs: [
+        { ...stage(90, 300, 1, 1, [{ rmId: 8, seqId: 90, rmType: "GROUP", rmGroupCode: "CHIP2", routeRmRatio: 1 }]), headId: 9 },
+      ],
+    }
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: "Cards" }))
+    await user.click(screen.getAllByTitle("Remove stage")[1])
+    expect(screen.getByText("No inputs.")).toBeInTheDocument()
+
+    await user.click(screen.getByRole("button", { name: /add rm input/i }))
+    await user.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    await user.click(await screen.findByText("NEW-POY"))
+    await screen.findByText("P300")
+    await user.click(screen.getByRole("button", { name: /attach route/i }))
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+
+    await waitFor(() => expect(saves).toHaveLength(1))
+    const sent = saves[0].seqs
+    expect(sent.map((s) => [s.productSysId, s.routeLevel])).toEqual([[100, 1], [300, 2]])
+    expect(sent[0].rms).toEqual([expect.objectContaining({ rmType: "PRODUCT", rmProductSysId: 300 })])
+    expect(sent[1].rms).toEqual([expect.objectContaining({ rmType: "GROUP", rmGroupCode: "CHIP2" })])
+  })
+
+  it("add stage after removing a sibling takes max routeSeq + 1", async () => {
+    db.seqs = [stage(10, 100, 1, 1), stage(11, 200, 2, 1), stage(12, 201, 2, 2)]
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: "Cards" }))
+    await user.click(screen.getAllByTitle("Remove stage")[1])
+
+    await user.click(screen.getByRole("button", { name: /^add stage$/i }))
+    const dialog = await screen.findByRole("dialog")
+    const level = within(dialog).getByLabelText(/route level/i)
+    await user.clear(level) // empty input falls back to 1
+    await user.type(level, "2", { initialSelectionStart: 0, initialSelectionEnd: 1 })
+    expect(level).toHaveValue(2)
+    await user.click(within(dialog).getByRole("button", { name: "pick product" }))
+    await user.click(within(dialog).getByRole("button", { name: /^add stage$/i }))
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+
+    await waitFor(() => expect(saves).toHaveLength(1))
+    expect(saves[0].seqs.map((s) => [s.productSysId, s.routeLevel, s.routeSeq])).toContainEqual([400, 2, 3])
   })
 })

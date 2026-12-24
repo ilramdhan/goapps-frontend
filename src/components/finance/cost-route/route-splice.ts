@@ -34,6 +34,29 @@ export function isSelfReferencing(sourceGraph: RouteGraph, targetHeadProductSysI
   return sourceGraph.seqs.some((s) => s.productSysId === targetHeadProductSysId)
 }
 
+/**
+ * attachBlockReason — why `sourceGraph` cannot be attached to a stage, or
+ * undefined when it can. Guarantees spliceGraph never gets a source that would
+ * yield a bridge input without a product reference.
+ */
+export function attachBlockReason(
+  sourceGraph: RouteGraph,
+  targetHeadProductSysId: number,
+  stageRms: CostRouteRm[] = [],
+): string | undefined {
+  if (isSelfReferencing(sourceGraph, targetHeadProductSysId)) {
+    return "This route (or one of its own upstream stages) eventually produces this product itself — attaching it here would create a self-consuming cycle. Pick a different source route."
+  }
+  const fgProductSysId = sourceGraph.seqs.find((s) => s.routeLevel === 1)?.productSysId
+  if (!fgProductSysId) {
+    return "This route has no level-1 (finished good) stage with a product, so there is nothing to link to. Pick a different source route."
+  }
+  if (stageRms.some((rm) => rm.rmType === "PRODUCT" && rm.rmProductSysId === fgProductSysId)) {
+    return "This route's finished-good product is already an input of this stage. Remove that input first or pick a different source route."
+  }
+  return undefined
+}
+
 export interface SpliceParams {
   /** The full source route graph to clone in (already fetched via useRouteGraph). */
   sourceGraph: RouteGraph
