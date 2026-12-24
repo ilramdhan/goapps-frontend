@@ -6,6 +6,7 @@ import * as grpc from "@grpc/grpc-js"
 interface MessageFns<T> {
   encode(message: T, writer?: unknown): { finish(): Uint8Array }
   decode(input: Uint8Array, length?: number): T
+  fromPartial(object: object): T
 }
 
 interface MethodDefinition {
@@ -48,7 +49,9 @@ export function createServiceClient<T extends ServiceDef>(
       requestStream: method.requestStream,
       responseStream: method.responseStream,
       requestSerialize: (value: unknown) => {
-        const writer = method.requestType.encode(value)
+        // fromPartial backfills proto defaults: the encoder writes an undefined
+        // string as the literal "undefined" and throws on an undefined int64.
+        const writer = method.requestType.encode(method.requestType.fromPartial((value ?? {}) as object))
         return Buffer.from(writer.finish())
       },
       requestDeserialize: (buffer: Buffer) => {
