@@ -13,6 +13,7 @@ import { toast } from "sonner"
 
 import { isValidProductRmEdge } from "@/components/finance/cost-route/dag-rules"
 import { computeGridPosition, RM_GAP_X, RM_GAP_Y, RM_W } from "@/components/finance/cost-route/route-graph-layout"
+import { mergeSavedIds } from "@/components/finance/cost-route/route-save-merge"
 import { attachBlockReason, spliceGraph } from "@/components/finance/cost-route/route-splice"
 import {
   RouteSourcePickerList,
@@ -104,6 +105,12 @@ export function RouteGraphEditor({ headId }: Props) {
   // freshly-mutated graph without re-rendering.
   const workingRef = useRef<RouteGraph | null>(null)
   const [dirty, setDirty] = useState(false)
+  // Unsaved edits other than positions — these wait for "Save draft".
+  const hasUnsavedEditsRef = useRef(false)
+  const markEdited = useCallback(() => {
+    hasUnsavedEditsRef.current = true
+    setDirty(true)
+  }, [])
   const [stageDialogState, setStageDialogState] = useState<
     | { open: false }
     | { open: true; defaultLevel?: number; linkToSeqUid?: string; linkDirection?: "upstream" | "downstream" }
@@ -254,7 +261,7 @@ export function RouteGraphEditor({ headId }: Props) {
       }
       return { ...base, seqs: [...base.seqs, newSeq] }
     })
-    setDirty(true)
+    markEdited()
     return { newSeqUid }
   }
 
@@ -274,7 +281,7 @@ export function RouteGraphEditor({ headId }: Props) {
       }
       return { ...base, seqs }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // ---------- rm actions ----------
@@ -299,8 +306,8 @@ export function RouteGraphEditor({ headId }: Props) {
       updatedSeqs[seqIdx] = updatedSeq
       return { ...base, seqs: updatedSeqs }
     })
-    setDirty(true)
-  }, [persisted])
+    markEdited()
+  }, [persisted, markEdited])
 
   const setHeadNotes = (notes: string) => {
     setWorking((prev) => {
@@ -308,7 +315,7 @@ export function RouteGraphEditor({ headId }: Props) {
       if (!base) return prev
       return { ...base, head: { ...base.head, notes } }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // B4 — splice an entire COMPLETE/LOCKED source route in as new upstream
@@ -334,7 +341,7 @@ export function RouteGraphEditor({ headId }: Props) {
       )
       return { ...base, seqs: [...updatedSeqs, ...clonedSeqs] }
     })
-    setDirty(true)
+    markEdited()
   }
 
   const deleteRm = (seqIdx: number, rmIdx: number) => {
@@ -348,7 +355,7 @@ export function RouteGraphEditor({ headId }: Props) {
       )
       return { ...base, seqs: updatedSeqs }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // ---------- position autosave (drag / auto-arrange) ----------
@@ -357,7 +364,8 @@ export function RouteGraphEditor({ headId }: Props) {
   // (drag-stop, auto-arrange) autosave through the same mutation the manual
   // button uses, so error toasts keep working via useSaveRouteGraph's
   // onError. The manual "Save draft" button stays for non-position edits
-  // (stages, RM ratios, notes, etc).
+  // (stages, RM ratios, notes, etc); while any of those is unsaved, positions
+  // wait for it too, because a save always sends the whole graph.
   const isSavingRef = useRef(false)
   useEffect(() => {
     isSavingRef.current = saveM.isPending
@@ -373,11 +381,14 @@ export function RouteGraphEditor({ headId }: Props) {
       saveM.mutate(
         { headId, graph: toSave },
         {
-          onSuccess: () => {
+          onSuccess: (saved) => {
             if (workingRef.current === toSave) {
               workingRef.current = null
+              hasUnsavedEditsRef.current = false
               setWorking(null)
               setDirty(false)
+            } else {
+              setWorking((prev) => prev && mergeSavedIds(prev, toSave, saved))
             }
             opts?.onSaved?.()
           },
@@ -392,7 +403,7 @@ export function RouteGraphEditor({ headId }: Props) {
   const triggerPositionAutosave = useCallback(() => {
     if (locked) return
     const current = workingRef.current
-    if (!current) return
+    if (!current || hasUnsavedEditsRef.current) return
     if (isSavingRef.current) {
       // A save is already in flight — skip this tick. The next position
       // change re-marks dirty and re-schedules, so nothing is lost, just
@@ -578,9 +589,9 @@ export function RouteGraphEditor({ headId }: Props) {
         seqs[seqIdx] = { ...seq, rms }
         return { ...base, seqs }
       })
-      setDirty(true)
+      markEdited()
     },
-    [persisted],
+    [persisted, markEdited],
   )
 
   // F3 — user drew from a node handle and dropped on the empty canvas. Open

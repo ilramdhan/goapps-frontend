@@ -8,7 +8,7 @@
 // never flipped, and "Save draft" never appeared or saved the old value.
 // After a successful save the editor also kept its stale local copy forever.
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { render, screen, waitFor, within } from "@testing-library/react"
+import { act, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { ReactNode } from "react"
@@ -28,15 +28,24 @@ vi.mock("@/components/finance/cost-route/route-graph-flow", () => ({
     graph,
     onStageClick,
     onEdgeClick,
+    onStagePositionChange,
+    onAutoArrange,
+    onAddRm,
   }: {
     graph: import("@/types/finance/cost-route").RouteGraph
     onStageClick?: (uid: string) => void
     onEdgeClick?: (uid: string) => void
+    onStagePositionChange?: (uid: string, x: number, y: number) => void
+    onAutoArrange?: () => void
+    onAddRm?: (uid: string) => void
   }) => (
     <div>
+      <button onClick={onAutoArrange}>auto-arrange</button>
       {graph.seqs.map((s) => (
         <div key={s.uid}>
           <button onClick={() => onStageClick?.(s.uid)}>stage {s.productCode}</button>
+          <button onClick={() => onStagePositionChange?.(s.uid, 50, 60)}>drag {s.productCode}</button>
+          <button onClick={() => onAddRm?.(s.uid)}>plus {s.productCode}</button>
           {s.rms.map((r) => (
             <button key={r.uid} onClick={() => onEdgeClick?.(r.uid)}>
               edge {r.routeRmName} ×{r.routeRmRatio}
@@ -85,6 +94,8 @@ function serverGraph(status = "DRAFT"): RawGraph {
 let db: RawGraph
 let failSave: string | null
 let sourceGraph: RawGraph
+/** When set, the save response waits for it (an in-flight save). */
+let saveGate: Promise<void> | null
 const saves: RawGraph[] = []
 const completes: number[] = []
 
@@ -96,6 +107,7 @@ beforeEach(() => {
   vi.clearAllMocks()
   db = serverGraph()
   failSave = null
+  saveGate = null
   saves.length = 0
   completes.length = 0
   vi.stubGlobal(
@@ -112,7 +124,7 @@ beforeEach(() => {
             if (sent) r.routeRmRatio = sent.routeRmRatio
           }
         }
-        return json({ base: { isSuccess: true }, data: db })
+        return (saveGate ?? Promise.resolve()).then(() => json({ base: { isSuccess: true }, data: db }))
       }
       if (url.includes("/routes/9/graph")) return json({ base: { isSuccess: true }, data: sourceGraph })
       if (url.includes("status=COMPLETE")) {
@@ -286,5 +298,67 @@ describe("RouteGraphEditor stage replace flow", () => {
 
     await waitFor(() => expect(saves).toHaveLength(1))
     expect(saves[0].seqs.map((s) => [s.productSysId, s.routeLevel, s.routeSeq])).toContainEqual([400, 2, 3])
+  })
+})
+
+describe("RouteGraphEditor position autosave", () => {
+  const settle = () => act(() => new Promise((r) => setTimeout(r, 900)))
+
+  it("autosaves a position-only change", async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: "drag ACY-1" }))
+    await waitFor(() => expect(saves).toHaveLength(1), { timeout: 2000 })
+    expect(saves[0].seqs[0]).toMatchObject({ positionX: 50, positionY: 60 })
+  })
+
+  it("does not autosave unsaved edits along with a drag or auto-arrange", async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: "drag ACY-1" }))
+    // The edit lands after the autosave was scheduled, before it fires.
+    await user.click(screen.getByRole("button", { name: /edge Oil/ }))
+    await user.click(screen.getByRole("button", { name: /remove/i }))
+    await settle()
+    await user.click(screen.getByRole("button", { name: "auto-arrange" }))
+    await settle()
+    expect(saves).toHaveLength(0)
+
+    await user.click(screen.getByRole("button", { name: /save draft/i }))
+    await waitFor(() => expect(saves).toHaveLength(1))
+    expect(saves[0].seqs[0].rms).toHaveLength(1)
+
+    // Everything is saved, so a drag autosaves again.
+    await waitFor(() => expect(screen.queryByRole("button", { name: /save draft/i })).not.toBeInTheDocument())
+    await user.click(screen.getByRole("button", { name: "drag ACY-1" }))
+    await waitFor(() => expect(saves).toHaveLength(2), { timeout: 2000 })
+  })
+})
+
+describe("RouteGraphEditor edits during a save", () => {
+  it("keeps the ids the server gave to new rows", async () => {
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: /^add stage$/i }))
+    const dialog = await screen.findByRole("dialog")
+    await user.click(within(dialog).getByRole("button", { name: "pick product" }))
+    await user.click(within(dialog).getByRole("button", { name: /^add stage$/i }))
+
+    let release = () => {}
+    saveGate = new Promise((r) => (release = r))
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+    await waitFor(() => expect(saves).toHaveLength(1))
+    db.seqs.push(stage(50, 400, 2, 1))
+
+    await user.click(screen.getByRole("button", { name: /edge Oil/ }))
+    const input = screen.getByLabelText(/ratio per output unit/i)
+    await user.clear(input)
+    await user.type(input, "2")
+    release()
+    await user.click(await screen.findByRole("button", { name: /save draft/i }))
+
+    await waitFor(() => expect(saves).toHaveLength(2))
+    expect(saves[1].seqs.map((s) => [s.productSysId, s.seqId])).toEqual([[100, 10], [400, 50]])
+    expect(saves[1].seqs[0].rms[0].routeRmRatio).toBe(2)
   })
 })
