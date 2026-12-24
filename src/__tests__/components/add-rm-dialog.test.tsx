@@ -20,6 +20,7 @@ import type { CostRouteHead, RouteGraph } from "@/types/finance/cost-route"
 
 let routesData: { items: CostRouteHead[] } = { items: [] }
 let graphData: RouteGraph | null = null
+let rmGroups: { groupCode: string; groupName: string }[] = []
 
 vi.mock("@/hooks/finance/use-cost-route", () => ({
   useRoutes: () => ({ data: routesData, isLoading: false }),
@@ -29,7 +30,7 @@ vi.mock("@/hooks/finance/use-cost-route", () => ({
 // AddRmDialog module also imports from use-rm-group (RmGroupCombobox, only
 // rendered in manual/GROUP mode) — stub it so the module resolves cleanly.
 vi.mock("@/hooks/finance/use-rm-group", () => ({
-  useRMGroups: () => ({ data: { data: [] }, isLoading: false }),
+  useRMGroups: () => ({ data: { data: rmGroups }, isLoading: false }),
 }))
 
 // ─── Import under test (after mocks are registered) ───────────────────────────
@@ -76,6 +77,33 @@ describe("AddRmDialog — B4 mode toggle + splice source picker", () => {
   beforeEach(() => {
     routesData = { items: [] }
     graphData = null
+    rmGroups = []
+  })
+
+  it("blocks a source route that has no level-1 stage", async () => {
+    routesData = { items: [baseHead({ productCode: "NO-FG" })] }
+    graphData = { head: baseHead(), seqs: [] }
+    const { onAttachRoute } = renderDialog()
+
+    await userEvent.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    await userEvent.click(screen.getByText("NO-FG"))
+    await userEvent.click(await screen.findByRole("button", { name: /attach route/i }))
+
+    expect(await screen.findByText(/no level-1/i)).toBeInTheDocument()
+    expect(onAttachRoute).not.toHaveBeenCalled()
+  })
+
+  it("keeps Add input disabled when the picked RM group has an empty code", async () => {
+    Element.prototype.scrollIntoView = vi.fn()
+    rmGroups = [{ groupCode: "", groupName: "Nameless group" }]
+    renderDialog()
+
+    await userEvent.click(screen.getByLabelText("Source"))
+    await userEvent.click(await screen.findByRole("option", { name: /GROUP/ }))
+    await userEvent.click(screen.getAllByRole("combobox")[1])
+    await userEvent.click(await screen.findByRole("option", { name: /Nameless group/ }))
+
+    expect(screen.getByRole("button", { name: /add input/i })).toBeDisabled()
   })
 
   it("defaults to manual mode showing the PRODUCT/GROUP source select", () => {

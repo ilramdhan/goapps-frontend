@@ -11,7 +11,7 @@
  *    (0,0) (post-ship fix 4a), sharing computeGridPosition with buildFlow()
  */
 import { describe, it, expect } from "vitest"
-import { computeLevelShift, isSelfReferencing, spliceGraph } from "@/components/finance/cost-route/route-splice"
+import { attachBlockReason, computeLevelShift, isSelfReferencing, spliceGraph } from "@/components/finance/cost-route/route-splice"
 import { computeGridPosition } from "@/components/finance/cost-route/route-graph-layout"
 import type { CostRouteSeq, RouteGraph } from "@/types/finance/cost-route"
 
@@ -195,5 +195,26 @@ describe("spliceGraph", () => {
     const { bridgeRm } = spliceGraph({ sourceGraph, targetSeq, existingSeqs: [targetSeq], makeUid })
     expect(bridgeRm.rmProductSysId).toBe(20)
     expect(bridgeRm.routeRmName).toBeUndefined()
+  })
+})
+
+describe("attachBlockReason", () => {
+  const head = { headId: 500, productSysId: 20 } as RouteGraph["head"]
+  const source: RouteGraph = { head, seqs: [seq({ uid: "a", productSysId: 20, routeLevel: 1, routeSeq: 1 })] }
+  const input = { uid: "r", rmId: 1, seqId: 1, parentProductSysId: 100, rmType: "PRODUCT" as const, routeRmRatio: 1 }
+
+  it("allows a usable source", () => {
+    expect(attachBlockReason(source, 100, [{ ...input, rmProductSysId: 99 }])).toBeUndefined()
+  })
+
+  it("blocks a source without a level-1 product", () => {
+    const noLevel1 = { head, seqs: [seq({ uid: "a", productSysId: 20, routeLevel: 2, routeSeq: 1 })] }
+    const zero = { head, seqs: [seq({ uid: "a", productSysId: 0, routeLevel: 1, routeSeq: 1 })] }
+    expect(attachBlockReason(noLevel1, 100)).toMatch(/no level-1/)
+    expect(attachBlockReason(zero, 100)).toMatch(/no level-1/)
+  })
+
+  it("blocks a source whose FG product already feeds the stage", () => {
+    expect(attachBlockReason(source, 100, [{ ...input, rmProductSysId: 20 }])).toMatch(/already an input/)
   })
 })

@@ -13,7 +13,7 @@ import { toast } from "sonner"
 
 import { isValidProductRmEdge } from "@/components/finance/cost-route/dag-rules"
 import { computeGridPosition, RM_GAP_X, RM_GAP_Y, RM_W } from "@/components/finance/cost-route/route-graph-layout"
-import { isSelfReferencing, spliceGraph } from "@/components/finance/cost-route/route-splice"
+import { attachBlockReason, spliceGraph } from "@/components/finance/cost-route/route-splice"
 import {
   RouteSourcePickerList,
   RouteSourcePreview,
@@ -229,7 +229,9 @@ export function RouteGraphEditor({ headId }: Props) {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
-      const existing = base.seqs.filter((s) => s.routeLevel === level).length
+      // max + 1, not count + 1: removing a middle stage leaves a gap, and
+      // (head, level, seq) must stay unique.
+      const lastSeq = Math.max(0, ...base.seqs.filter((s) => s.routeLevel === level).map((s) => s.routeSeq))
       // Pure updater: never mutate `prev`. Under React StrictMode the updater is
       // double-invoked with the same `prev`, so an in-place push would append the
       // stage twice with a shared uid. Build a fresh seqs array instead.
@@ -241,7 +243,7 @@ export function RouteGraphEditor({ headId }: Props) {
         productCode,
         productName,
         routeLevel: level,
-        routeSeq: existing + 1,
+        routeSeq: lastSeq + 1,
         routeName: meta?.routeName || undefined,
         routeItemCode: meta?.routeItemCode || undefined,
         routeShadeCode: meta?.routeShadeCode || undefined,
@@ -260,7 +262,17 @@ export function RouteGraphEditor({ headId }: Props) {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
-      return { ...base, seqs: base.seqs.filter((s) => s.uid !== seqUid) }
+      const removed = base.seqs.find((s) => s.uid === seqUid)
+      if (!removed) return base
+      let seqs = base.seqs.filter((s) => s.uid !== seqUid)
+      // PRODUCT inputs need a stage producing them, otherwise the save is refused.
+      if (!seqs.some((s) => s.productSysId === removed.productSysId)) {
+        seqs = seqs.map((s) => ({
+          ...s,
+          rms: s.rms.filter((r) => r.rmType !== "PRODUCT" || r.rmProductSysId !== removed.productSysId),
+        }))
+      }
+      return { ...base, seqs }
     })
     setDirty(true)
   }
@@ -978,6 +990,7 @@ export function RouteGraphEditor({ headId }: Props) {
           // Products produced at higher levels are candidates for PRODUCT-type RM:
           upstreamProducts={upstreamProductsForLevel(seqs[rmDialog.seqIdx]?.routeLevel ?? 1)}
           headProductSysId={head?.productSysId ?? 0}
+          stageRms={seqs[rmDialog.seqIdx]?.rms}
           onAdd={(rm) => {
             addRm(rmDialog.seqIdx, rm)
             setRmDialog(null)
@@ -1188,6 +1201,7 @@ export function AddRmDialog({
   stageLevel,
   upstreamProducts,
   headProductSysId,
+  stageRms,
   onAdd,
   onAttachRoute,
 }: {
@@ -1197,6 +1211,8 @@ export function AddRmDialog({
   upstreamProducts: UpstreamProduct[]
   /** The route's own head product — excluded from the attach picker and used for the self-reference guard. */
   headProductSysId: number
+  /** Current inputs of the receiving stage — blocks attaching the same product twice. */
+  stageRms?: CostRouteRm[]
   onAdd: (rm: Omit<CostRouteRm, "uid">) => void
   /** B4 — splice mode: caller merges the fetched source graph in as new upstream levels. */
   onAttachRoute: (sourceGraph: RouteGraph) => void
@@ -1212,31 +1228,27 @@ export function AddRmDialog({
   const [notes, setNotes] = useState("")
 
   const picker = useRouteSourcePicker(headProductSysId)
-  const [selfRefError, setSelfRefError] = useState<string | undefined>(undefined)
+  const [attachError, setAttachError] = useState<string | undefined>(undefined)
 
   const isValid =
     Number(ratio) > 0 &&
     ((rmType === "PRODUCT" && !!productPick) ||
-      (rmType === "GROUP" && !!groupPick))
+      (rmType === "GROUP" && !!groupPick?.code))
 
   function handleClose() {
     picker.reset()
     setSourceMode("manual")
-    setSelfRefError(undefined)
+    setAttachError(undefined)
     onClose()
   }
 
   function handleAttachConfirm() {
     if (!picker.sourceGraph) return
-    // Client-side pre-check mirroring the backend's ErrSelfReferencingRoute
-    // guard — fast UX feedback; SaveGraph re-validates server-side regardless.
-    if (isSelfReferencing(picker.sourceGraph, headProductSysId)) {
-      setSelfRefError(
-        "This route (or one of its own upstream stages) eventually produces this product itself — attaching it here would create a self-consuming cycle. Pick a different source route.",
-      )
-      return
-    }
-    setSelfRefError(undefined)
+    // Client-side pre-check (incl. the backend's ErrSelfReferencingRoute guard)
+    // — fast UX feedback; SaveGraph re-validates server-side regardless.
+    const reason = attachBlockReason(picker.sourceGraph, headProductSysId, stageRms)
+    setAttachError(reason)
+    if (reason) return
     onAttachRoute(picker.sourceGraph)
     picker.reset()
     setSourceMode("manual")
@@ -1379,11 +1391,11 @@ export function AddRmDialog({
                     </AlertDescription>
                   </Alert>
 
-                  {selfRefError && (
+                  {attachError && (
                     <Alert variant="destructive">
                       <AlertTriangle className="h-4 w-4" />
                       <AlertTitle className="text-xs font-semibold">Can&apos;t attach this route</AlertTitle>
-                      <AlertDescription className="text-xs">{selfRefError}</AlertDescription>
+                      <AlertDescription className="text-xs">{attachError}</AlertDescription>
                     </Alert>
                   )}
                 </RouteSourcePreview>
@@ -1442,7 +1454,13 @@ export function AddRmDialog({
           )}
           {sourceMode === "attach" && picker.step === "confirm" && (
             <>
-              <Button variant="ghost" onClick={picker.back}>
+              <Button
+                variant="ghost"
+                onClick={() => {
+                  setAttachError(undefined)
+                  picker.back()
+                }}
+              >
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
               </Button>
               <Button onClick={handleAttachConfirm} disabled={picker.isGraphLoading}>
