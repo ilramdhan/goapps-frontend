@@ -118,7 +118,7 @@ export function RouteSourcePickerList({ state }: { state: RouteSourcePickerState
       <DebouncedSearchInput
         value={state.search}
         onValueChange={state.setSearch}
-        placeholder="Search source product by code or name…"
+        placeholder="Search source product by code, name, or item code…"
         autoFocus
       />
       <div className="max-h-80 overflow-y-auto rounded-md border divide-y">

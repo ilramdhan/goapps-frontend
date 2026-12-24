@@ -119,7 +119,7 @@ export default function RoutesPageClient() {
         <DebouncedSearchInput
           value={filters.search || ""}
           onValueChange={(search) => setFilters({ ...filters, search, page: 1 })}
-          placeholder="Search by product code or name…"
+          placeholder="Search by product code, name, or item code…"
           className="h-9"
           containerClassName="min-w-0 sm:col-span-2 lg:col-span-1"
         />

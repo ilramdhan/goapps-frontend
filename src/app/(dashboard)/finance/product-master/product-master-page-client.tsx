@@ -222,7 +222,11 @@ export default function ProductMasterPageClient() {
   }
 
   function handleExport() {
-    void exportEntity("product_master")
+    // The export RPC only knows search and status; type/shade/RM filters are not applied.
+    void exportEntity("product_master", {
+      search: filters.search?.trim() ?? "",
+      activeFilter: filters.activeFilter || "active",
+    })
   }
 
   async function handleBulkExport() {
