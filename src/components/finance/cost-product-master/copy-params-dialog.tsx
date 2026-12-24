@@ -38,8 +38,8 @@ export function CopyParamsDialog({ productSysId, onOpenChange }: Props) {
         <DialogHeader>
           <DialogTitle>Copy parameters from another product</DialogTitle>
           <DialogDescription>
-            Values already on this product are overwritten for parameters the source also has. The Item Code is
-            never copied. MB parameters are not copied when the shades differ.
+            Values already on this product are overwritten for parameters the source also has. The Item Code,
+            its links, and the item and shade names are never copied. MB parameters are not copied when the shades differ.
           </DialogDescription>
         </DialogHeader>
         <div className="min-w-0 space-y-2">
