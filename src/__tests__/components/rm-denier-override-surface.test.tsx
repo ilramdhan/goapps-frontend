@@ -29,7 +29,7 @@ function panel(rm: Partial<CostRouteRm>) {
   const { full, seq } = mk(rm)
   return render(
     <TooltipProvider>
-      <RouteGraphEditPanel mode="rm" seq={seq} rm={full} rmIdx={0} locked={false} onClose={() => {}} onChangeRatio={() => {}} onRemove={() => {}} />
+      <RouteGraphEditPanel mode="rm" seq={seq} rm={full} locked={false} onClose={() => {}} onChangeRatio={() => {}} onRemove={() => {}} />
     </TooltipProvider>,
   )
 }

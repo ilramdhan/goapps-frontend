@@ -136,7 +136,7 @@ export function AttachRouteDialog({
               <Button variant="ghost" onClick={picker.back} disabled={attachM.isPending}>
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
               </Button>
-              <Button onClick={handleConfirm} disabled={attachM.isPending || picker.isGraphLoading}>
+              <Button onClick={handleConfirm} disabled={attachM.isPending || picker.isGraphLoading || !picker.sourceGraph}>
                 {attachM.isPending ? "Attaching…" : "Attach route"}
               </Button>
             </>

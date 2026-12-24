@@ -14,17 +14,19 @@ import { describe, it, expect, vi, beforeEach } from "vitest"
 import { render, screen } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
-import type { CostRouteHead, RouteGraph } from "@/types/finance/cost-route"
+import type { CostRouteHead, CostRouteSeq, RouteGraph } from "@/types/finance/cost-route"
 
 // ─── Module mocks ─────────────────────────────────────────────────────────────
 
-let routesData: { items: CostRouteHead[] } = { items: [] }
+let routesData: { items: CostRouteHead[]; total?: number } = { items: [] }
 let graphData: RouteGraph | null = null
+let graphError = false
+const refetchGraph = vi.fn()
 let rmGroups: { groupCode: string; groupName: string }[] = []
 
 vi.mock("@/hooks/finance/use-cost-route", () => ({
   useRoutes: () => ({ data: routesData, isLoading: false }),
-  useRouteGraph: () => ({ data: graphData, isLoading: false }),
+  useRouteGraph: () => ({ data: graphData, isLoading: false, isError: graphError, refetch: refetchGraph }),
 }))
 
 // AddRmDialog module also imports from use-rm-group (RmGroupCombobox, only
@@ -55,7 +57,11 @@ function baseHead(overrides: Partial<CostRouteHead> = {}): CostRouteHead {
   }
 }
 
-function renderDialog(onAttachRoute = vi.fn(), headProductSysId = 100) {
+function renderDialog(
+  onAttachRoute = vi.fn(),
+  headProductSysId = 100,
+  props: Partial<React.ComponentProps<typeof AddRmDialog>> = {},
+) {
   const qc = new QueryClient({ defaultOptions: { queries: { retry: false } } })
   render(
     <QueryClientProvider client={qc}>
@@ -67,6 +73,7 @@ function renderDialog(onAttachRoute = vi.fn(), headProductSysId = 100) {
         headProductSysId={headProductSysId}
         onAdd={vi.fn()}
         onAttachRoute={onAttachRoute}
+        {...props}
       />
     </QueryClientProvider>,
   )
@@ -77,6 +84,7 @@ describe("AddRmDialog — B4 mode toggle + splice source picker", () => {
   beforeEach(() => {
     routesData = { items: [] }
     graphData = null
+    graphError = false
     rmGroups = []
   })
 
@@ -196,5 +204,83 @@ describe("AddRmDialog — B4 mode toggle + splice source picker", () => {
     await userEvent.click(await screen.findByRole("button", { name: /attach route/i }))
 
     expect(onAttachRoute).toHaveBeenCalledWith(graphData)
+  })
+})
+
+describe("AddRmDialog — inputs the stage already has", () => {
+  const input = { rmId: 1, seqId: 1, parentProductSysId: 100, routeRmRatio: 1 }
+  const stage: CostRouteSeq = {
+    uid: "s", seqId: 1, headId: 1, productSysId: 100, routeLevel: 1, routeSeq: 1, positionX: 0, positionY: 0,
+    rms: [
+      { ...input, uid: "a", rmType: "PRODUCT", rmProductSysId: 200 },
+      { ...input, uid: "b", rmType: "GROUP", rmGroupCode: "OIL" },
+    ],
+  }
+  const p200 = { productSysId: 200, productCode: "P200", level: 2 }
+
+  beforeEach(() => {
+    Element.prototype.scrollIntoView = vi.fn()
+  })
+
+  it("does not offer an upstream product twice", async () => {
+    renderDialog(vi.fn(), 100, { stage, upstreamProducts: [p200, { productSysId: 300, productCode: "P300", level: 2 }] })
+    await userEvent.click(screen.getAllByRole("combobox")[1])
+    expect(await screen.findByRole("option", { name: /P300/ })).toBeInTheDocument()
+    expect(screen.queryByRole("option", { name: /P200/ })).not.toBeInTheDocument()
+  })
+
+  it("says so when every upstream product is already an input", () => {
+    renderDialog(vi.fn(), 100, { stage, upstreamProducts: [p200] })
+    expect(screen.getByText(/already an input of this stage/i)).toBeInTheDocument()
+    expect(screen.queryByText(/no upstream stages/i)).not.toBeInTheDocument()
+  })
+
+  it("warns about a repeated group but still allows it", async () => {
+    rmGroups = [{ groupCode: "OIL", groupName: "Oil" }, { groupCode: "CHIP", groupName: "Chip" }]
+    renderDialog(vi.fn(), 100, { stage })
+    await userEvent.click(screen.getByLabelText("Source"))
+    await userEvent.click(await screen.findByRole("option", { name: /GROUP/ }))
+    await userEvent.click(screen.getAllByRole("combobox")[1])
+    await userEvent.click(await screen.findByRole("option", { name: /CHIP/ }))
+    expect(screen.queryByText(/group is already an input/i)).not.toBeInTheDocument()
+
+    await userEvent.click(screen.getAllByRole("combobox")[1])
+    await userEvent.click(await screen.findByRole("option", { name: /OIL/ }))
+    expect(screen.getByText(/group is already an input/i)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /add input/i })).toBeEnabled()
+  })
+})
+
+describe("route source picker", () => {
+  beforeEach(() => {
+    graphData = null
+    graphError = false
+  })
+
+  it("says when the list is cut off", async () => {
+    // The same mock answers both the COMPLETE and the LOCKED query.
+    routesData = { items: [baseHead()], total: 30 }
+    renderDialog()
+    await userEvent.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    expect(screen.getByText("Showing the first 1 of 60 routes. Refine the search to find others.")).toBeInTheDocument()
+  })
+
+  it("stays quiet when everything is listed", async () => {
+    routesData = { items: [baseHead()], total: 1 }
+    renderDialog()
+    await userEvent.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    expect(screen.queryByText(/showing the first/i)).not.toBeInTheDocument()
+  })
+
+  it("shows a load error with a retry and blocks attaching", async () => {
+    routesData = { items: [baseHead()] }
+    graphError = true
+    renderDialog()
+    await userEvent.click(screen.getByRole("button", { name: /attach an existing route/i }))
+    await userEvent.click(screen.getByText("SRC-A"))
+    expect(screen.getByText(/could not load this route/i)).toBeInTheDocument()
+    expect(screen.getByRole("button", { name: /attach route/i })).toBeDisabled()
+    await userEvent.click(screen.getByRole("button", { name: /try again/i }))
+    expect(refetchGraph).toHaveBeenCalled()
   })
 })

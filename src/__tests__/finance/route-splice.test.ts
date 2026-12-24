@@ -202,9 +202,11 @@ describe("attachBlockReason", () => {
   const head = { headId: 500, productSysId: 20 } as RouteGraph["head"]
   const source: RouteGraph = { head, seqs: [seq({ uid: "a", productSysId: 20, routeLevel: 1, routeSeq: 1 })] }
   const input = { uid: "r", rmId: 1, seqId: 1, parentProductSysId: 100, rmType: "PRODUCT" as const, routeRmRatio: 1 }
+  const stageWith = (rmProductSysId: number) =>
+    seq({ uid: "s", productSysId: 100, routeLevel: 1, routeSeq: 1, rms: [{ ...input, rmProductSysId }] })
 
   it("allows a usable source", () => {
-    expect(attachBlockReason(source, 100, [{ ...input, rmProductSysId: 99 }])).toBeUndefined()
+    expect(attachBlockReason(source, 100, stageWith(99))).toBeUndefined()
   })
 
   it("blocks a source without a level-1 product", () => {
@@ -215,6 +217,75 @@ describe("attachBlockReason", () => {
   })
 
   it("blocks a source whose FG product already feeds the stage", () => {
-    expect(attachBlockReason(source, 100, [{ ...input, rmProductSysId: 20 }])).toMatch(/already an input/)
+    expect(attachBlockReason(source, 100, stageWith(20))).toMatch(/already an input/)
+  })
+})
+
+describe("products shared by the source and the target route", () => {
+  const HEAD = { headId: 500, productSysId: 20 } as RouteGraph["head"]
+  /** Stage `p<product>` at `level`, consuming `inputs`. */
+  const st = (product: number, level: number, inputs: number[] = [], over: Partial<CostRouteSeq> = {}) =>
+    seq({
+      uid: `p${product}`, productSysId: product, productCode: `P${product}`, routeLevel: level, routeSeq: 1,
+      rms: inputs.map((p) => ({
+        uid: `${product}-${p}`, rmId: 1, seqId: 1, parentProductSysId: product, rmType: "PRODUCT" as const, rmProductSysId: p, routeRmRatio: 1,
+      })),
+      ...over,
+    })
+  const source = (...seqs: CostRouteSeq[]): RouteGraph => ({ head: HEAD, seqs })
+  const levels = (seqs: CostRouteSeq[]) => seqs.map((s) => [s.productSysId, s.routeLevel, s.routeSeq])
+
+  it("reuses the target's stage and drops what only that stage needed", () => {
+    // 20 <- 30 <- 40, 20 <- 50; 60 has no consumer. The target already makes 30.
+    const sourceGraph = source(st(20, 1, [30, 50]), st(30, 2, [40]), st(50, 2), st(40, 3), st(60, 3))
+    const target = st(100, 1)
+    const existing = [target, st(30, 4, [31]), st(31, 5)]
+    const r = spliceGraph({ sourceGraph, targetSeq: target, existingSeqs: existing })
+    expect(r.clonedSeqs.map((s) => s.productSysId)).toEqual([20, 50, 60])
+    expect(r.reusedSeqs.map((s) => s.uid)).toEqual(["p30"])
+    // Already deep enough: nothing in the target moves.
+    expect(r.existingSeqs).toEqual(existing)
+  })
+
+  it("keeps a shared stage's producer when a cloned stage needs it too", () => {
+    const sourceGraph = source(st(20, 1, [30, 40]), st(30, 2, [40]), st(40, 3))
+    const target = st(100, 1)
+    const r = spliceGraph({ sourceGraph, targetSeq: target, existingSeqs: [target, st(30, 4)] })
+    expect(r.clonedSeqs.map((s) => s.productSysId)).toEqual([20, 40])
+  })
+
+  it("clones a product repeated inside the source once", () => {
+    const sourceGraph = source(st(20, 1, [30]), st(30, 2), st(30, 3, [], { uid: "again" }))
+    const target = st(100, 1)
+    const r = spliceGraph({ sourceGraph, targetSeq: target, existingSeqs: [target] })
+    expect(r.clonedSeqs.map((s) => s.productSysId)).toEqual([20, 30])
+  })
+
+  it("raises a reused stage above its new consumer and cascades to its producers", () => {
+    // Target: 100@1 <- 30@2 <- 31@3. Source FG 20 lands at 2 and needs 30 -> 30@3, 31@4.
+    const sourceGraph = source(st(20, 1, [30]), st(30, 2))
+    const target = st(100, 1, [30])
+    const existing = [target, st(30, 2, [31], { positionX: 7, positionY: 7 }), st(31, 3), st(90, 3, [], { routeSeq: 2 })]
+    const r = spliceGraph({ sourceGraph, targetSeq: target, existingSeqs: existing })
+    expect(levels(r.existingSeqs)).toEqual([[100, 1, 1], [30, 3, 3], [31, 4, 1], [90, 3, 2]])
+    expect(levels(r.clonedSeqs)).toEqual([[20, 2, 2]])
+    const at = computeGridPosition(3, 2, 4)
+    expect(r.existingSeqs[1]).toMatchObject({ uid: "p30", positionX: at.x, positionY: at.y })
+  })
+
+  it("leaves products already repeated in the target alone", () => {
+    const target = st(100, 1, [30])
+    const existing = [target, st(30, 2), st(30, 4, [], { uid: "deep" })]
+    const r = spliceGraph({ sourceGraph: source(st(20, 1, [30]), st(30, 2)), targetSeq: target, existingSeqs: existing })
+    expect(r.existingSeqs).toEqual(existing)
+  })
+
+  it("blocks a source that would make a product need itself", () => {
+    // 100 <- 30 (receiving stage); the source's 20 needs 30.
+    const target = st(30, 2)
+    const seqs = [st(100, 1, [30]), target]
+    expect(attachBlockReason(source(st(20, 1, [30]), st(30, 2)), 100, target, seqs)).toMatch(/loop/i)
+    expect(attachBlockReason(source(st(30, 1)), 100, target, seqs)).toMatch(/loop/i)
+    expect(attachBlockReason(source(st(20, 1, [40]), st(40, 2)), 100, target, seqs)).toBeUndefined()
   })
 })

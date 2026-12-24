@@ -164,7 +164,7 @@ describe("RouteGraphEditPanel", () => {
   it("rm mode: denier line shows read-only computed ratio + badge + tooltip", async () => {
     render(
       <RouteGraphEditPanel
-        mode="rm" seq={seq} rm={poy} rmIdx={0} locked={false}
+        mode="rm" seq={seq} rm={poy} locked={false}
         onClose={() => {}} onChangeRatio={() => {}} onRemove={() => {}}
       />,
     )
@@ -184,7 +184,7 @@ describe("RouteGraphEditPanel", () => {
     const onChangeRatio = vi.fn()
     render(
       <RouteGraphEditPanel
-        mode="rm" seq={seq} rm={inputLine} rmIdx={2} locked={false}
+        mode="rm" seq={seq} rm={inputLine} locked={false}
         onClose={() => {}} onChangeRatio={onChangeRatio} onRemove={() => {}}
       />,
     )

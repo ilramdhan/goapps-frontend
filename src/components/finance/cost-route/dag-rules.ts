@@ -65,19 +65,14 @@ export function wouldCreateCycle(
   // isValidProductRmEdge already rejected this before we got here.
   if (upstream.seqId !== 0 && upstream.seqId === downstream.seqId) return true
 
-  // BFS over seq ids (more robust than productSysId-keyed BFS — even though
+  // BFS over stages (more robust than productSysId-keyed BFS — even though
   // seeds keep products unique per seq, hand-built routes can repeat).
-  const visited = new Set<number>()
+  const visited = new Set<CostRouteSeq>()
   const queue: CostRouteSeq[] = [upstream]
   while (queue.length > 0) {
     const current = queue.shift()!
-    // We treat seqId === 0 (unsaved) seqs by visiting them at most once via
-    // object identity — a Set<CostRouteSeq> would do that, but in practice
-    // unsaved nodes have no inbound RMs yet so the BFS terminates quickly.
-    if (current.seqId !== 0) {
-      if (visited.has(current.seqId)) continue
-      visited.add(current.seqId)
-    }
+    if (visited.has(current)) continue
+    visited.add(current)
     // Did we reach downstream? Then adding the edge would close a cycle.
     if (
       current === downstream ||
@@ -85,12 +80,11 @@ export function wouldCreateCycle(
     ) {
       return true
     }
-    // Walk upstream via PRODUCT-RM links: for each rm, find the seq whose
-    // productSysId matches and enqueue it.
+    // Walk upstream via PRODUCT-RM links: for each rm, enqueue every seq
+    // producing that product.
     for (const rm of current.rms ?? []) {
       if (rm.rmType !== "PRODUCT" || !rm.rmProductSysId) continue
-      const upstreamSeq = graph.seqs.find((s) => s.productSysId === rm.rmProductSysId)
-      if (upstreamSeq) queue.push(upstreamSeq)
+      queue.push(...graph.seqs.filter((s) => s.productSysId === rm.rmProductSysId))
     }
   }
   return false

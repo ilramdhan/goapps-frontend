@@ -25,6 +25,7 @@ import { useMemo, useState } from "react"
 
 import { DebouncedSearchInput } from "@/components/common/debounced-search-input"
 import { StatusBadge } from "@/components/common/status-badge"
+import { Button } from "@/components/ui/button"
 import { useRouteGraph, useRoutes } from "@/hooks/finance/use-cost-route"
 import { type CostRouteHead, type RouteGraph, getRouteLevelSummary } from "@/types/finance/cost-route"
 
@@ -37,10 +38,14 @@ export interface RouteSourcePickerState {
   isListLoading: boolean
   /** COMPLETE/LOCKED routes only, excluding the given product, deduped + sorted by product code. */
   candidates: CostRouteHead[]
+  /** Matching routes on the server, when more than were fetched. */
+  truncatedTotal: number | undefined
   selectedHeadId: number | undefined
   selectedRoute: CostRouteHead | undefined
   sourceGraph: RouteGraph | null | undefined
   isGraphLoading: boolean
+  isGraphError: boolean
+  retryGraph: () => void
   levelSummary: string
   pick: (headId: number) => void
   back: () => void
@@ -78,9 +83,16 @@ export function useRouteSourcePicker(excludeProductSysId: number): RouteSourcePi
       .sort((a, b) => (a.productCode || "").localeCompare(b.productCode || ""))
   }, [complete.data, locked.data, excludeProductSysId])
 
-  const { data: sourceGraph, isLoading: isGraphLoading } = useRouteGraph(
-    step === "confirm" ? selectedHeadId : undefined,
-  )
+  const lists = [complete.data, locked.data]
+  const isTruncated = lists.some((d) => d && d.total > d.items.length)
+  const truncatedTotal = isTruncated ? lists.reduce((sum, d) => sum + (d?.total ?? 0), 0) : undefined
+
+  const {
+    data: sourceGraph,
+    isLoading: isGraphLoading,
+    isError,
+    refetch,
+  } = useRouteGraph(step === "confirm" ? selectedHeadId : undefined)
   const selectedRoute = useMemo(
     () => candidates.find((h) => h.headId === selectedHeadId),
     [candidates, selectedHeadId],
@@ -93,10 +105,13 @@ export function useRouteSourcePicker(excludeProductSysId: number): RouteSourcePi
     setSearch: setSearchState,
     isListLoading,
     candidates,
+    truncatedTotal,
     selectedHeadId,
     selectedRoute,
     sourceGraph,
     isGraphLoading,
+    isGraphError: isError && !sourceGraph,
+    retryGraph: () => void refetch(),
     levelSummary,
     pick: (headId: number) => {
       setSelectedHeadId(headId)
@@ -153,6 +168,11 @@ export function RouteSourcePickerList({ state }: { state: RouteSourcePickerState
           </button>
         ))}
       </div>
+      {!state.isListLoading && state.truncatedTotal !== undefined && (
+        <p className="text-xs text-muted-foreground">
+          Showing the first {state.candidates.length} of {state.truncatedTotal} routes. Refine the search to find others.
+        </p>
+      )}
     </div>
   )
 }
@@ -191,6 +211,13 @@ export function RouteSourcePreview({
         {state.isGraphLoading ? (
           <div className="flex items-center gap-2 text-sm text-muted-foreground">
             <Loader2 className="h-4 w-4 animate-spin" /> Loading route graph…
+          </div>
+        ) : state.isGraphError ? (
+          <div role="alert" className="flex flex-wrap items-center gap-2 text-sm text-destructive">
+            Could not load this route.
+            <Button type="button" size="sm" variant="outline" onClick={state.retryGraph}>
+              Try again
+            </Button>
           </div>
         ) : (
           <div className="flex items-center gap-2 rounded-md border bg-muted/30 px-3 py-2 text-sm font-mono">

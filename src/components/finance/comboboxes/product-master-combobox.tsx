@@ -17,10 +17,12 @@ interface ProductMasterComboboxProps {
   placeholder?: string
   disabled?: boolean
   className?: string
+  "aria-describedby"?: string
 }
 
 export function ProductMasterCombobox({
   value, onChange, excludeSysId, placeholder = "Select product…", disabled, className,
+  "aria-describedby": ariaDescribedBy,
 }: ProductMasterComboboxProps) {
   const [open, setOpen] = useState(false)
   const [search, setSearch] = useState("")
@@ -39,6 +41,7 @@ export function ProductMasterCombobox({
           variant="outline"
           role="combobox"
           aria-expanded={open}
+          aria-describedby={ariaDescribedBy}
           disabled={disabled}
           className={cn("w-full justify-between font-normal", className)}
         >

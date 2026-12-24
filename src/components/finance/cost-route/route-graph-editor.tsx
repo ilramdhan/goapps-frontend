@@ -13,6 +13,7 @@ import { toast } from "sonner"
 
 import { isValidProductRmEdge } from "@/components/finance/cost-route/dag-rules"
 import { computeGridPosition, RM_GAP_X, RM_GAP_Y, RM_W } from "@/components/finance/cost-route/route-graph-layout"
+import { mergeSavedIds } from "@/components/finance/cost-route/route-save-merge"
 import { attachBlockReason, spliceGraph } from "@/components/finance/cost-route/route-splice"
 import {
   RouteSourcePickerList,
@@ -97,6 +98,17 @@ interface Props {
   headId: number
 }
 
+/** A stage held in open-dialog state. The uid is re-minted when the graph is
+ * refetched without local edits, so the persisted id is the fallback. */
+interface StageRef {
+  uid: string
+  seqId: number
+}
+
+function findStage(seqs: CostRouteSeq[], ref: StageRef): CostRouteSeq | undefined {
+  return seqs.find((s) => s.uid === ref.uid) ?? seqs.find((s) => s.seqId !== 0 && s.seqId === ref.seqId)
+}
+
 export function RouteGraphEditor({ headId }: Props) {
   const { data: persisted, isLoading } = useRouteGraph(headId)
   const [working, setWorking] = useState<RouteGraph | null>(null)
@@ -104,12 +116,18 @@ export function RouteGraphEditor({ headId }: Props) {
   // freshly-mutated graph without re-rendering.
   const workingRef = useRef<RouteGraph | null>(null)
   const [dirty, setDirty] = useState(false)
+  // Unsaved edits other than positions — these wait for "Save draft".
+  const hasUnsavedEditsRef = useRef(false)
+  const markEdited = useCallback(() => {
+    hasUnsavedEditsRef.current = true
+    setDirty(true)
+  }, [])
   const [stageDialogState, setStageDialogState] = useState<
     | { open: false }
-    | { open: true; defaultLevel?: number; linkToSeqUid?: string; linkDirection?: "upstream" | "downstream" }
+    | { open: true; defaultLevel?: number; linkTo?: StageRef; linkDirection?: "upstream" | "downstream" }
   >({ open: false })
   const [forkOpen, setForkOpen] = useState(false)
-  const [rmDialog, setRmDialog] = useState<{ seqIdx: number } | null>(null)
+  const [rmDialog, setRmDialog] = useState<StageRef | null>(null)
   const [deleteConfirmOpen, setDeleteConfirmOpen] = useState(false)
   const [view, setView] = useState<"visual" | "cards">("visual")
   // Inline edit-panel selection — only one of these is set at a time.
@@ -254,7 +272,7 @@ export function RouteGraphEditor({ headId }: Props) {
       }
       return { ...base, seqs: [...base.seqs, newSeq] }
     })
-    setDirty(true)
+    markEdited()
     return { newSeqUid }
   }
 
@@ -274,17 +292,17 @@ export function RouteGraphEditor({ headId }: Props) {
       }
       return { ...base, seqs }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // ---------- rm actions ----------
   // Callers may omit `uid` — a fresh client uid is always stamped here so the
   // new RM is immediately clickable/editable and delete targets exactly one.
-  const addRm = useCallback((seqIdx: number, rm: Omit<CostRouteRm, "uid"> & { uid?: string }) => {
+  const addRm = useCallback((seqUid: string, rm: Omit<CostRouteRm, "uid"> & { uid?: string }) => {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
-      const seq = base.seqs[seqIdx]
+      const seq = base.seqs.find((s) => s.uid === seqUid)
       if (!seq) return base
       const newRm: CostRouteRm = {
         ...rm,
@@ -295,12 +313,10 @@ export function RouteGraphEditor({ headId }: Props) {
         parentProductSysId: seq.productSysId,
       }
       const updatedSeq = { ...seq, rms: [...(seq.rms ?? []), newRm] }
-      const updatedSeqs = [...base.seqs]
-      updatedSeqs[seqIdx] = updatedSeq
-      return { ...base, seqs: updatedSeqs }
+      return { ...base, seqs: base.seqs.map((s) => (s === seq ? updatedSeq : s)) }
     })
-    setDirty(true)
-  }, [persisted])
+    markEdited()
+  }, [persisted, markEdited])
 
   const setHeadNotes = (notes: string) => {
     setWorking((prev) => {
@@ -308,47 +324,47 @@ export function RouteGraphEditor({ headId }: Props) {
       if (!base) return prev
       return { ...base, head: { ...base.head, notes } }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // B4 — splice an entire COMPLETE/LOCKED source route in as new upstream
-  // levels above `seqIdx`'s stage, plus one bridge PRODUCT-RM on that stage
+  // levels above `seqUid`'s stage, plus one bridge PRODUCT-RM on that stage
   // pointing at the source route's FG product. See route-splice.ts for the
   // pure level-shift/clone algorithm; self-reference is pre-checked by the
   // caller (AddRmDialog) before this is invoked.
-  const spliceExistingRoute = (seqIdx: number, sourceGraph: RouteGraph) => {
+  const spliceExistingRoute = (seqUid: string, sourceGraph: RouteGraph) => {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
-      const targetSeq = base.seqs[seqIdx]
+      const targetSeq = base.seqs.find((s) => s.uid === seqUid)
       if (!targetSeq) return base
-      const { clonedSeqs, bridgeRm } = spliceGraph({ sourceGraph, targetSeq, existingSeqs: base.seqs })
+      const { clonedSeqs, existingSeqs, bridgeRm } = spliceGraph({ sourceGraph, targetSeq, existingSeqs: base.seqs })
       const newBridgeRm: CostRouteRm = {
         ...bridgeRm,
         uid: newUid(),
         seqId: targetSeq.seqId,
         parentProductSysId: targetSeq.productSysId,
       }
-      const updatedSeqs = base.seqs.map((s, i) =>
-        i === seqIdx ? { ...s, rms: [...(s.rms ?? []), newBridgeRm] } : s,
+      const updatedSeqs = existingSeqs.map((s) =>
+        s.uid === seqUid ? { ...s, rms: [...(s.rms ?? []), newBridgeRm] } : s,
       )
       return { ...base, seqs: [...updatedSeqs, ...clonedSeqs] }
     })
-    setDirty(true)
+    markEdited()
   }
 
-  const deleteRm = (seqIdx: number, rmIdx: number) => {
+  const deleteRm = (rmUid: string) => {
     setWorking((prev) => {
       const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
       if (!base) return prev
-      const updatedSeqs = base.seqs.map((seq, i) =>
-        i === seqIdx
-          ? { ...seq, rms: seq.rms.filter((_, j) => j !== rmIdx) }
+      const updatedSeqs = base.seqs.map((seq) =>
+        seq.rms.some((r) => r.uid === rmUid)
+          ? { ...seq, rms: seq.rms.filter((r) => r.uid !== rmUid) }
           : seq,
       )
       return { ...base, seqs: updatedSeqs }
     })
-    setDirty(true)
+    markEdited()
   }
 
   // ---------- position autosave (drag / auto-arrange) ----------
@@ -357,7 +373,8 @@ export function RouteGraphEditor({ headId }: Props) {
   // (drag-stop, auto-arrange) autosave through the same mutation the manual
   // button uses, so error toasts keep working via useSaveRouteGraph's
   // onError. The manual "Save draft" button stays for non-position edits
-  // (stages, RM ratios, notes, etc).
+  // (stages, RM ratios, notes, etc); while any of those is unsaved, positions
+  // wait for it too, because a save always sends the whole graph.
   const isSavingRef = useRef(false)
   useEffect(() => {
     isSavingRef.current = saveM.isPending
@@ -373,11 +390,14 @@ export function RouteGraphEditor({ headId }: Props) {
       saveM.mutate(
         { headId, graph: toSave },
         {
-          onSuccess: () => {
+          onSuccess: (saved) => {
             if (workingRef.current === toSave) {
               workingRef.current = null
+              hasUnsavedEditsRef.current = false
               setWorking(null)
               setDirty(false)
+            } else {
+              setWorking((prev) => prev && mergeSavedIds(prev, toSave, saved))
             }
             opts?.onSaved?.()
           },
@@ -392,7 +412,7 @@ export function RouteGraphEditor({ headId }: Props) {
   const triggerPositionAutosave = useCallback(() => {
     if (locked) return
     const current = workingRef.current
-    if (!current) return
+    if (!current || hasUnsavedEditsRef.current) return
     if (isSavingRef.current) {
       // A save is already in flight — skip this tick. The next position
       // change re-marks dirty and re-schedules, so nothing is lost, just
@@ -527,8 +547,7 @@ export function RouteGraphEditor({ headId }: Props) {
         toast.error(verdict.reason)
         return
       }
-      const downstreamIdx = current.seqs.indexOf(downstream)
-      addRm(downstreamIdx, {
+      addRm(downstream.uid, {
         rmId: 0,
         seqId: downstream.seqId,
         parentProductSysId: downstream.productSysId,
@@ -562,25 +581,22 @@ export function RouteGraphEditor({ headId }: Props) {
 
   // Update a single RM's ratio (used by both seq-panel rows + rm-panel).
   const updateRmRatio = useCallback(
-    (seqIdx: number, rmIdx: number, next: number) => {
+    (rmUid: string, next: number) => {
       if (!Number.isFinite(next) || next <= 0) return
       setWorking((prev) => {
         const base = prev ?? (persisted ? (JSON.parse(JSON.stringify(persisted)) as RouteGraph) : null)
         if (!base) return prev
-        const seq = base.seqs[seqIdx]
-        if (!seq) return base
-        const targetRm = seq.rms[rmIdx]
-        if (!targetRm) return base
         // Pure updater — rebuild the target seq's rms array, never mutate `prev`.
-        const rms = [...seq.rms]
-        rms[rmIdx] = { ...targetRm, routeRmRatio: next }
-        const seqs = [...base.seqs]
-        seqs[seqIdx] = { ...seq, rms }
+        const seqs = base.seqs.map((seq) =>
+          seq.rms.some((r) => r.uid === rmUid)
+            ? { ...seq, rms: seq.rms.map((r) => (r.uid === rmUid ? { ...r, routeRmRatio: next } : r)) }
+            : seq,
+        )
         return { ...base, seqs }
       })
-      setDirty(true)
+      markEdited()
     },
-    [persisted],
+    [persisted, markEdited],
   )
 
   // F3 — user drew from a node handle and dropped on the empty canvas. Open
@@ -606,12 +622,20 @@ export function RouteGraphEditor({ headId }: Props) {
       setStageDialogState({
         open: true,
         defaultLevel,
-        linkToSeqUid: sourceSeqUid,
+        linkTo: { uid: sourceSeqUid, seqId: sourceSeq.seqId },
         linkDirection,
       })
     },
     [locked, working, persisted],
   )
+
+  const openRmDialog = (seqUid: string) =>
+    setRmDialog({ uid: seqUid, seqId: seqs.find((s) => s.uid === seqUid)?.seqId ?? 0 })
+  const rmStage = rmDialog ? findStage(seqs, rmDialog) : undefined
+  const closeRmDialog = () => {
+    if (!rmStage) toast.error("That stage is no longer in this route, so nothing was added.")
+    setRmDialog(null)
+  }
 
   if (isLoading || !graph) {
     return (
@@ -746,7 +770,7 @@ export function RouteGraphEditor({ headId }: Props) {
             graph={displayGraph ?? graph}
             locked={locked}
             onAddStage={!locked ? () => setStageDialogState({ open: true }) : undefined}
-            onAddRm={!locked ? (seqIdx: number) => setRmDialog({ seqIdx }) : undefined}
+            onAddRm={!locked ? openRmDialog : undefined}
             onAutoArrange={!locked ? handleAutoArrange : undefined}
             onStagePositionChange={updateSeqPosition}
             onRmPositionChange={updateRmPosition}
@@ -766,11 +790,11 @@ export function RouteGraphEditor({ headId }: Props) {
               setSelectedRmUid(null)
             }}
             onChangeRmRatio={updateRmRatio}
-            onRemoveRm={(seqIdx, rmIdx) => {
-              deleteRm(seqIdx, rmIdx)
+            onRemoveRm={(rmUid) => {
+              deleteRm(rmUid)
               setSelectedRmUid(null)
             }}
-            onAddRm={(seqIdx) => setRmDialog({ seqIdx })}
+            onAddRm={openRmDialog}
             onRemoveStage={(seqUid) => {
               deleteStageByUid(seqUid)
               setSelectedSeqUid(null)
@@ -800,7 +824,6 @@ export function RouteGraphEditor({ headId }: Props) {
           </h2>
           <div className="grid gap-3 md:grid-cols-2 xl:grid-cols-3">
             {list.map((s) => {
-              const idx = seqs.indexOf(s)
               return (
                 <Card
                   key={s.uid}
@@ -842,7 +865,7 @@ export function RouteGraphEditor({ headId }: Props) {
                     {(s.rms ?? []).length === 0 ? (
                       <div className="text-xs italic text-muted-foreground">No inputs.</div>
                     ) : (
-                      s.rms.map((rm, rmIdx) => (
+                      s.rms.map((rm) => (
                         <div
                           key={rm.uid}
                           className="flex items-center justify-between rounded border bg-muted/30 px-2 py-1 text-xs"
@@ -879,7 +902,7 @@ export function RouteGraphEditor({ headId }: Props) {
                               size="icon"
                               variant="ghost"
                               className="h-6 w-6 text-red-500"
-                              onClick={() => deleteRm(idx, rmIdx)}
+                              onClick={() => deleteRm(rm.uid)}
                               title="Remove RM"
                             >
                               <X className="h-3 w-3" />
@@ -893,7 +916,7 @@ export function RouteGraphEditor({ headId }: Props) {
                         variant="ghost"
                         size="sm"
                         className="w-full justify-start text-xs"
-                        onClick={() => setRmDialog({ seqIdx: idx })}
+                        onClick={() => openRmDialog(s.uid)}
                       >
                         <Plus className="mr-1 h-3 w-3" /> Add RM input
                       </Button>
@@ -910,24 +933,28 @@ export function RouteGraphEditor({ headId }: Props) {
       <AddStageDialog
         open
         onClose={() => setStageDialogState({ open: false })}
-        existingLevels={seqsByLevel.map((g) => g.level)}
+        existingSeqs={seqs}
+        headProductSysId={head?.productSysId ?? 0}
         defaultLevel={stageDialogState.defaultLevel}
         onAdd={(level, productSysId, productCode, productName, meta) => {
           const { newSeqUid } = addStage(level, productSysId, productCode, productName, meta)
           // F3 link-after-add: if we opened the dialog by dropping on the pane,
           // wire a PRODUCT-RM between the source seq and the newly-created seq.
-          if (stageDialogState.open && stageDialogState.linkToSeqUid !== undefined) {
-            const sourceSeqUid = stageDialogState.linkToSeqUid
+          if (stageDialogState.open && stageDialogState.linkTo) {
+            const linkTo = stageDialogState.linkTo
             const direction = stageDialogState.linkDirection ?? "upstream"
             // Defer one frame so the working state setter has flushed.
             requestAnimationFrame(() => {
               const current = (workingRef.current ?? persisted) as RouteGraph | null
               if (!current) return
               const newSeq = current.seqs.find((s) => s.uid === newSeqUid)
-              const sourceSeq = current.seqs.find((s) => s.uid === sourceSeqUid)
-              if (!newSeq || !sourceSeq) return
+              const sourceSeq = findStage(current.seqs, linkTo)
+              if (!newSeq || !sourceSeq) {
+                toast.error("Stage added, but not linked: the stage you started from is no longer in this route.")
+                return
+              }
               // Newly-added seq has seqId === 0 (unsaved). PRODUCT-RM expects
-              // both ends to exist; we add it by indexing into the seqs array.
+              // both ends to exist; we add it by the downstream stage's uid.
               // The dag-rules validator accepts unsaved seqs (seqId !== 0 check
               // is guarded). Pick upstream vs downstream based on direction.
               const [upstream, downstream] =
@@ -939,9 +966,7 @@ export function RouteGraphEditor({ headId }: Props) {
                 toast.error(verdict.reason)
                 return
               }
-              const downstreamIdx = current.seqs.indexOf(downstream)
-              if (downstreamIdx < 0) return
-              addRm(downstreamIdx, {
+              addRm(downstream.uid, {
                 rmId: 0,
                 seqId: downstream.seqId,
                 parentProductSysId: downstream.productSysId,
@@ -986,18 +1011,19 @@ export function RouteGraphEditor({ headId }: Props) {
           open
           onClose={() => setRmDialog(null)}
           // Stage that's receiving the RM:
-          stageLevel={seqs[rmDialog.seqIdx]?.routeLevel ?? 1}
+          stageLevel={rmStage?.routeLevel ?? 1}
           // Products produced at higher levels are candidates for PRODUCT-type RM:
-          upstreamProducts={upstreamProductsForLevel(seqs[rmDialog.seqIdx]?.routeLevel ?? 1)}
+          upstreamProducts={upstreamProductsForLevel(rmStage?.routeLevel ?? 1)}
           headProductSysId={head?.productSysId ?? 0}
-          stageRms={seqs[rmDialog.seqIdx]?.rms}
+          stage={rmStage}
+          routeSeqs={seqs}
           onAdd={(rm) => {
-            addRm(rmDialog.seqIdx, rm)
-            setRmDialog(null)
+            if (rmStage) addRm(rmStage.uid, rm)
+            closeRmDialog()
           }}
           onAttachRoute={(sourceGraph) => {
-            spliceExistingRoute(rmDialog.seqIdx, sourceGraph)
-            setRmDialog(null)
+            if (rmStage) spliceExistingRoute(rmStage.uid, sourceGraph)
+            closeRmDialog()
           }}
         />
       )}
@@ -1027,44 +1053,42 @@ function EditPanelHost({
   selectedSeqUid: string | null
   selectedRmUid: string | null
   onClose: () => void
-  onChangeRmRatio: (seqIdx: number, rmIdx: number, next: number) => void
-  onRemoveRm: (seqIdx: number, rmIdx: number) => void
-  onAddRm: (seqIdx: number) => void
+  onChangeRmRatio: (rmUid: string, next: number) => void
+  onRemoveRm: (rmUid: string) => void
+  onAddRm: (seqUid: string) => void
   onRemoveStage: (seqUid: string) => void
   onOpenInCards: (seqUid: string) => void
 }) {
   if (selectedSeqUid !== null) {
-    const seqIdx = graph.seqs.findIndex((s) => s.uid === selectedSeqUid)
-    if (seqIdx < 0) return null
-    const seq = graph.seqs[seqIdx]
+    const seq = graph.seqs.find((s) => s.uid === selectedSeqUid)
+    if (!seq) return null
     return (
       <RouteGraphEditPanel
         mode="seq"
         seq={seq}
         locked={locked}
         onClose={onClose}
-        onChangeRmRatio={(rmIdx, ratio) => onChangeRmRatio(seqIdx, rmIdx, ratio)}
-        onRemoveRm={(rmIdx) => onRemoveRm(seqIdx, rmIdx)}
-        onAddRm={() => onAddRm(seqIdx)}
+        onChangeRmRatio={onChangeRmRatio}
+        onRemoveRm={onRemoveRm}
+        onAddRm={() => onAddRm(selectedSeqUid)}
         onRemoveStage={() => onRemoveStage(selectedSeqUid)}
         onOpenInCards={() => onOpenInCards(selectedSeqUid)}
       />
     )
   }
   if (selectedRmUid !== null) {
-    for (let i = 0; i < graph.seqs.length; i += 1) {
-      const j = graph.seqs[i].rms.findIndex((r) => r.uid === selectedRmUid)
-      if (j >= 0) {
+    for (const seq of graph.seqs) {
+      const rm = seq.rms.find((r) => r.uid === selectedRmUid)
+      if (rm) {
         return (
           <RouteGraphEditPanel
             mode="rm"
-            seq={graph.seqs[i]}
-            rm={graph.seqs[i].rms[j]}
-            rmIdx={j}
+            seq={seq}
+            rm={rm}
             locked={locked}
             onClose={onClose}
-            onChangeRatio={(ratio) => onChangeRmRatio(i, j, ratio)}
-            onRemove={() => onRemoveRm(i, j)}
+            onChangeRatio={(ratio) => onChangeRmRatio(selectedRmUid, ratio)}
+            onRemove={() => onRemoveRm(selectedRmUid)}
           />
         )
       }
@@ -1080,24 +1104,39 @@ function EditPanelHost({
 function AddStageDialog({
   open,
   onClose,
-  existingLevels,
+  existingSeqs,
+  headProductSysId,
   defaultLevel,
   onAdd,
 }: {
   open: boolean
   onClose: () => void
-  existingLevels: number[]
+  existingSeqs: CostRouteSeq[]
+  headProductSysId: number
   defaultLevel?: number
   onAdd: (level: number, productSysId: number, productCode?: string, productName?: string, meta?: { routeName?: string; routeItemCode?: string; routeShadeCode?: string; routeShadeName?: string }) => void
 }) {
-  const nextLevel =
-    defaultLevel ?? (existingLevels.length === 0 ? 1 : Math.max(...existingLevels) + 1)
-  const [level, setLevel] = useState<number>(nextLevel)
+  const nextLevel = Math.max(0, ...existingSeqs.map((s) => s.routeLevel)) + 1
+  const [level, setLevel] = useState<number>(defaultLevel ?? nextLevel)
   const [picked, setPicked] = useState<{ id: number; code: string; name: string } | null>(null)
   const [routeName, setRouteName] = useState("")
   const [routeItemCode, setRouteItemCode] = useState("")
   const [routeShadeCode, setRouteShadeCode] = useState("")
   const [routeShadeName, setRouteShadeName] = useState("")
+
+  let levelError: string | undefined
+  if (!Number.isInteger(level) || level < 1) levelError = "Enter a whole number, 1 or higher."
+  else if (level > nextLevel) levelError = `Pick level ${nextLevel} or lower. Levels cannot be skipped.`
+  else if (level === 1 && existingSeqs.some((s) => s.routeLevel === 1))
+    levelError = "Level 1 already has a stage, and a route can only have one."
+
+  let productError: string | undefined
+  if (picked && existingSeqs.some((s) => s.productSysId === picked.id))
+    productError = "This product already has a stage in this route."
+  else if (picked && level > 1 && picked.id === headProductSysId)
+    productError = "This is the route's finished good, so it can only be at level 1."
+  else if (picked && level === 1 && !levelError && picked.id !== headProductSysId)
+    productError = "Level 1 must produce the route's finished good."
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -1117,7 +1156,14 @@ function AddStageDialog({
               min={1}
               value={level}
               onChange={(e) => setLevel(Number(e.target.value) || 1)}
+              aria-invalid={!!levelError}
+              aria-describedby={levelError ? "stage-level-error" : undefined}
             />
+            {levelError && (
+              <p id="stage-level-error" className="text-xs text-destructive">
+                {levelError}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               1 = Finished good. Each higher level is one step upstream.
             </p>
@@ -1128,7 +1174,13 @@ function AddStageDialog({
               value={picked?.id}
               onChange={(id, code, name) => setPicked({ id, code, name })}
               placeholder="Search product by code or name…"
+              aria-describedby={productError ? "stage-product-error" : undefined}
             />
+            {productError && (
+              <p id="stage-product-error" className="text-xs text-destructive">
+                {productError}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               The product this stage produces (intermediate or FG).
             </p>
@@ -1160,7 +1212,7 @@ function AddStageDialog({
             Cancel
           </Button>
           <Button
-            disabled={!picked}
+            disabled={!picked || !!levelError || !!productError}
             onClick={() => {
               if (!picked) return
               const meta = {
@@ -1201,7 +1253,8 @@ export function AddRmDialog({
   stageLevel,
   upstreamProducts,
   headProductSysId,
-  stageRms,
+  stage,
+  routeSeqs,
   onAdd,
   onAttachRoute,
 }: {
@@ -1211,8 +1264,10 @@ export function AddRmDialog({
   upstreamProducts: UpstreamProduct[]
   /** The route's own head product — excluded from the attach picker and used for the self-reference guard. */
   headProductSysId: number
-  /** Current inputs of the receiving stage — blocks attaching the same product twice. */
-  stageRms?: CostRouteRm[]
+  /** The receiving stage. */
+  stage?: CostRouteSeq
+  /** All stages of this route — products they already make are reused on attach. */
+  routeSeqs?: CostRouteSeq[]
   onAdd: (rm: Omit<CostRouteRm, "uid">) => void
   /** B4 — splice mode: caller merges the fetched source graph in as new upstream levels. */
   onAttachRoute: (sourceGraph: RouteGraph) => void
@@ -1230,6 +1285,18 @@ export function AddRmDialog({
   const picker = useRouteSourcePicker(headProductSysId)
   const [attachError, setAttachError] = useState<string | undefined>(undefined)
 
+  const availableUpstream = upstreamProducts.filter(
+    (p) => !stage?.rms.some((rm) => rm.rmType === "PRODUCT" && rm.rmProductSysId === p.productSysId),
+  )
+  // Allowed: some routes use the same group twice on purpose.
+  const isRepeatedGroup =
+    !!groupPick?.code && !!stage?.rms.some((rm) => rm.rmType === "GROUP" && rm.rmGroupCode === groupPick.code)
+
+  const reusedOnAttach =
+    stage && routeSeqs && picker.sourceGraph
+      ? spliceGraph({ sourceGraph: picker.sourceGraph, targetSeq: stage, existingSeqs: routeSeqs }).reusedSeqs
+      : []
+
   const isValid =
     Number(ratio) > 0 &&
     ((rmType === "PRODUCT" && !!productPick) ||
@@ -1246,7 +1313,7 @@ export function AddRmDialog({
     if (!picker.sourceGraph) return
     // Client-side pre-check (incl. the backend's ErrSelfReferencingRoute guard)
     // — fast UX feedback; SaveGraph re-validates server-side regardless.
-    const reason = attachBlockReason(picker.sourceGraph, headProductSysId, stageRms)
+    const reason = attachBlockReason(picker.sourceGraph, headProductSysId, stage, routeSeqs)
     setAttachError(reason)
     if (reason) return
     onAttachRoute(picker.sourceGraph)
@@ -1314,13 +1381,15 @@ export function AddRmDialog({
                 <div className="space-y-1.5">
                   <Label>Upstream stage (must be at higher level)</Label>
                   <UpstreamProductPicker
-                    candidates={upstreamProducts}
+                    candidates={availableUpstream}
                     value={productPick}
                     onChange={setProductPick}
                   />
-                  {upstreamProducts.length === 0 && (
+                  {availableUpstream.length === 0 && (
                     <p className="mt-1 text-xs text-amber-700">
-                      No upstream stages yet. Add a stage at level &gt; {stageLevel} first.
+                      {upstreamProducts.length === 0
+                        ? `No upstream stages yet. Add a stage at level > ${stageLevel} first.`
+                        : "Every upstream product is already an input of this stage."}
                     </p>
                   )}
                 </div>
@@ -1330,6 +1399,11 @@ export function AddRmDialog({
                 <div className="space-y-1.5">
                   <Label>RM group</Label>
                   <RmGroupCombobox value={groupPick?.code} onChange={(code, name) => setGroupPick({ code, name })} />
+                  {isRepeatedGroup && (
+                    <p role="status" className="mt-1 text-xs text-amber-700">
+                      This group is already an input of this stage. Adding it again counts it twice.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1384,10 +1458,16 @@ export function AddRmDialog({
                   <Alert>
                     <AlertTitle className="text-xs font-semibold">What gets spliced in</AlertTitle>
                     <AlertDescription className="text-xs">
-                      Every stage of the source route is copied in as new upstream levels above this stage
+                      The stages of the source route are copied in as new upstream levels above this stage
                       (shared upstream products, e.g. masterbatch/POY, reference the <strong>same existing
                       products</strong> — not new copies). One new bridge input is added on this stage pointing at
                       the source route&apos;s finished-good product, ratio 1.0 (editable after).
+                      {reusedOnAttach.length > 0 && (
+                        <p>
+                          Already in this route, so reused instead of copied:{" "}
+                          <strong>{reusedOnAttach.map((s) => s.productCode || s.productName).join(", ")}</strong>.
+                        </p>
+                      )}
                     </AlertDescription>
                   </Alert>
 
@@ -1463,7 +1543,7 @@ export function AddRmDialog({
               >
                 <ArrowLeft className="mr-1.5 h-3.5 w-3.5" /> Back
               </Button>
-              <Button onClick={handleAttachConfirm} disabled={picker.isGraphLoading}>
+              <Button onClick={handleAttachConfirm} disabled={picker.isGraphLoading || !picker.sourceGraph}>
                 Attach route
               </Button>
             </>
@@ -1514,7 +1594,7 @@ function UpstreamProductPicker({
             </span>
           ) : (
             <span className="text-muted-foreground">
-              {candidates.length === 0 ? "No upstream stages defined yet…" : "Select upstream product…"}
+              {candidates.length === 0 ? "No upstream product to add" : "Select upstream product…"}
             </span>
           )}
         </Button>
