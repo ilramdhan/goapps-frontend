@@ -933,7 +933,8 @@ export function RouteGraphEditor({ headId }: Props) {
       <AddStageDialog
         open
         onClose={() => setStageDialogState({ open: false })}
-        existingLevels={seqsByLevel.map((g) => g.level)}
+        existingSeqs={seqs}
+        headProductSysId={head?.productSysId ?? 0}
         defaultLevel={stageDialogState.defaultLevel}
         onAdd={(level, productSysId, productCode, productName, meta) => {
           const { newSeqUid } = addStage(level, productSysId, productCode, productName, meta)
@@ -1103,24 +1104,39 @@ function EditPanelHost({
 function AddStageDialog({
   open,
   onClose,
-  existingLevels,
+  existingSeqs,
+  headProductSysId,
   defaultLevel,
   onAdd,
 }: {
   open: boolean
   onClose: () => void
-  existingLevels: number[]
+  existingSeqs: CostRouteSeq[]
+  headProductSysId: number
   defaultLevel?: number
   onAdd: (level: number, productSysId: number, productCode?: string, productName?: string, meta?: { routeName?: string; routeItemCode?: string; routeShadeCode?: string; routeShadeName?: string }) => void
 }) {
-  const nextLevel =
-    defaultLevel ?? (existingLevels.length === 0 ? 1 : Math.max(...existingLevels) + 1)
-  const [level, setLevel] = useState<number>(nextLevel)
+  const nextLevel = Math.max(0, ...existingSeqs.map((s) => s.routeLevel)) + 1
+  const [level, setLevel] = useState<number>(defaultLevel ?? nextLevel)
   const [picked, setPicked] = useState<{ id: number; code: string; name: string } | null>(null)
   const [routeName, setRouteName] = useState("")
   const [routeItemCode, setRouteItemCode] = useState("")
   const [routeShadeCode, setRouteShadeCode] = useState("")
   const [routeShadeName, setRouteShadeName] = useState("")
+
+  let levelError: string | undefined
+  if (!Number.isInteger(level) || level < 1) levelError = "Enter a whole number, 1 or higher."
+  else if (level > nextLevel) levelError = `Pick level ${nextLevel} or lower. Levels cannot be skipped.`
+  else if (level === 1 && existingSeqs.some((s) => s.routeLevel === 1))
+    levelError = "Level 1 already has a stage, and a route can only have one."
+
+  let productError: string | undefined
+  if (picked && existingSeqs.some((s) => s.productSysId === picked.id))
+    productError = "This product already has a stage in this route."
+  else if (picked && level > 1 && picked.id === headProductSysId)
+    productError = "This is the route's finished good, so it can only be at level 1."
+  else if (picked && level === 1 && !levelError && picked.id !== headProductSysId)
+    productError = "Level 1 must produce the route's finished good."
 
   return (
     <Dialog open={open} onOpenChange={(o) => !o && onClose()}>
@@ -1140,7 +1156,14 @@ function AddStageDialog({
               min={1}
               value={level}
               onChange={(e) => setLevel(Number(e.target.value) || 1)}
+              aria-invalid={!!levelError}
+              aria-describedby={levelError ? "stage-level-error" : undefined}
             />
+            {levelError && (
+              <p id="stage-level-error" className="text-xs text-destructive">
+                {levelError}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               1 = Finished good. Each higher level is one step upstream.
             </p>
@@ -1151,7 +1174,13 @@ function AddStageDialog({
               value={picked?.id}
               onChange={(id, code, name) => setPicked({ id, code, name })}
               placeholder="Search product by code or name…"
+              aria-describedby={productError ? "stage-product-error" : undefined}
             />
+            {productError && (
+              <p id="stage-product-error" className="text-xs text-destructive">
+                {productError}
+              </p>
+            )}
             <p className="text-xs text-muted-foreground">
               The product this stage produces (intermediate or FG).
             </p>
@@ -1183,7 +1212,7 @@ function AddStageDialog({
             Cancel
           </Button>
           <Button
-            disabled={!picked}
+            disabled={!picked || !!levelError || !!productError}
             onClick={() => {
               if (!picked) return
               const meta = {
@@ -1255,6 +1284,13 @@ export function AddRmDialog({
 
   const picker = useRouteSourcePicker(headProductSysId)
   const [attachError, setAttachError] = useState<string | undefined>(undefined)
+
+  const availableUpstream = upstreamProducts.filter(
+    (p) => !stage?.rms.some((rm) => rm.rmType === "PRODUCT" && rm.rmProductSysId === p.productSysId),
+  )
+  // Allowed: some routes use the same group twice on purpose.
+  const isRepeatedGroup =
+    !!groupPick?.code && !!stage?.rms.some((rm) => rm.rmType === "GROUP" && rm.rmGroupCode === groupPick.code)
 
   const reusedOnAttach =
     stage && routeSeqs && picker.sourceGraph
@@ -1345,13 +1381,15 @@ export function AddRmDialog({
                 <div className="space-y-1.5">
                   <Label>Upstream stage (must be at higher level)</Label>
                   <UpstreamProductPicker
-                    candidates={upstreamProducts}
+                    candidates={availableUpstream}
                     value={productPick}
                     onChange={setProductPick}
                   />
-                  {upstreamProducts.length === 0 && (
+                  {availableUpstream.length === 0 && (
                     <p className="mt-1 text-xs text-amber-700">
-                      No upstream stages yet. Add a stage at level &gt; {stageLevel} first.
+                      {upstreamProducts.length === 0
+                        ? `No upstream stages yet. Add a stage at level > ${stageLevel} first.`
+                        : "Every upstream product is already an input of this stage."}
                     </p>
                   )}
                 </div>
@@ -1361,6 +1399,11 @@ export function AddRmDialog({
                 <div className="space-y-1.5">
                   <Label>RM group</Label>
                   <RmGroupCombobox value={groupPick?.code} onChange={(code, name) => setGroupPick({ code, name })} />
+                  {isRepeatedGroup && (
+                    <p role="status" className="mt-1 text-xs text-amber-700">
+                      This group is already an input of this stage. Adding it again counts it twice.
+                    </p>
+                  )}
                 </div>
               )}
 
@@ -1551,7 +1594,7 @@ function UpstreamProductPicker({
             </span>
           ) : (
             <span className="text-muted-foreground">
-              {candidates.length === 0 ? "No upstream stages defined yet…" : "Select upstream product…"}
+              {candidates.length === 0 ? "No upstream product to add" : "Select upstream product…"}
             </span>
           )}
         </Button>

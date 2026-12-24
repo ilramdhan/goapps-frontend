@@ -8,7 +8,7 @@
 // never flipped, and "Save draft" never appeared or saved the old value.
 // After a successful save the editor also kept its stale local copy forever.
 import { describe, it, expect, vi, beforeEach } from "vitest"
-import { act, render, screen, waitFor, within } from "@testing-library/react"
+import { act, fireEvent, render, screen, waitFor, within } from "@testing-library/react"
 import userEvent from "@testing-library/user-event"
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query"
 import type { ReactNode } from "react"
@@ -57,8 +57,12 @@ vi.mock("@/components/finance/cost-route/route-graph-flow", () => ({
   ),
 }))
 vi.mock("@/components/finance/comboboxes/product-master-combobox", () => ({
-  ProductMasterCombobox: ({ onChange }: { onChange: (id: number, code: string, name: string) => void }) => (
-    <button onClick={() => onChange(400, "NEW-P", "New product")}>pick product</button>
+  ProductMasterCombobox: ({ onChange, ...aria }: { onChange: (id: number, code: string, name: string) => void; "aria-describedby"?: string }) => (
+    <>
+      <button aria-describedby={aria["aria-describedby"]} onClick={() => onChange(400, "NEW-P", "New product")}>pick product</button>
+      <button onClick={() => onChange(100, "ACY-1", "")}>pick head product</button>
+      <button onClick={() => onChange(200, "P200", "")}>pick P200</button>
+    </>
   ),
 }))
 vi.mock("@/components/finance/calc-jobs/calculate-button", () => ({ CalculateButton: () => null }))
@@ -420,5 +424,60 @@ describe("RouteGraphEditor refetch while the Add RM dialog is open", () => {
     await user.click(screen.getByRole("button", { name: /^add input$/i }))
     expect(toastError).toHaveBeenCalledWith(expect.stringMatching(/no longer in this route/i))
     expect(screen.queryByRole("button", { name: /save draft/i })).not.toBeInTheDocument()
+  })
+})
+
+describe("Add stage validation", () => {
+  async function openDialog(seqs: RawGraph["seqs"]) {
+    db.seqs = seqs
+    const user = userEvent.setup()
+    renderEditor()
+    await user.click(await screen.findByRole("button", { name: /^add stage$/i }))
+    const dialog = within(await screen.findByRole("dialog"))
+    const level = dialog.getByLabelText(/route level/i)
+    const add = dialog.getByRole("button", { name: /^add stage$/i })
+    const pick = (name: string) => user.click(dialog.getByRole("button", { name }))
+    const setLevel = (v: number) => fireEvent.change(level, { target: { value: String(v) } })
+    return { dialog, level, add, pick, setLevel }
+  }
+
+  it("refuses a level gap and a second level-1 stage, with the reason on the level field", async () => {
+    const { level, add, pick, setLevel } = await openDialog([stage(10, 100, 1, 1), stage(11, 200, 2, 1)])
+    await pick("pick product")
+    expect(add).toBeEnabled() // default: next free level
+
+    setLevel(4)
+    expect(add).toBeDisabled()
+    expect(level).toHaveAccessibleDescription(/level 3 or lower/i)
+
+    setLevel(1)
+    expect(add).toBeDisabled()
+    expect(level).toHaveAccessibleDescription(/level 1 already has a stage/i)
+
+    setLevel(2)
+    expect(add).toBeEnabled()
+  })
+
+  it("refuses a product that already has a stage", async () => {
+    const { dialog, add, pick } = await openDialog([stage(10, 100, 1, 1), stage(11, 200, 2, 1)])
+    await pick("pick P200")
+    expect(add).toBeDisabled()
+    expect(dialog.getByRole("button", { name: "pick product" })).toHaveAccessibleDescription(/already has a stage/i)
+  })
+
+  it("only accepts the route's own product at level 1, and only there", async () => {
+    // Level 1 is missing and levels 2-3 are skipped: such a route still opens.
+    const { dialog, add, pick, setLevel } = await openDialog([stage(11, 200, 4, 1)])
+    setLevel(1)
+    await pick("pick product")
+    expect(add).toBeDisabled()
+    expect(dialog.getByText(/level 1 must produce/i)).toBeInTheDocument()
+
+    await pick("pick head product")
+    expect(add).toBeEnabled()
+
+    setLevel(3)
+    expect(add).toBeDisabled()
+    expect(dialog.getByText(/can only be at level 1/i)).toBeInTheDocument()
   })
 })
